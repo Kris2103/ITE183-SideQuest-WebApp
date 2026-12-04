@@ -6,7 +6,7 @@ SideQuest is a collaborative student project for organizing academic and persona
 
 ## Current status
 
-Commit 01 for Issue #1 establishes the project structure and documents ownership. Application implementation is pending. Commit 02 will document the isolated development environment and Flask dependencies.
+Commit 01 for Issue #1 established the project structure and documented ownership. Commit 02 adds the Flask foundation, local configuration, and smoke tests. The application exposes a plain-text root page and a JSON health endpoint. The planned features below are pending.
 
 ## Planned features
 
@@ -25,6 +25,46 @@ Commit 01 for Issue #1 establishes the project structure and documents ownership
 | Data and security | Group Supabase project, PostgreSQL, row-level security, and private object storage |
 | Deployment | Vercel with project-scoped environment configuration |
 | Design and collaboration | Figma and GitHub Issues, branches, and pull requests |
+
+## Local development on Windows
+
+Use Git, PowerShell, and Python 3.13. The project was verified with Python 3.13.7. The `.python-version` file selects the 3.13 release series.
+
+Clone the group repository and create its virtual environment.
+
+```powershell
+git clone https://github.com/Kris2103/ITE183-SideQuest-WebApp.git
+cd ITE183-SideQuest-WebApp
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+`requirements.txt` pins Flask for routing and the application factory, and python-dotenv for optional local configuration. The smoke tests use Python's built-in `unittest` module. Calling the virtual environment interpreter directly also works without activation.
+
+To customize local settings, copy `.env.example` to `.env` once.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+`APP_ENV` labels the environment and defaults to `development`. `APP_ORIGIN` defaults to `http://127.0.0.1:5000` and does not control where the Flask server listens. Process environment variables take precedence. Keep `FLASK_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_KEY`, and `SESSION_DATABASE_URL` blank for this foundation.
+
+Run the application locally. Disable the Flask CLI's automatic dotenv search so the factory reads settings from this repository's `.env`.
+
+```powershell
+$env:FLASK_SKIP_DOTENV = "1"
+.\.venv\Scripts\python.exe -m flask --app wsgi:app run
+```
+
+Open `http://127.0.0.1:5000/` to confirm the app is running. GET `http://127.0.0.1:5000/health` returns HTTP 200 and `{"status":"ok"}`. Stop the server with Ctrl+C.
+
+Run the smoke tests and deactivate the environment when finished.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+deactivate
+```
 
 ## Project structure
 
@@ -72,7 +112,9 @@ Commit 01 for Issue #1 establishes the project structure and documents ownership
 ├── supabase/
 │   ├── migrations/README.md
 │   └── tests/README.md
-└── tests/README.md
+└── tests/
+    ├── README.md
+    └── test_app.py
 ```
 
 ## Team roles
