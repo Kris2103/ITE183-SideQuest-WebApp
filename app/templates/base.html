@@ -1,12 +1,15 @@
-{#
-Shared Jinja page shell.
-
-Assigned members: 1
-GitHub issues: #1–#4
-
-Define the document shell, template blocks, navigation, theme hooks, and static asset loading.
-
-Agree on extension blocks with all members. Keep feature-specific markup in child templates or partials and keep sensitive configuration out of rendered pages.
-
-Implementation status: Pending
-#}
+<!doctype html>
+<html lang="en"{% if theme in ('light', 'dark') %} data-theme="{{ theme }}"{% endif %}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SideQuest{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/sidequest-compass.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark.css') }}">
+</head>
+<body>
+    {% block content %}{% endblock %}
+</body>
+</html>
