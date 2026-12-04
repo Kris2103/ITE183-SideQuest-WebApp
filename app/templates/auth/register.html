@@ -1,0 +1,17 @@
+{% extends "auth/layout.html" %}
+{% from "partials/auth-field.html" import field %}
+{% set heading = "Create your account" %}
+{% set description = "Make space for studies, growth and everyday life." %}
+
+{% block title %}Create an account · SideQuest{% endblock %}
+
+{% block form_fields %}
+<form class="auth-form" method="post" aria-labelledby="auth-heading">
+    {{ field("username", "Full name", "text", "Enter your name", "name", 60) }}
+    {{ field("email", "Email address", "email", "student@example.com", "email", 254) }}
+    {{ field("password", "Password", "password", "Create a password", "new-password", 72) }}
+    {{ field("confirm_password", "Confirm password", "password", "Re-enter your password", "new-password", 72) }}
+    <button class="button" type="button">Create account</button>
+</form>
+<p class="auth-alternate">Already have an account? <a href="{{ login_url | default('login') }}">Sign in</a></p>
+{% endblock %}

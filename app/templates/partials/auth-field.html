@@ -1,0 +1,7 @@
+{% macro field(name, label, type, placeholder, autocomplete, maxlength) %}
+<div class="field">
+    <label for="{{ name }}">{{ label }}</label>
+    <input class="field-control" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+           placeholder="{{ placeholder }}" autocomplete="{{ autocomplete }}" maxlength="{{ maxlength }}" required>
+</div>
+{% endmacro %}

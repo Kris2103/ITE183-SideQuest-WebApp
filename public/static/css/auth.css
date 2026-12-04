@@ -1,0 +1,57 @@
+/* Authentication layouts adapted from personal SideQuest. See LICENSES/SideQuest-MIT.txt. */
+.auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 480px) minmax(0, 444px);
+    column-gap: clamp(32px, 8vw, 110px);
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+}
+.auth-story {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    color: var(--muted);
+}
+.auth-story h2 { color: var(--ink); font-size: 2.25rem; }
+.auth-story img { display: block; max-width: 100%; height: auto; }
+.auth-tagline {
+    color: var(--link);
+    font-size: var(--text-control);
+    font-weight: var(--weight-semibold);
+}
+.auth-card {
+    display: grid;
+    gap: var(--space-5);
+    padding: 2rem;
+    border-radius: 16px;
+}
+.auth-card .brand { gap: 10px; }
+.auth-card .brand img { width: 44px; height: 44px; }
+.auth-card .brand-wordmark strong { font-size: var(--text-section); }
+.auth-heading h1 { font-size: 1.875rem; }
+.auth-heading p { font-size: var(--text-control); line-height: 1.25; }
+.auth-form { display: grid; gap: var(--space-5); }
+.auth-form .button { min-height: 3rem; border-radius: var(--radius-field); }
+.auth-alternate {
+    color: var(--muted);
+    font-size: var(--text-label);
+    text-align: center;
+}
+.auth-alternate a {
+    margin-inline-start: 6px;
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+}
+.auth-alternate a:hover { text-decoration: underline; }
+
+@media (max-width: 820px) {
+    .auth-page { grid-template-columns: minmax(0, 444px); }
+    .auth-story { display: none; }
+    .auth-card { padding: var(--space-6); }
+}
+@media (max-width: 360px) {
+    .auth-page { padding: var(--space-3); }
+    .auth-card { padding-inline: 18px; }
+}

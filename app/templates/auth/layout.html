@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block assets %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="auth-page">
+    <section class="auth-story" aria-labelledby="auth-story-title">
+        <h2 id="auth-story-title">Make every day<br>a little adventure.</h2>
+        <p>Stay on top of academics, show up for your commitments, and grow at your own pace.</p>
+        <img src="{{ url_for('static', filename='images/auth-calendar-garden.svg') }}" width="420" height="220" alt="">
+        <p class="auth-tagline">Plan well. Live fully.</p>
+    </section>
+    <section class="core-card auth-card" aria-labelledby="auth-heading">
+        {% include "partials/brand.html" %}
+        <header class="core-heading auth-heading">
+            <h1 id="auth-heading">{{ heading }}</h1>
+            <p>{{ description }}</p>
+        </header>
+        {% block form_fields %}{% endblock %}
+    </section>
+</main>
+{% endblock %}

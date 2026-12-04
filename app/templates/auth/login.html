@@ -1,0 +1,15 @@
+{% extends "auth/layout.html" %}
+{% from "partials/auth-field.html" import field %}
+{% set heading = "Welcome back" %}
+{% set description = "Sign in to continue your adventure." %}
+
+{% block title %}Sign in · SideQuest{% endblock %}
+
+{% block form_fields %}
+<form class="auth-form" method="post" aria-labelledby="auth-heading">
+    {{ field("email", "Email address", "email", "student@example.com", "email", 254) }}
+    {{ field("password", "Password", "password", "Enter your password", "current-password", 72) }}
+    <button class="button" type="button">Sign in</button>
+</form>
+<p class="auth-alternate">New to SideQuest? <a href="{{ register_url | default('register') }}">Create an account</a></p>
+{% endblock %}
