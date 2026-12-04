@@ -1,0 +1,85 @@
+/* Overview and Calendar layouts adapted from personal SideQuest. */
+.planner-page, .overview-categories, .overview-main, .overview-aside { display: grid; gap: var(--space-3); }
+.planner-page h2 { font-size: 1.125rem; }
+.planner-page p, .planner-page time, .calendar-entries small { color: var(--muted); }
+.planner-page header p, .planner-page time { font-size: var(--text-control); }
+.planner-page .goal-meter { margin-top: var(--space-2); }
+.planner-heading, .adventure-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+.planner-heading h2 + span, .overview-category > span:last-child, .adventure-preview div > span {
+    color: var(--link);
+    font-size: var(--text-label);
+}
+.overview-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.overview-category { display: grid; gap: var(--space-2); justify-items: start; }
+.overview-category h2 { font-size: var(--text-xs); }
+.overview-category strong { font-size: 1.4375rem; }
+.overview-main { grid-template-columns: minmax(0, 2.16fr) minmax(0, 1fr); align-items: start; }
+.calendar-actions, .category-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.category-legend { list-style: none; padding: 0; margin: var(--space-3) 0; }
+
+/* Keep calendar columns even and highlight the current and selected dates. */
+.month-grid { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.month-grid th, .month-grid td { border: 1px solid var(--line); }
+.month-grid th {
+    padding-block: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+}
+.month-cell {
+    height: 96px;
+    padding: var(--space-1);
+    vertical-align: top;
+    background: var(--surface);
+}
+.month-grid--preview .month-cell { height: 62px; }
+.month-cell.outside { background: var(--surface-subtle); color: var(--muted); }
+.month-cell.selected-day {
+    background: var(--selected);
+    box-shadow: inset 0 0 0 1px var(--control-line);
+}
+.day-number {
+    display: inline-grid;
+    min-width: 24px;
+    min-height: 24px;
+    place-items: center;
+    border-radius: var(--radius-chip);
+    font-size: var(--text-label);
+}
+.day-number[aria-current="date"] { background: var(--primary); color: var(--on-primary); }
+.calendar-event {
+    display: block;
+    padding: 2px var(--space-1);
+    margin-top: 2px;
+    border-radius: var(--radius-chip);
+    font-size: var(--text-xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.calendar-overflow { font-size: .6875rem; color: var(--link); }
+.calendar-entries { display: grid; gap: var(--space-3); list-style: none; padding: 0; margin: var(--space-3) 0; }
+.calendar-entries li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.calendar-entries li > div { flex: 1 1 8rem; min-width: 0; }
+.calendar-entries small { display: block; margin-bottom: 2px; }
+.adventure-preview img { box-sizing: content-box; padding: var(--space-2); background: var(--selected); border-radius: 50%; }
+
+/* Stack the overview panels and shrink calendar cells on narrow screens. */
+@media (max-width: 980px) {
+    .overview-main { grid-template-columns: minmax(0, 1fr); }
+    .overview-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 640px) {
+    .overview-categories, .overview-aside { grid-template-columns: minmax(0, 1fr); }
+    .overview-category { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .overview-category > span:last-child { grid-column: 1 / -1; }
+    .month-cell { height: 62px; padding: 2px; }
+    .day-number { min-width: 20px; min-height: 20px; }
+    .calendar-event, .calendar-overflow { font-size: .625rem; padding-inline: 2px; }
+}

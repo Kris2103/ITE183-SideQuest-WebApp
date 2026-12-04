@@ -7,6 +7,7 @@
         <a class="workspace-nav-item" href="{{ href }}" aria-label="{{ label }}" title="{{ label }}"{% if current %} aria-current="page"{% endif %}>
             <img class="ui-icon" src="{{ icon_url }}" alt=""><span>{{ label }}</span>
         </a>
+    {# Keep navigation visible before the destination view is available. #}
     {% else %}
         <span class="workspace-nav-item" role="link" aria-disabled="true" aria-label="{{ label }}" title="{{ label }}"{% if current %} aria-current="page"{% endif %}>
             <img class="ui-icon" src="{{ icon_url }}" alt=""><span>{{ label }}</span>

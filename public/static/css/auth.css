@@ -1,4 +1,5 @@
-/* Authentication layouts adapted from personal SideQuest. See LICENSES/SideQuest-MIT.txt. */
+/* Authentication layouts adapted from personal SideQuest. */
+/* Center the illustration and form as a two-column layout. */
 .auth-page {
     display: grid;
     grid-template-columns: minmax(0, 480px) minmax(0, 444px);
@@ -21,6 +22,7 @@
     font-size: var(--text-control);
     font-weight: var(--weight-semibold);
 }
+/* Use the shared card, brand, and controls at auth-specific sizes. */
 .auth-card {
     display: grid;
     gap: var(--space-5);
@@ -46,6 +48,7 @@
 }
 .auth-alternate a:hover { text-decoration: underline; }
 
+/* Let the form stand alone on smaller screens. */
 @media (max-width: 820px) {
     .auth-page { grid-template-columns: minmax(0, 444px); }
     .auth-story { display: none; }

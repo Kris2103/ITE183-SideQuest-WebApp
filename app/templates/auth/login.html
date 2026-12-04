@@ -9,6 +9,7 @@
 <form class="auth-form" method="post" aria-labelledby="auth-heading">
     {{ field("email", "Email address", "email", "student@example.com", "email", 254) }}
     {{ field("password", "Password", "password", "Enter your password", "current-password", 72) }}
+    {# Connect submission when the sign-in endpoint is available. #}
     <button class="button" type="button">Sign in</button>
 </form>
 <p class="auth-alternate">New to SideQuest? <a href="{{ register_url | default('register') }}">Create an account</a></p>

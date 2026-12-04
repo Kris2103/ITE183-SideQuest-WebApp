@@ -1,4 +1,5 @@
 /* Buttons, fields, and shared UI primitives. */
+/* Reusable compass, wordmark, and tagline. */
 .brand {
     display: flex;
     align-items: center;
@@ -18,6 +19,7 @@
     font-size: var(--text-xs);
 }
 
+/* Base button style shared by the visual variants. */
 .button {
     display: inline-flex;
     align-items: center;
@@ -69,6 +71,7 @@
 }
 :root[data-theme="dark"] img.ui-icon { filter: brightness(0) invert(91%); }
 
+/* Shared form layout, controls, and validation states. */
 .field {
     display: grid;
     gap: 7px;
@@ -119,6 +122,7 @@ textarea.field-control { min-height: 5.25rem; resize: vertical; }
     cursor: not-allowed;
 }
 
+/* Category and status badges share the same palette. */
 .category-chip, .status {
     display: inline-block;
     max-width: 100%;
@@ -134,6 +138,7 @@ textarea.field-control { min-height: 5.25rem; resize: vertical; }
 .category-sidequests, .status-completed { background: var(--success-surface); color: var(--success); }
 .category-extracurriculars, .status-scheduled { background: var(--warning-surface); color: var(--warning); }
 
+/* Shared containers, cards, and section headings. */
 .ui-container {
     width: min(100%, 75rem);
     margin-inline: auto;
@@ -154,6 +159,7 @@ textarea.field-control { min-height: 5.25rem; resize: vertical; }
 .core-heading { display: grid; gap: var(--space-2); }
 .core-heading p, .empty-state { color: var(--muted); }
 
+/* Style native progress bars across browser engines. */
 .goal-meter {
     appearance: none;
     display: block;

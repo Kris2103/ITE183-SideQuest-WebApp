@@ -1,0 +1,36 @@
+{% extends "workspace/layout.html" %}
+{% import "workspace/calendar_sample.html" as sample %}
+{% from "workspace/calendar_grid.html" import agenda, grid, legend %}
+
+{% block title %}Calendar · SideQuest{% endblock %}
+{% block assets %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
+{% endblock %}
+{% block workspace %}
+<div class="planner-page">
+    <header>
+        <h1>Calendar</h1>
+        <p>Plan your classes, commitments and personal adventures.</p>
+    </header>
+    <section class="core-card">
+        <div class="planner-heading">
+            <h2>{{ sample.month_label }}</h2>
+            {# Month changes and activity creation are placeholders. #}
+            <div class="calendar-actions" aria-label="Calendar controls" role="group">
+                <button type="button" class="button button--secondary" aria-label="Previous month" disabled>‹</button>
+                <button type="button" class="button button--secondary" aria-label="Next month" disabled>›</button>
+                <button type="button" class="button button--secondary" disabled>Today</button>
+                <button type="button" class="button" aria-disabled="true"><span aria-hidden="true">+</span> Create activity</button>
+            </div>
+        </div>
+        {{ legend() }}
+        {{ grid(sample.selected) }}
+    </section>
+    {# Show the fictional agenda for the selected date. #}
+    <section class="core-card" id="selected-day">
+        <h2>Friday, December 4</h2>
+        {{ agenda(sample.entries[sample.selected], show_details=true) }}
+    </section>
+</div>
+{% endblock %}

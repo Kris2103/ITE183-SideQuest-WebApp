@@ -1,0 +1,85 @@
+{% extends "workspace/layout.html" %}
+{% import "workspace/calendar_sample.html" as sample %}
+{% from "workspace/calendar_grid.html" import agenda, grid, legend %}
+
+{% block title %}Overview · SideQuest{% endblock %}
+{% block assets %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
+{% endblock %}
+{% block workspace %}
+{% set links = workspace_links | default({}) %}
+<div class="planner-page">
+    {# Show the welcome and date with a placeholder create button. #}
+    <div class="planner-heading">
+        <header>
+            <time datetime="2026-12-03">Thursday, December 3, 2026</time>
+            <h1>Good evening, Student!</h1>
+            <p>Plan your studies, commitments and little moments for yourself.</p>
+        </header>
+        <button type="button" class="button" aria-disabled="true"><span aria-hidden="true">+</span> Create activity</button>
+    </div>
+
+    {# Summarize open activities by category. #}
+    <div class="overview-categories">
+        {% for key, count in (('academics', 2), ('extracurriculars', 2), ('sidequests', 3)) %}
+        <section class="core-card overview-category">
+            <h2 class="category-chip category-{{ key }}">{{ sample.categories[key] }}</h2>
+            <strong>{{ count }} open</strong>
+            <span>View activities →</span>
+        </section>
+        {% endfor %}
+    </div>
+
+    <section class="core-card">
+        <div class="planner-heading">
+            <h2>Your progress at a glance</h2>
+            <span>Open My Garden →</span>
+        </div>
+        <p>6 of 10 activities completed this month · 60%</p>
+        <progress class="goal-meter" aria-label="Monthly goal progress" max="10" value="6">60%</progress>
+    </section>
+
+    {# Pair the compact month grid with agenda and adventure panels. #}
+    <div class="overview-main">
+        <section class="core-card">
+            <div class="planner-heading">
+                <div><h2>My calendar</h2><p>{{ sample.month_label }}</p></div>
+                {% if links.get('calendar') %}
+                <a class="button button--secondary" href="{{ links.calendar }}">Open Calendar</a>
+                {% else %}
+                <button type="button" class="button button--secondary" disabled>Open Calendar</button>
+                {% endif %}
+            </div>
+            {{ legend() }}
+            {{ grid(sample.today, preview=true) }}
+        </section>
+        <div class="overview-aside">
+            <section class="core-card">
+                <h2>Today’s agenda</h2>
+                <p>Thursday, December 3</p>
+                {{ agenda(sample.entries[sample.today]) }}
+                <button type="button" class="button button--secondary" disabled>View all activities</button>
+            </section>
+            <section class="core-card adventure-preview">
+                <div><h2>Your adventure</h2><p>Sprout · 60%</p><span>View your plant →</span></div>
+                <img class="ui-icon" src="{{ url_for('static', filename='images/adventure.svg') }}" alt="">
+            </section>
+        </div>
+    </div>
+
+    <section class="core-card">
+        <h2>Coming up next</h2>
+        <ul class="calendar-entries">
+            {% for day in (4, 5, 6) %}
+            {% for title, category, time, status in sample.entries[day] %}
+            <li>
+                <span class="category-chip category-{{ category }}">{{ sample.categories[category] }}</span>
+                <div><strong>{{ title }}</strong><small>Dec {{ day }}, 2026</small></div>
+            </li>
+            {% endfor %}
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

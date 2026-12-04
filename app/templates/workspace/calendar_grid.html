@@ -1,0 +1,63 @@
+{% import "workspace/calendar_sample.html" as sample %}
+
+{% macro legend() %}
+<ul class="category-legend" aria-label="Activity categories">
+    {% for key, label in sample.categories.items() %}
+    <li><span class="category-chip category-{{ key }}">{{ label }}</span></li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+
+{# Reuse the month table at full size and in the Overview preview. #}
+{% macro grid(selected, preview=false) %}
+<table class="month-grid{% if preview %} month-grid--preview{% endif %}" aria-label="{{ sample.month_label }}">
+    <thead><tr>
+        {% for label in ('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat') %}
+        <th scope="col">{{ label }}</th>
+        {% endfor %}
+    </tr></thead>
+    <tbody>
+        {% for week in sample.weeks %}
+        <tr>
+            {% for day, adjacent in week %}
+            {% set is_selected = not adjacent and day == selected %}
+            <td class="month-cell{% if adjacent %} outside{% endif %}{% if is_selected %} selected-day{% endif %}">
+                <span class="day-number"{% if not adjacent and day == sample.today %} aria-current="date"{% endif %}>
+                    {{ day }}{% if is_selected %}<span class="visually-hidden">, selected</span>{% endif %}
+                </span>
+                {% for title, category, time, status in ([] if adjacent else sample.entries.get(day, [])) %}
+                    {% if not preview or loop.first %}
+                    <span class="calendar-event category-{{ category }}" title="{{ title }}">{{ title }}</span>
+                    {% endif %}
+                    {% if preview and loop.last and loop.length > 1 %}
+                    <span class="calendar-overflow">+{{ loop.length - 1 }} more</span>
+                    {% endif %}
+                {% endfor %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endmacro %}
+
+{# Share agenda rows while completion and details await integration. #}
+{% macro agenda(entries, show_details=false) %}
+<ul class="calendar-entries">
+    {% for title, category, time, status in entries %}
+    <li>
+        <label class="checkbox">
+            <input type="checkbox" aria-label="Mark {{ title }} complete" disabled{% if status == 'completed' %} checked{% endif %}>
+        </label>
+        <div>
+            <strong>{{ title }}</strong>
+            <small>{{ time }} · {{ sample.categories[category] }}</small>
+            <span class="status status-{{ status }}">{{ status | replace('_', ' ') | capitalize }}</span>
+        </div>
+        {% if show_details %}
+        <button type="button" class="button button--secondary" disabled>View details</button>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endmacro %}
