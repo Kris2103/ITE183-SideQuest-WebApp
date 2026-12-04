@@ -6,4 +6,10 @@ Expect ordered SQL migrations for the group PostgreSQL schema, constraints, RLS,
 
 Use the dedicated group project. Keep secrets and private records out of migrations.
 
-**Implementation status** · Pending
+Files are named `<timestamp>_<description>.sql` and applied in order with `npx supabase db push`. Never edit an applied migration. Add a new file instead.
+
+- `20261204000100_initial_schema.sql`: tables, constraints, indexes, and the profile trigger.
+- `20261204000200_row_level_security.sql`: table privileges and owner-scoped policies.
+- `20261204000300_profile_photo_storage.sql`: private `avatars` bucket and storage policies.
+
+**Implementation status** · Initial schema, RLS, and storage ready (#14)

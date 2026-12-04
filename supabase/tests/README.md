@@ -6,4 +6,6 @@ Expect SQL tests for activity persistence and status changes (Member 3), goal an
 
 Coordinate fixtures and schema assumptions before shared changes. Use synthetic records in an isolated test database.
 
-**Implementation status** · Pending
+Put pgTAP files in `database/` with the `.test.sql` suffix and run them with `npx supabase test db` against a local stack (`npx supabase start`, which requires Docker Desktop). Wrap each file in `begin` and `rollback`.
+
+**Implementation status** · Owner isolation tests ready (#14)
