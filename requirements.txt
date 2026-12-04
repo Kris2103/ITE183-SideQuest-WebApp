@@ -1,0 +1,10 @@
+# Runtime dependency manifest.
+#
+# Assigned members: 1 and 5
+# GitHub issues: #1–#4, #14–#17
+#
+# Member 1 adds the Flask foundation dependencies in Commit 02. Member 5 adds approved production and Supabase dependencies in the relevant issues.
+#
+# Coordinate versions before overlapping changes. Validate dependencies in the isolated project environment.
+#
+# Implementation status: Pending
