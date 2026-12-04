@@ -1,0 +1,41 @@
+/* Profile and appearance layouts adapted from personal SideQuest. */
+.settings-page { display: grid; gap: var(--space-5); }
+.settings-page > header p, .profile-summary p { color: var(--muted); }
+.settings-page > header p { margin-top: var(--space-2); }
+
+.profile-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6);
+}
+.profile-summary .profile-avatar {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--selected);
+    color: var(--link);
+    font-size: var(--text-brand);
+    font-weight: var(--weight-semibold);
+}
+.profile-photo-action { padding-inline: 0; }
+
+.settings-panel {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: var(--radius-panel);
+}
+.theme-setting { width: min(100%, 14rem); }
+
+/* Center the profile card contents when its columns stack. */
+@media (max-width: 560px) {
+    .settings-page { gap: var(--space-3); }
+    .profile-summary { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+    .profile-summary .profile-avatar { width: 64px; height: 64px; }
+    .profile-summary, .settings-panel { padding: var(--space-4); }
+}
