@@ -1,0 +1,12 @@
+/*
+ * Dark appearance styling.
+ *
+ * Assigned members: 1 and 2
+ * GitHub issues: #1–#4, #5–#7
+ *
+ * Member 1 owns theme tokens and shared surfaces. Member 2 owns dark states for modals, menus, dropdowns, and feedback.
+ *
+ * Use the appearance hook agreed with preferences.js. Coordinate overlapping token changes and verify contrast and focus visibility.
+ *
+ * Implementation status: Pending
+ */
