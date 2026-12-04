@@ -1,0 +1,13 @@
+<header class="utility-header">
+    <button type="button" class="button button--icon mobile-nav-toggle" data-mobile-nav
+            aria-controls="workspace-navigation" aria-expanded="false" aria-label="Open navigation">
+        <span aria-hidden="true"></span>
+    </button>
+    {% include "partials/brand.html" %}
+    <button type="button" class="button button--icon workspace-placeholder" aria-label="Notifications" disabled>
+        <img class="ui-icon" src="{{ url_for('static', filename='images/bell.svg') }}" alt="">
+    </button>
+    <button type="button" class="button button--icon workspace-placeholder workspace-avatar" aria-label="Profile" disabled>
+        <span aria-hidden="true">SQ</span>
+    </button>
+</header>

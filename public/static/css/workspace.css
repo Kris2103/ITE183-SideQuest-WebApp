@@ -1,12 +1,145 @@
-/*
- * Responsive workspace layouts.
- *
- * Assigned members: 1
- * GitHub issues: #1–#4
- *
- * Style workspace navigation and page layouts across viewport sizes.
- *
- * Use the base shell and shared component styles. Coordinate layout hooks with members adding dynamic data.
- *
- * Implementation status: Pending
- */
+/* Workspace layout adapted from personal SideQuest. See LICENSES/SideQuest-MIT.txt. */
+.workspace {
+    position: relative;
+    display: grid;
+    grid-template: auto 1fr / 218px minmax(0, 1fr);
+    min-height: 100vh;
+}
+.sidebar {
+    grid-area: 1 / 1 / 3 / 2;
+    min-width: 0;
+    padding: 44px var(--space-4) var(--space-6);
+    background: var(--surface);
+}
+.sidebar .brand { margin-bottom: 54px; }
+.brand-toggle {
+    display: block;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-field);
+    background: transparent;
+    cursor: pointer;
+}
+.brand-toggle:hover { box-shadow: 0 0 0 2px var(--selected); }
+
+.sidebar nav { display: grid; gap: var(--space-2); }
+.sidebar nav p {
+    color: var(--muted);
+    font-size: .6875rem;
+    text-transform: uppercase;
+}
+.workspace-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 9px var(--space-3);
+    border-radius: var(--radius-card);
+    color: var(--ink);
+    font-size: var(--text-control);
+    text-decoration: none;
+}
+a.workspace-nav-item:hover, .workspace-nav-item[aria-current] {
+    background: var(--selected);
+    color: var(--link);
+}
+.workspace-nav-item[aria-current] { font-weight: var(--weight-semibold); }
+.account-nav { margin-top: 70px; }
+
+.utility-header {
+    grid-area: 1 / 2;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    padding: 28px var(--space-6) 0;
+}
+.utility-header .brand, .mobile-nav-toggle { display: none; }
+.utility-header .workspace-placeholder:disabled {
+    border-color: transparent;
+    background: transparent;
+}
+.utility-header .workspace-avatar:disabled {
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 50%;
+    background: var(--selected);
+    color: var(--link);
+    font-size: var(--text-label);
+}
+
+.workspace-main {
+    grid-area: 2 / 2;
+    min-width: 0;
+    padding: var(--space-6);
+}
+.workspace-skip:focus {
+    position: fixed;
+    z-index: 5;
+    inset: var(--space-2) auto auto var(--space-2);
+    width: auto;
+    height: auto;
+    padding: var(--space-2);
+    clip-path: none;
+    background: var(--surface);
+}
+
+@media (width > 768px) {
+    .workspace.is-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
+    .is-collapsed .sidebar .brand, .is-collapsed .workspace-nav-item { justify-content: center; }
+    .is-collapsed .workspace-nav-item { padding-inline: 0; }
+    .is-collapsed .sidebar :is(.brand-wordmark, .workspace-nav-item span) { display: none; }
+    .is-collapsed .sidebar nav p { visibility: hidden; }
+}
+
+@media (max-width: 768px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .sidebar {
+        grid-area: 2 / 1;
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 3;
+        display: none;
+        padding: var(--space-2) 14px 14px;
+        border-bottom: 1px solid var(--line);
+        box-shadow: var(--shadow-raised);
+    }
+    .sidebar.is-open { display: block; }
+    .sidebar :is(.brand, nav p) { display: none; }
+    .sidebar nav { gap: var(--space-1); }
+    .workspace-nav-item { min-height: 44px; padding: 7px var(--space-2); }
+    .account-nav { margin-top: var(--space-1); }
+
+    .utility-header {
+        grid-area: 1 / 1;
+        gap: var(--space-1);
+        padding: 10px var(--container-padding);
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+    }
+    .utility-header .brand { display: flex; min-width: 0; margin-inline-end: auto; gap: 6px; }
+    .utility-header .brand img { width: 30px; height: 30px; }
+    .utility-header .brand strong { font-size: .9375rem; }
+    .utility-header .brand small { font-size: .625rem; }
+    .mobile-nav-toggle { display: inline-flex; flex: none; }
+    .mobile-nav-toggle[aria-expanded="true"] { background: var(--selected); }
+    .mobile-nav-toggle span, .mobile-nav-toggle span::before, .mobile-nav-toggle span::after {
+        position: relative;
+        width: 17px;
+        height: 2px;
+        background: currentColor;
+    }
+    .mobile-nav-toggle span::before, .mobile-nav-toggle span::after {
+        content: "";
+        position: absolute;
+        left: 0;
+    }
+    .mobile-nav-toggle span::before { top: -5px; }
+    .mobile-nav-toggle span::after { top: 5px; }
+    .mobile-nav-toggle[aria-expanded="true"] span { background: transparent; }
+    .mobile-nav-toggle[aria-expanded="true"] span::before { top: 0; transform: rotate(45deg); }
+    .mobile-nav-toggle[aria-expanded="true"] span::after { top: 0; transform: rotate(-45deg); }
+
+    .workspace-main { grid-area: 2 / 1; padding: var(--space-4) var(--container-padding); }
+}

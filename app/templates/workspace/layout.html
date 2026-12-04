@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block assets %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+    <script src="{{ url_for('static', filename='js/workspace.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<a class="workspace-skip visually-hidden" href="#workspace-main">Skip to content</a>
+<div class="workspace" data-workspace>
+    {% include "partials/workspace-header.html" %}
+    {% include "partials/workspace-sidebar.html" %}
+    <main class="workspace-main" id="workspace-main" tabindex="-1">
+        {% block workspace %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

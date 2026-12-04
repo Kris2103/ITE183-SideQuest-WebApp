@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="SideQuest compass" clip-path="url(#clip0_0_39)">
+<path id="Vector" d="M28 0H12C5.37258 0 0 5.37258 0 12V28C0 34.6274 5.37258 40 12 40H28C34.6274 40 40 34.6274 40 28V12C40 5.37258 34.6274 0 28 0Z" fill="#28634E"/>
+<path id="Vector_2" d="M32 20C32 26.6274 26.6274 32 20 32C13.3726 32 8 26.6274 8 20C8 13.3726 13.3726 8 20 8C26.6274 8 32 13.3726 32 20Z" stroke-width="1.4" stroke="#DCE9DA"/>
+<path id="Vector_3" d="M15 25L18 17L26 14L23 22L15 25Z" fill="white"/>
+<g id="Vector_4">
+<path d="M20 5V8ZM20 32V35ZM5 20H8ZM32 20H35Z" fill="black"/>
+<path d="M20 5V8M20 32V35M5 20H8M32 20H35" stroke-width="1.4" stroke-linecap="round" stroke="#DCE9DA"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_39">
+<rect width="40" height="40" fill="white"/>
+</clipPath>
+</defs>
+</svg>

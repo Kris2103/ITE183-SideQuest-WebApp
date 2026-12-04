@@ -1,12 +1,98 @@
-/*
- * Document defaults.
- *
- * Assigned members: 1
- * GitHub issues: #1–#4
- *
- * Define base typography, spacing defaults, and accessible focus styles.
- *
- * Reuse shared design tokens and keep controls and workspace layouts in their assigned stylesheets.
- *
- * Implementation status: Pending
- */
+/* Shared styles adapted from personal SideQuest. See LICENSES/SideQuest-MIT.txt in the repository. */
+@font-face {
+    font-family: Inter;
+    src: url("../fonts/InterVariable.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --primary: #28634e;
+    --on-primary: #fff;
+    --primary-hover: #20523e;
+    --primary-active: #193f31;
+    --link: var(--primary);
+    --workspace: #f5f7f3;
+    --surface: #fff;
+    --surface-subtle: #edf4ec;
+    --selected: #dce9da;
+    --ink: #20332b;
+    --muted: #536358;
+    --line: #d4ded6;
+    --control-line: #788a80;
+    --focus: var(--link);
+    --error: #982c2c;
+    --info: #174ea6;
+    --info-surface: #d3e3fd;
+    --success: #137333;
+    --success-surface: #ceead6;
+    --warning: #805500;
+    --warning-surface: #fce8b2;
+    --progress-track: #e0e7de;
+    --progress-fill: #51835c;
+
+    --font-family: Inter, system-ui, sans-serif;
+    --text-xs: .75rem;
+    --text-label: .8125rem;
+    --text-control: .875rem;
+    --text-body: 1rem;
+    --text-brand: 1.25rem;
+    --text-section: 1.375rem;
+    --text-page: 2rem;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --space-1: .25rem;
+    --space-2: .5rem;
+    --space-3: .75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --radius-chip: 5px;
+    --radius-field: 8px;
+    --radius-card: 10px;
+    --radius-panel: 14px;
+    --shadow-raised: 0 2px 8px rgb(32 51 43 / 12%);
+    --control-height: 2.75rem;
+    --field-text-size: var(--text-body);
+    --container-padding: var(--space-3);
+    --card-padding: var(--space-4);
+}
+
+@media (min-width: 51.25rem) {
+    :root {
+        --container-padding: var(--space-6);
+        --card-padding: var(--space-5);
+        --field-text-size: var(--text-control);
+    }
+}
+
+html {
+    background: var(--workspace);
+    color: var(--ink);
+    font-family: var(--font-family);
+    line-height: 1.5;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+h1, h2, h3 {
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+}
+h1 { font-size: var(--text-page); }
+h2 { font-size: var(--text-section); }
+h3 { font-size: var(--text-body); }
+
+a { color: var(--link); text-underline-offset: .15em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

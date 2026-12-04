@@ -1,12 +1,27 @@
-/*
- * Dark appearance styling.
- *
- * Assigned members: 1 and 2
- * GitHub issues: #1–#4, #5–#7
- *
- * Member 1 owns theme tokens and shared surfaces. Member 2 owns dark states for modals, menus, dropdowns, and feedback.
- *
- * Use the appearance hook agreed with preferences.js. Coordinate overlapping token changes and verify contrast and focus visibility.
- *
- * Implementation status: Pending
- */
+/* Apply the personal SideQuest dark palette through shared semantic tokens. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --workspace: #111b16;
+    --surface: #1a2820;
+    --surface-subtle: #23352b;
+    --selected: #2c4638;
+    --ink: #e7f0e9;
+    --muted: #afc2b6;
+    --line: #435b4d;
+    --control-line: #789285;
+    --link: #a6dfbf;
+    --error: #ffc0bc;
+    --info: #b8d4ff;
+    --info-surface: #243c58;
+    --success: #b3e8c0;
+    --success-surface: #214532;
+    --warning: #fce8b2;
+    --warning-surface: #4c3b20;
+    --progress-track: #324b3e;
+    --progress-fill: #8dc39d;
+    --shadow-raised: 0 2px 8px rgb(0 0 0 / 30%);
+}
+
+:root[data-theme="dark"] .button:not(.button--ghost, .button--icon):not(:disabled) {
+    border-color: var(--control-line);
+}
