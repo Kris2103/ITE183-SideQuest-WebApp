@@ -1,5 +1,13 @@
 <div class="brand">
+    {% if collapsible_brand %}
+        <button type="button" class="brand-toggle" data-desktop-nav
+                aria-controls="workspace-navigation" aria-expanded="true"
+                aria-label="Collapse sidebar" title="Collapse sidebar">
+    {% endif %}
     <img src="{{ url_for('static', filename='images/sidequest-compass.svg') }}" width="40" height="40" alt="">
+    {% if collapsible_brand %}
+        </button>
+    {% endif %}
     <span class="brand-wordmark">
         <strong>SideQuest</strong>
         <small>Plan well. Live fully.</small>

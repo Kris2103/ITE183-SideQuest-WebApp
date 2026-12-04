@@ -1,12 +1,75 @@
-/**
- * Workspace page interactions.
- *
- * Assigned members: 1, 2, 3, and 4
- * GitHub issues: #1–#4, #5–#7, #8–#10, #11–#13
- *
- * Member 1 owns responsive navigation. Member 2 owns notification panels, workspace modal controls, password visibility, and feedback hooks. Member 3 owns dynamic Calendar and agenda controls. Member 4 owns Insights and My Garden data presentation.
- *
- * Use template hooks and server-provided data. Coordinate overlapping selectors and events before changes. Keep activity interactions in activities.js and calculations on the server.
- *
- * Implementation status: Pending
- */
+(() => {
+    const workspace = document.querySelector("[data-workspace]");
+    if (!workspace) return;
+
+    const desktopToggle = workspace.querySelector("[data-desktop-nav]");
+    const mobileToggle = workspace.querySelector("[data-mobile-nav]");
+    const sidebar = workspace.querySelector("#workspace-navigation");
+    const compact = matchMedia("(max-width: 768px)");
+    const preference = "sidequest-sidebar";
+
+    function setCollapsed(collapsed) {
+        workspace.classList.toggle("is-collapsed", collapsed);
+        desktopToggle.setAttribute("aria-expanded", String(!collapsed));
+        const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+        desktopToggle.setAttribute("aria-label", label);
+        desktopToggle.title = label;
+    }
+
+    try {
+        setCollapsed(localStorage.getItem(preference) === "collapsed");
+    } catch {
+        // The toggle still works when browser storage is unavailable.
+    }
+
+    desktopToggle.addEventListener("click", () => {
+        const collapsed = desktopToggle.getAttribute("aria-expanded") === "true";
+        setCollapsed(collapsed);
+        try {
+            localStorage.setItem(preference, collapsed ? "collapsed" : "expanded");
+        } catch {
+            // Keep the preference for the current page.
+        }
+    });
+
+    function setMobileOpen(open) {
+        sidebar.classList.toggle("is-open", open);
+        mobileToggle.setAttribute("aria-expanded", String(open));
+        mobileToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    }
+
+    function isMobileOpen() {
+        return mobileToggle.getAttribute("aria-expanded") === "true";
+    }
+
+    mobileToggle.addEventListener("click", () => {
+        const open = !isMobileOpen();
+        setMobileOpen(open);
+        if (open && mobileToggle.matches(":focus-visible")) {
+            const link = sidebar.querySelector("a[aria-current]") || sidebar.querySelector("a");
+            link?.focus();
+        }
+    });
+
+    document.addEventListener("click", event => {
+        if (isMobileOpen() && !sidebar.contains(event.target) && !mobileToggle.contains(event.target)) {
+            setMobileOpen(false);
+        }
+    });
+
+    sidebar.addEventListener("click", event => {
+        if (isMobileOpen() && event.target.closest("a")) {
+            setMobileOpen(false);
+            mobileToggle.focus();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && isMobileOpen()) {
+            setMobileOpen(false);
+            mobileToggle.focus();
+        }
+    });
+
+    compact.addEventListener("change", () => setMobileOpen(false));
+})();

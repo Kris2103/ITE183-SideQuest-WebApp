@@ -1,0 +1,32 @@
+{# Child views supply workspace_links keyed by item and active_view for the selected item. #}
+{% macro item(key, label, asset) %}
+    {% set href = (workspace_links | default({})).get(key) %}
+    {% set current = active_view | default('overview') == key %}
+    {% set icon_url = url_for('static', filename='images/' ~ asset ~ '.svg') %}
+    {% if href %}
+        <a class="workspace-nav-item" href="{{ href }}" aria-label="{{ label }}" title="{{ label }}"{% if current %} aria-current="page"{% endif %}>
+            <img class="ui-icon" src="{{ icon_url }}" alt=""><span>{{ label }}</span>
+        </a>
+    {% else %}
+        <span class="workspace-nav-item" role="link" aria-disabled="true" aria-label="{{ label }}" title="{{ label }}"{% if current %} aria-current="page"{% endif %}>
+            <img class="ui-icon" src="{{ icon_url }}" alt=""><span>{{ label }}</span>
+        </span>
+    {% endif %}
+{% endmacro %}
+
+<aside class="sidebar" id="workspace-navigation">
+    {% with collapsible_brand = true %}
+        {% include "partials/brand.html" %}
+    {% endwith %}
+    <nav aria-label="Workspace">
+        <p>Workspace</p>
+        {{ item('overview', 'Overview', 'overview') }}
+        {{ item('calendar', 'Calendar', 'calendar') }}
+        {{ item('activities', 'My Activities', 'activities') }}
+        {{ item('adventure', 'Your Adventure', 'adventure') }}
+    </nav>
+    <nav class="account-nav" aria-label="Account">
+        <p>Account</p>
+        {{ item('settings', 'Profile & Settings', 'profile') }}
+    </nav>
+</aside>
