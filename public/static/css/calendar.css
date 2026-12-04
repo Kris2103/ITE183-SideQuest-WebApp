@@ -1,8 +1,8 @@
 /* Overview and Calendar layouts adapted from personal SideQuest. */
 .planner-page, .overview-categories, .overview-main, .overview-aside { display: grid; gap: var(--space-3); }
 .planner-page h2 { font-size: 1.125rem; }
-.planner-page p, .planner-page time, .calendar-entries small { color: var(--muted); }
-.planner-page header p, .planner-page time { font-size: var(--text-control); }
+.planner-page p, .calendar-entries small { color: var(--muted); }
+.planner-page header p { font-size: var(--text-control); }
 .planner-page .goal-meter { margin-top: var(--space-2); }
 .planner-heading, .adventure-preview {
     display: flex;

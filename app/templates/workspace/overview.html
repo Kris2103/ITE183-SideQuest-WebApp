@@ -6,15 +6,15 @@
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
+    <script src="{{ url_for('static', filename='js/overview.js') }}" defer></script>
 {% endblock %}
 {% block workspace %}
 {% set links = workspace_links | default({}) %}
 <div class="planner-page">
-    {# Show the welcome and date with a placeholder create button. #}
+    {# Use Student until the profile can supply a display name. #}
     <div class="planner-heading">
         <header>
-            <time datetime="2026-12-03">Thursday, December 3, 2026</time>
-            <h1>Good evening, Student!</h1>
+            <h1 data-overview-greeting>Welcome, Student.</h1>
             <p>Plan your studies, commitments and little moments for yourself.</p>
         </header>
         <button type="button" class="button" aria-disabled="true"><span aria-hidden="true">+</span> Create activity</button>

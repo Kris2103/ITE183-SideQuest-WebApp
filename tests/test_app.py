@@ -11,6 +11,7 @@ from app import create_app
 
 class FlaskSmokeTests(unittest.TestCase):
     def setUp(self):
+        # Start each test with an isolated Flask app.
         self.enterContext(patch.dict(os.environ, {}, clear=True))
         self.app = create_app({"TESTING": True, "APP_ENV": "testing"})
         self.client = self.app.test_client()

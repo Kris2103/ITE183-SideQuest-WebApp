@@ -31,6 +31,7 @@ def create_app(test_config=None):
     )
 
     settings = {}
+    # Keep isolated tests from reading the developer's local settings.
     if test_config is None:
         settings = dotenv_values(PROJECT_ROOT / ".env", interpolate=False)
 
@@ -51,6 +52,7 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
+    # Keep these smoke routes available while page routing is added.
     @app.get("/")
     def index():
         return "SideQuest is running."
