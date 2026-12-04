@@ -1,0 +1,132 @@
+/* Garden and insights layouts adapted from personal SideQuest. */
+.adventure-page, .garden-insights { display: grid; gap: var(--space-3); }
+.adventure-page p, .adventure-heading > span, .adventure-page small, .insight-metrics dt, .plant-card time {
+    color: var(--muted);
+}
+.adventure-page p { font-size: var(--text-control); }
+.garden-month, .adventure-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+.adventure-heading { justify-content: space-between; }
+.adventure-heading > span { font-size: var(--text-xs); }
+
+/* Pair the monthly progress illustration with the goal summary. */
+.garden-grid, .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    align-items: start;
+}
+.garden-plant {
+    display: grid;
+    grid-template-columns: minmax(0, 350px) minmax(80px, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 234px;
+}
+.garden-plant p, .garden-goal p { margin-block-start: var(--space-2); }
+.garden-plant .goal-meter { margin-block: var(--space-2); }
+.garden-art { display: block; max-width: 100%; height: auto; justify-self: center; }
+.garden-goal > strong { display: block; margin-block-end: var(--space-3); }
+.garden-milestones ol, .insight-weeks, .insight-weekdays, .insight-categories {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+}
+.garden-milestones ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+.garden-milestones li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    border-radius: var(--radius-field);
+    background: var(--surface-subtle);
+}
+.garden-milestones li[aria-current] { background: var(--selected); box-shadow: inset 0 0 0 1px var(--control-line); }
+.garden-milestones li span { color: var(--muted); font-size: var(--text-xs); }
+
+/* Collection cards reuse the plant art and shared secondary surfaces. */
+.plant-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+.plant-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-field);
+    background: var(--surface-subtle);
+}
+.plant-card img { flex: none; }
+.plant-card time { display: block; font-size: var(--text-xs); }
+.plant-card .button { padding-inline: 0; }
+.garden-collection .empty-state { margin-top: var(--space-3); }
+
+.insight-metrics, .insight-categories { display: grid; gap: var(--space-3); }
+.insight-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.insight-metrics dt, .insight-metrics small { font-size: var(--text-label); }
+.insight-metrics dd {
+    margin: var(--space-1) 0 0;
+    color: var(--link);
+    font-size: var(--text-section);
+    font-weight: var(--weight-semibold);
+}
+.insight-weeks { display: grid; gap: var(--space-2); }
+.insight-weeks li {
+    display: grid;
+    grid-template-columns: 5.3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+}
+.insight-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
+.insight-weekdays li { display: grid; justify-items: center; gap: var(--space-1); font-size: var(--text-xs); }
+
+/* Use the same meter styles for the weekly, weekday, and category charts. */
+.insight-track {
+    --meter-fill: var(--progress-fill);
+    display: block;
+    width: 100%;
+    height: 10px;
+}
+.insight-track::-webkit-meter-bar { background: var(--progress-track); border: 0; }
+.insight-track::-webkit-meter-optimum-value { background: var(--meter-fill); border-radius: var(--radius-chip); }
+.insight-track::-moz-meter-bar { background: var(--meter-fill); border-radius: var(--radius-chip); }
+.insight-weekdays .insight-track { writing-mode: vertical-lr; direction: rtl; width: 18px; height: 77px; }
+.insight-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.insight-categories .insight-track { margin-block: var(--space-2); }
+.insight-academics .insight-track { --meter-fill: var(--info); }
+.insight-sidequests .insight-track { --meter-fill: var(--success); }
+.insight-extracurriculars .insight-track { --meter-fill: var(--warning); }
+.insight-definitions {
+    border-top: 1px solid var(--line);
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+    font-size: var(--text-label);
+}
+.insight-definitions summary { color: var(--link); cursor: pointer; }
+.insight-definitions ul { padding-inline-start: var(--space-5); }
+
+/* Stack panels on tablets and keep the chart labels readable on phones. */
+@media (max-width: 900px) {
+    .garden-grid, .insight-grid { grid-template-columns: minmax(0, 1fr); }
+    .insight-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+    .garden-milestones ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .insight-categories { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+    .garden-plant { grid-template-columns: minmax(0, 1fr); }
+}

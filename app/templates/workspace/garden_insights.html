@@ -1,0 +1,66 @@
+
+{# Member 4 supplies these values and chart series from the selected month. #}
+
+
+<section class="garden-insights" aria-labelledby="garden-insights-title">
+    <header class="adventure-heading">
+        <h2 id="garden-insights-title">Activity insights</h2>
+        <span>November 2026 · Manila time</span>
+    </header>
+    <dl class="core-card insight-metrics">
+        <div><dt>Completed this month</dt><dd>12</dd><small>20 in October 2026 · Change −40%</small></div>
+        <div><dt>Activities due</dt><dd>16</dd></div>
+        <div><dt>Due activity completion rate</dt><dd>75%</dd><small>12 of 16 due activities completed</small></div>
+        <div><dt>Days with a completion</dt><dd>9</dd></div>
+    </dl>
+
+    {# The chart labels expose counts alongside the native meter bars. #}
+    <div class="insight-grid">
+        <section class="core-card" aria-labelledby="insight-weekly-title">
+            <h3 id="insight-weekly-title">Weekly completions</h3>
+            <ul class="insight-weeks">
+                {% for label, count in [('Nov 1', 1), ('Nov 2–8', 3), ('Nov 9–15', 2), ('Nov 16–22', 4), ('Nov 23–29', 2), ('Nov 30', 0)] %}
+                <li><span>{{ label }}</span><meter class="insight-track" min="0" max="4" value="{{ count }}" aria-hidden="true"></meter><strong>{{ count }}</strong></li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section class="core-card" aria-labelledby="insight-weekday-title">
+            <h3 id="insight-weekday-title">Completions by weekday</h3>
+            <ul class="insight-weekdays">
+                {% for label, count in [('Mon', 2), ('Tue', 1), ('Wed', 3), ('Thu', 1), ('Fri', 2), ('Sat', 2), ('Sun', 1)] %}
+                <li><strong>{{ count }}</strong><meter class="insight-track" min="0" max="3" value="{{ count }}" aria-hidden="true"></meter><span>{{ label }}</span></li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+
+    <section class="core-card" aria-labelledby="insight-category-title">
+        <h3 id="insight-category-title">Category breakdown</h3>
+        <ul class="insight-categories">
+            {% for key, label, count, share, due, rate in [
+                ('academics', 'Academics', 6, 50, 8, 75),
+                ('extracurriculars', 'Extracurriculars', 3, 25, 4, 75),
+                ('sidequests', 'Sidequests', 3, 25, 4, 75)
+            ] %}
+            <li class="insight-{{ key }}">
+                <span class="category-chip category-{{ key }}">{{ label }}</span>
+                <p><strong>{{ count }}</strong> completed · {{ share }}% of monthly completions</p>
+                <meter class="insight-track" min="0" max="12" value="{{ count }}" aria-hidden="true"></meter>
+                <small>{{ count }} of {{ due }} due activities completed · {{ rate }}%</small>
+            </li>
+            {% endfor %}
+        </ul>
+        <details class="insight-definitions">
+            <summary>How it's calculated</summary>
+            <ul>
+                <li><strong>Monthly completions</strong> use the recorded completion date.</li>
+                <li><strong>Goal progress</strong> divides monthly completions by the goal.</li>
+                <li><strong>Completion rate</strong> divides completed activities due this month by all activities due this month.</li>
+                <li><strong>Monthly change</strong> compares completions with the previous month.</li>
+                <li><strong>Active days</strong> count days with at least one completion.</li>
+                <li><strong>Category share</strong> divides each category’s completions by all monthly completions.</li>
+                <li><strong>Weekly and weekday charts</strong> group completions into Monday-starting weeks or by day of the week.</li>
+            </ul>
+        </details>
+    </section>
+</section>
