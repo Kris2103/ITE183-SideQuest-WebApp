@@ -1,4 +1,5 @@
-/* Workspace layout adapted from personal SideQuest. See LICENSES/SideQuest-MIT.txt. */
+/* Workspace layout adapted from personal SideQuest./
+/* Keep the sidebar beside the header and main content. */
 .workspace {
     position: relative;
     display: grid;
@@ -23,7 +24,7 @@
 }
 .brand-toggle:hover { box-shadow: 0 0 0 2px var(--selected); }
 
-.sidebar nav { display: grid; gap: var(--space-2); }
+.sidebar nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .sidebar nav p {
     color: var(--muted);
     font-size: .6875rem;
@@ -40,13 +41,17 @@
     font-size: var(--text-control);
     text-decoration: none;
 }
-a.workspace-nav-item:hover, .workspace-nav-item[aria-current] {
+.workspace-nav-icon { display: grid; place-items: center; flex: 0 0 var(--control-height); }
+/* Keep the selected page distinct while another item is hovered. */
+a.workspace-nav-item:not([aria-current]):hover { background: var(--surface-subtle); }
+.workspace-nav-item[aria-current="page"] {
     background: var(--selected);
     color: var(--link);
 }
 .workspace-nav-item[aria-current] { font-weight: var(--weight-semibold); }
 .account-nav { margin-top: 70px; }
 
+/* Place utility buttons at the trailing edge of the header. */
 .utility-header {
     grid-area: 1 / 2;
     display: flex;
@@ -85,21 +90,33 @@ a.workspace-nav-item:hover, .workspace-nav-item[aria-current] {
     background: var(--surface);
 }
 
+/* Keep the icon slots and row heights fixed while the desktop rail narrows. */
 @media (width > 768px) {
+    .workspace { transition: grid-template-columns 180ms ease; }
     .workspace.is-collapsed { grid-template-columns: 76px minmax(0, 1fr); }
-    .is-collapsed .sidebar .brand, .is-collapsed .workspace-nav-item { justify-content: center; }
-    .is-collapsed .workspace-nav-item { padding-inline: 0; }
-    .is-collapsed .sidebar :is(.brand-wordmark, .workspace-nav-item span) { display: none; }
-    .is-collapsed .sidebar nav p { visibility: hidden; }
+    .workspace-nav-item { padding-inline: 0 var(--space-2); }
+    .sidebar :is(.brand-wordmark, .workspace-nav-label, nav p) {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: opacity 150ms ease, visibility 150ms;
+    }
+    .is-collapsed .sidebar :is(.brand-wordmark, .workspace-nav-label, nav p) {
+        opacity: 0;
+        visibility: hidden;
+    }
+    .workspace-nav-item:focus-visible { outline-offset: -2px; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .workspace, .sidebar :is(.brand-wordmark, .workspace-nav-label, nav p) { transition: none; }
+}
+
+/* Give the mobile dropdown its own row so it cannot cover the page. */
 @media (max-width: 768px) {
-    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .workspace { grid-template: auto auto 1fr / minmax(0, 1fr); }
     .sidebar {
         grid-area: 2 / 1;
-        position: absolute;
-        inset: 0 0 auto;
-        z-index: 3;
         display: none;
         padding: var(--space-2) 14px 14px;
         border-bottom: 1px solid var(--line);
@@ -109,6 +126,7 @@ a.workspace-nav-item:hover, .workspace-nav-item[aria-current] {
     .sidebar :is(.brand, nav p) { display: none; }
     .sidebar nav { gap: var(--space-1); }
     .workspace-nav-item { min-height: 44px; padding: 7px var(--space-2); }
+    .workspace-nav-icon { flex-basis: 20px; }
     .account-nav { margin-top: var(--space-1); }
 
     .utility-header {
@@ -141,5 +159,5 @@ a.workspace-nav-item:hover, .workspace-nav-item[aria-current] {
     .mobile-nav-toggle[aria-expanded="true"] span::before { top: 0; transform: rotate(45deg); }
     .mobile-nav-toggle[aria-expanded="true"] span::after { top: 0; transform: rotate(-45deg); }
 
-    .workspace-main { grid-area: 2 / 1; padding: var(--space-4) var(--container-padding); }
+    .workspace-main { grid-area: 3 / 1; padding: var(--space-4) var(--container-padding); }
 }

@@ -1,15 +1,21 @@
-{# Child views supply workspace_links keyed by item and active_view for the selected item. #}
+{# Child views supply links and identify the selected item. #}
+{% macro item_content(label, icon_url) %}
+    <span class="workspace-nav-icon"><img class="ui-icon" src="{{ icon_url }}" alt=""></span>
+    <span class="workspace-nav-label">{{ label }}</span>
+{% endmacro %}
+
 {% macro item(key, label, asset) %}
     {% set href = (workspace_links | default({})).get(key) %}
     {% set current = active_view | default('overview') == key %}
     {% set icon_url = url_for('static', filename='images/' ~ asset ~ '.svg') %}
     {% if href %}
         <a class="workspace-nav-item" href="{{ href }}" aria-label="{{ label }}" title="{{ label }}"{% if current %} aria-current="page"{% endif %}>
-            <img class="ui-icon" src="{{ icon_url }}" alt=""><span>{{ label }}</span>
+            {{ item_content(label, icon_url) }}
         </a>
+    {# Keep navigation visible before the destination view is available. #}
     {% else %}
         <span class="workspace-nav-item" role="link" aria-disabled="true" aria-label="{{ label }}" title="{{ label }}"{% if current %} aria-current="page"{% endif %}>
-            <img class="ui-icon" src="{{ icon_url }}" alt=""><span>{{ label }}</span>
+            {{ item_content(label, icon_url) }}
         </span>
     {% endif %}
 {% endmacro %}

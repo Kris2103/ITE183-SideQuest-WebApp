@@ -1,0 +1,31 @@
+
+{# Member 4 supplies earned plants. Member 2 connects the details buttons. #}
+
+
+{% set plants = [] if empty_collection | default(false) else [('Monthly Bloom', 'October 2026', '2026-10'), ('Monthly Bloom', 'September 2026', '2026-09')] %}
+<section class="core-card garden-collection" aria-labelledby="plant-collection-heading">
+    <header class="adventure-heading">
+        <h2 id="plant-collection-heading">Plant Collection</h2>
+        <span>{{ plants | length }} collected</span>
+    </header>
+    <details class="insight-definitions">
+        <summary>How to collect plants</summary>
+        <p>Reach your monthly goal to collect a Monthly Bloom. A new plant starts each month.</p>
+    </details>
+    {% if plants %}
+    <div class="plant-cards">
+        {% for name, month, date in plants %}
+        <article class="plant-card">
+            <img src="{{ plant_image }}" width="48" height="56" alt="">
+            <div>
+                <h3>{{ name }}</h3>
+                <time datetime="{{ date }}">{{ month }}</time>
+                <button type="button" class="button button--ghost" aria-label="View {{ month }} plant details" aria-disabled="true">View details</button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><h3>No plants collected yet</h3><p>Reach your monthly goal to collect your first Monthly Bloom.</p></div>
+    {% endif %}
+</section>

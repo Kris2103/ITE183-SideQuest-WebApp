@@ -1,0 +1,25 @@
+{# Keep row details readable when the desktop columns stack. #}
+<div class="activities-list">
+    <div class="activities-row activities-column-head" aria-hidden="true">
+        <span>Activity</span><span>Category</span><span>Due date</span><span>Status</span><span>Actions</span>
+    </div>
+    {% for title, description, category_key, date, date_label, difficulty, status in visible_rows %}
+    <article class="activities-row" aria-labelledby="activity-title-{{ loop.index }}">
+        <div class="activities-name">
+            <label class="checkbox">
+                <input type="checkbox" disabled aria-label="Mark {{ title }} complete"{% if status == 'completed' %} checked{% endif %}>
+            </label>
+            <div><h3 id="activity-title-{{ loop.index }}">{{ title }}</h3><p>{{ description }}</p></div>
+        </div>
+        <div><span class="category-chip category-{{ category_key }}">{{ sample.categories[category_key] }}</span></div>
+        <div><time datetime="{{ date }}">{{ date_label }}</time><small>{{ difficulty }} difficulty</small></div>
+        <div><span class="status status-{{ status }}">{{ sample.statuses[status] }}</span></div>
+        {# Member 2 connects these buttons to the activity dialogs. #}
+        <div class="activities-actions">
+            <button type="button" class="button button--ghost" aria-disabled="true">View details</button>
+            <button type="button" class="button button--secondary" aria-disabled="true">Edit</button>
+            <button type="button" class="button button--secondary" aria-disabled="true">Delete</button>
+        </div>
+    </article>
+    {% endfor %}
+</div>

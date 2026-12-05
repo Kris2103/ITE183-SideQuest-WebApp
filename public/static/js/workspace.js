@@ -8,6 +8,7 @@
     const compact = matchMedia("(max-width: 768px)");
     const preference = "sidequest-sidebar";
 
+    // Keep the sidebar width and its toggle label in sync.
     function setCollapsed(collapsed) {
         workspace.classList.toggle("is-collapsed", collapsed);
         desktopToggle.setAttribute("aria-expanded", String(!collapsed));
@@ -16,6 +17,7 @@
         desktopToggle.title = label;
     }
 
+    // Restore the saved desktop preference when storage is available.
     try {
         setCollapsed(localStorage.getItem(preference) === "collapsed");
     } catch {
@@ -32,6 +34,7 @@
         }
     });
 
+    // Keep the mobile dropdown and its toggle state in sync.
     function setMobileOpen(open) {
         sidebar.classList.toggle("is-open", open);
         mobileToggle.setAttribute("aria-expanded", String(open));
@@ -42,6 +45,7 @@
         return mobileToggle.getAttribute("aria-expanded") === "true";
     }
 
+    // Move keyboard users into the menu when it opens.
     mobileToggle.addEventListener("click", () => {
         const open = !isMobileOpen();
         setMobileOpen(open);
@@ -51,6 +55,7 @@
         }
     });
 
+    // Dismiss the mobile menu on outside click, link activation, or Escape.
     document.addEventListener("click", event => {
         if (isMobileOpen() && !sidebar.contains(event.target) && !mobileToggle.contains(event.target)) {
             setMobileOpen(false);
@@ -71,5 +76,6 @@
         }
     });
 
+    // Reset the dropdown when crossing the desktop breakpoint.
     compact.addEventListener("change", () => setMobileOpen(false));
 })();

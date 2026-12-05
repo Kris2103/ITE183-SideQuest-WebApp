@@ -43,6 +43,7 @@ APPEARANCES = ("light", "dark", "system")
 DEFAULT_MONTHLY_TARGET = 20
 DEFAULT_TIMEZONE = "Asia/Manila"
 
+# Match the upload limits of the private avatar bucket.
 AVATAR_BUCKET = "avatars"
 AVATAR_MAX_BYTES = 2 * 1024 * 1024
 AVATAR_CONTENT_TYPES = ("image/jpeg", "image/png", "image/webp")
@@ -101,6 +102,7 @@ def _create(access_token=None) -> Client:
         raise DatabaseConfigurationError(
             "Set SUPABASE_URL and SUPABASE_KEY in .env or the environment."
         )
+    # Keep each database client from storing or refreshing an auth session.
     options = ClientOptions(auto_refresh_token=False, persist_session=False)
     if access_token:
         options.headers["Authorization"] = f"Bearer {access_token}"

@@ -1,0 +1,60 @@
+{% extends "workspace/layout.html" %}
+{% set active_view = 'adventure' %}
+{% set plant_image = url_for('static', filename='images/growing-plant.svg') %}
+
+{% block title %}My Garden · SideQuest{% endblock %}
+{% block assets %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/adventure.css') }}">
+{% endblock %}
+
+{% block workspace %}
+<div class="adventure-page">
+    <header>
+        <h1>My Garden</h1>
+        <p>Grow at your own pace. Every small step counts.</p>
+    </header>
+    <div class="garden-month" role="group" aria-label="Garden month">
+        <button type="button" class="button button--secondary" aria-label="Previous month" aria-disabled="true">‹</button>
+        <strong>December 2026</strong>
+        <button type="button" class="button button--secondary" aria-label="Next month" aria-disabled="true">›</button>
+        <button type="button" class="button button--secondary" aria-disabled="true">This month</button>
+    </div>
+
+    {# Member 4 supplies the monthly target, progress, and growth stage. #}
+    <div class="garden-grid">
+        <section class="core-card garden-plant">
+            <div>
+                <h2>A month of growth</h2>
+                <p><strong>Growing · 60%</strong></p>
+                <progress class="goal-meter" max="20" value="12" aria-label="Monthly goal progress">60%</progress>
+                <p>12 of 20 activities completed.</p>
+                <p>8 more to reach this month’s goal.</p>
+            </div>
+            <img class="garden-art" src="{{ plant_image }}" width="180" height="210" alt="">
+        </section>
+        <section class="core-card garden-goal">
+            <h2>Monthly goal</h2>
+            <p>Completed activities target</p>
+            <strong>20 activities</strong>
+            {# Member 2 connects this button to the edit goal dialog. #}
+            <button type="button" class="button" aria-disabled="true">Edit monthly goal</button>
+        </section>
+    </div>
+
+    <section class="core-card garden-milestones">
+        <h2>Growth milestones</h2>
+        <ol>
+            {% for name, threshold, reached in [('Seed', 0, true), ('Sprout', 25, true), ('Growing', 50, true), ('Budding', 75, false), ('Bloom', 100, false)] %}
+            <li{% if name == 'Growing' %} aria-current="step"{% endif %}>
+                <strong>{{ name }}</strong><span>{{ threshold }}%</span>
+                {% if reached %}<small>Reached</small>{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    {% include "workspace/plant_collection.html" %}
+    {% include "workspace/garden_insights.html" %}
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-/* Shared styles adapted from personal SideQuest. See LICENSES/SideQuest-MIT.txt in the repository. */
+/* Shared styles adapted from personal SideQuest. */
 @font-face {
     font-family: Inter;
     src: url("../fonts/InterVariable.woff2") format("woff2");
@@ -7,6 +7,7 @@
     font-display: swap;
 }
 
+/* Light theme colors and shared sizing tokens. */
 :root {
     color-scheme: light;
     --primary: #28634e;
@@ -33,6 +34,7 @@
     --progress-track: #e0e7de;
     --progress-fill: #51835c;
 
+    /* Typography, spacing, and component dimensions. */
     --font-family: Inter, system-ui, sans-serif;
     --text-xs: .75rem;
     --text-label: .8125rem;
@@ -60,6 +62,7 @@
     --card-padding: var(--space-4);
 }
 
+/* Give desktop layouts more room and keep mobile form text larger. */
 @media (min-width: 51.25rem) {
     :root {
         --container-padding: var(--space-6);
@@ -68,6 +71,7 @@
     }
 }
 
+/* Set site-wide defaults and keyboard focus styles. */
 html {
     background: var(--workspace);
     color: var(--ink);

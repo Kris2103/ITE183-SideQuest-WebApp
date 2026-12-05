@@ -10,6 +10,7 @@
 <div class="workspace" data-workspace>
     {% include "partials/workspace-header.html" %}
     {% include "partials/workspace-sidebar.html" %}
+    {# Child pages supply the main content below the shared navigation. #}
     <main class="workspace-main" id="workspace-main" tabindex="-1">
         {% block workspace %}{% endblock %}
     </main>

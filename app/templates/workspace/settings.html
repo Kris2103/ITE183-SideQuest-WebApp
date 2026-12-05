@@ -1,0 +1,48 @@
+{% extends "workspace/layout.html" %}
+{% set active_view = 'settings' %}
+{% set display_name = 'Alex Rivera' %}
+{% set email = 'alex.rivera@example.com' %}
+
+{% block title %}Profile &amp; Settings · SideQuest{% endblock %}
+{% block assets %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+{% endblock %}
+
+{% block workspace %}
+<div class="settings-page">
+    <header>
+        <h1>Profile &amp; Settings</h1>
+        <p>Make SideQuest feel like your own space.</p>
+    </header>
+
+    {# Member 5 supplies the saved profile. Member 2 connects the edit and photo controls. #}
+
+    <section class="core-card profile-summary" aria-labelledby="profile-name">
+        <span class="profile-avatar" aria-hidden="true">AR</span>
+        <div>
+            <h2 id="profile-name">{{ display_name }}</h2>
+            <p>{{ email }}</p>
+            <button type="button" class="button button--ghost profile-photo-action" aria-disabled="true">Change profile photo</button>
+        </div>
+        <button type="button" class="button button--secondary profile-edit-action" aria-disabled="true">Edit profile</button>
+    </section>
+
+    <section class="core-card settings-panel" aria-labelledby="appearance-heading">
+        <h2 id="appearance-heading">Appearance</h2>
+        <div class="field theme-setting">
+            <label for="theme-choice">Color theme</label>
+            <select class="field-control" id="theme-choice" data-theme-choice disabled>
+                <option value="light"{% if theme != 'dark' %} selected{% endif %}>Light mode</option>
+                <option value="dark"{% if theme == 'dark' %} selected{% endif %}>Dark mode</option>
+            </select>
+        </div>
+    </section>
+
+    <section class="core-card settings-panel" aria-labelledby="account-heading">
+        <h2 id="account-heading">Account</h2>
+        {# Member 5 connects sign-out to session handling. #}
+        <button type="button" class="button button--secondary" aria-disabled="true">Sign out</button>
+    </section>
+</div>
+{% endblock %}

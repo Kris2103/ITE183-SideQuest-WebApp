@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="180" height="210" viewBox="0 0 180 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Growing plant">
+<path id="Vector" d="M90 203C119.271 203 143 199.418 143 195C143 190.582 119.271 187 90 187C60.7289 187 37 190.582 37 195C37 199.418 60.7289 203 90 203Z" fill="#DDE7D9"/>
+<path id="Vector_2" d="M90 145C80.6667 109.667 80.6667 73 90 35" stroke-width="5" stroke="#477B50"/>
+<path id="Vector_3" d="M86 118C45.3333 116 28 102.333 34 77C62 77.6667 79.3333 91.3333 86 118Z" fill="#8CB77C"/>
+<path id="Vector_4" d="M85 91C97 61.6667 116.333 53 143 65C139.667 87 120.333 95.6667 85 91Z" fill="#5F945F"/>
+<path id="Vector_5" d="M85 66C53.6667 60.6667 41.3333 48.6667 48 30C71.3333 31.3333 83.6667 43.3333 85 66Z" fill="#6D9D65"/>
+<path id="Vector_6" d="M88 49C96 24.3333 111 16 133 24C129.667 44 114.667 52.3333 88 49Z" fill="#9DC58A"/>
+<path id="Vector_7" d="M49 145L60 190C80 196.667 100 196.667 120 190L131 145H49Z" fill="#BF9074"/>
+<path id="Vector_8" d="M131 137H49C45.6863 137 43 139.686 43 143V147C43 150.314 45.6863 153 49 153H131C134.314 153 137 150.314 137 147V143C137 139.686 134.314 137 131 137Z" fill="#D4AA8C"/>
+</g>
+</svg>

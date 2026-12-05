@@ -16,6 +16,7 @@ SUPABASE_SETTINGS = {
 
 
 def fake_jwt(role):
+    # Build a test token with only the role needed by key validation.
     payload = base64.urlsafe_b64encode(json.dumps({"role": role}).encode()).decode()
     return f"header.{payload.rstrip('=')}.signature"
 
@@ -63,6 +64,7 @@ class DatabaseClientTests(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict(os.environ, {}, clear=True))
         self.app = create_app(SUPABASE_SETTINGS)
+        # Inspect client setup without connecting to Supabase.
         self.create_client = self.enterContext(patch("app.db.create_client"))
 
     def test_get_db_requires_signed_in_user(self):

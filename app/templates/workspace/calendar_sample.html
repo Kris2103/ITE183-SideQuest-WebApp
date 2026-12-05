@@ -1,0 +1,24 @@
+{# Fixed fictional December 2026 fixture for the two frontend layouts. #}
+{# Member 3 replaces this fixture with the selected month and its activities. #}
+{% set month_label = 'December 2026' %}
+{% set today = 3 %}
+{% set selected = 4 %}
+{% set categories = {'academics': 'Academics', 'extracurriculars': 'Extracurriculars', 'sidequests': 'Sidequests'} %}
+{% set weeks = [
+    ((29, 'prev'), (30, 'prev'), (1, ''), (2, ''), (3, ''), (4, ''), (5, '')),
+    ((6, ''), (7, ''), (8, ''), (9, ''), (10, ''), (11, ''), (12, '')),
+    ((13, ''), (14, ''), (15, ''), (16, ''), (17, ''), (18, ''), (19, '')),
+    ((20, ''), (21, ''), (22, ''), (23, ''), (24, ''), (25, ''), (26, '')),
+    ((27, ''), (28, ''), (29, ''), (30, ''), (31, ''), (1, 'next'), (2, 'next'))
+] %}
+{% set entries = {
+    1: [('Outline science project', 'academics', '10:00 AM', 'completed')],
+    2: [('Finish a chapter', 'sidequests', '6:00 PM', 'completed')],
+    3: [('Evening walk', 'sidequests', '8:40 PM', 'completed')],
+    4: [('Prepare volunteer booth', 'extracurriculars', '2:00 PM', 'scheduled'),
+        ('Review algebra notes', 'academics', '5:30 PM', 'in_progress')],
+    5: [('Repair a backpack', 'sidequests', '11:00 AM', 'scheduled')],
+    6: [('Book a group study room', 'academics', '3:00 PM', 'scheduled')],
+    7: [('Draft club proposal', 'extracurriculars', '10:30 AM', 'scheduled')],
+    9: [('Sketch a weekend project', 'sidequests', '4:00 PM', 'scheduled')]
+} %}
