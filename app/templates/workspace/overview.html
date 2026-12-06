@@ -11,30 +11,33 @@
 {% block workspace %}
 {% set links = workspace_links | default({}) %}
 <div class="planner-page">
-    {# Use Student until the profile can supply a display name. #}
-    <div class="planner-heading">
+    {# Member 5 supplies the display name. The greeting uses the browser clock. #}
+    <div class="planner-heading workspace-create-toolbar">
         <header>
             <h1 data-overview-greeting>Welcome, Student.</h1>
             <p>Plan your studies, commitments and little moments for yourself.</p>
         </header>
-        <button type="button" class="button" aria-disabled="true"><span aria-hidden="true">+</span> Create activity</button>
+        {# Member 2 opens the Create activity dialog from this button. #}
+        <button type="button" class="button workspace-create-action" aria-disabled="true"><span aria-hidden="true">+</span> Create activity</button>
     </div>
 
-    {# Summarize open activities by category. #}
+    {# Member 3 supplies open activity counts. Each card links to its category. #}
     <div class="overview-categories">
         {% for key, count in (('academics', 2), ('extracurriculars', 2), ('sidequests', 3)) %}
-        <section class="core-card overview-category">
+        {% set card = 'a' if links.get('activities') else 'section' %}
+        <{{ card }} class="core-card overview-category"{% if card == 'a' %} href="{{ links.activities }}?category={{ key }}"{% endif %}>
             <h2 class="category-chip category-{{ key }}">{{ sample.categories[key] }}</h2>
             <strong>{{ count }} open</strong>
             <span>View activities →</span>
-        </section>
+        </{{ card }}>
         {% endfor %}
     </div>
 
+    {# Member 4 supplies the monthly progress shown on Overview. #}
     <section class="core-card">
         <div class="planner-heading">
             <h2>Your progress at a glance</h2>
-            <span>Open My Garden →</span>
+            {% if links.get('adventure') %}<a href="{{ links.adventure }}">Open My Garden →</a>{% else %}<span>Open My Garden →</span>{% endif %}
         </div>
         <p>6 of 10 activities completed this month · 60%</p>
         <progress class="goal-meter" aria-label="Monthly goal progress" max="10" value="6">60%</progress>
@@ -59,10 +62,16 @@
                 <h2>Today’s agenda</h2>
                 <p>Thursday, December 3</p>
                 {{ agenda(sample.entries[sample.today]) }}
+                {% if links.get('activities') %}
+                <a class="button button--secondary" href="{{ links.activities }}">View all activities</a>
+                {% else %}
                 <button type="button" class="button button--secondary" disabled>View all activities</button>
+                {% endif %}
             </section>
             <section class="core-card adventure-preview">
-                <div><h2>Your adventure</h2><p>Sprout · 60%</p><span>View your plant →</span></div>
+                <div><h2>Your adventure</h2><p>Sprout · 60%</p>
+                    {% if links.get('adventure') %}<a href="{{ links.adventure }}">View your plant →</a>{% else %}<span>View your plant →</span>{% endif %}
+                </div>
                 <img class="ui-icon" src="{{ url_for('static', filename='images/adventure.svg') }}" alt="">
             </section>
         </div>

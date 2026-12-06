@@ -21,6 +21,10 @@
         </header>
         {# Login and registration supply their own fields and cross-link. #}
         {% block form_fields %}{% endblock %}
+        {# Only the local preview supplies a link into the fictional workspace. #}
+        {% if preview_workspace_url %}
+        <a class="button button--secondary" href="{{ preview_workspace_url }}">Enter fictional workspace preview</a>
+        {% endif %}
     </section>
 </main>
 {% endblock %}

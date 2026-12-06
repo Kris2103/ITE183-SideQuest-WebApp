@@ -1,4 +1,4 @@
-/* Apply the personal SideQuest dark palette through shared semantic tokens. */
+/* Override shared colors when dark mode is selected. */
 :root[data-theme="dark"] {
     color-scheme: dark;
     --workspace: #111b16;

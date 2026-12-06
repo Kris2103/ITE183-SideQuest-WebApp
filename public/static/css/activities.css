@@ -1,4 +1,4 @@
-/* Activity layouts adapted from personal SideQuest. */
+/* Arrange the summary, filters, and activity rows. */
 .activities-page, .activities-list { display: grid; gap: var(--space-3); }
 .activities-page > header p, .activities-name p, .activities-row small, .activities-summary dt {
     color: var(--muted);
@@ -11,6 +11,7 @@
 }
 .activities-toolbar { justify-content: space-between; margin-block: var(--space-2); }
 .activities-tabs .button--secondary { color: var(--ink); border-color: var(--line); }
+.activities-row[hidden] { display: none; }
 
 /* Align the three status totals in the summary panel. */
 .activities-summary h2 { font-size: var(--text-body); }
@@ -75,7 +76,6 @@
 }
 
 @media (max-width: 520px) {
-    .activities-toolbar > .button { width: 100%; }
     .activities-filters > .field { flex: 1 1 8rem; }
     .activities-filters > .activities-search { flex-basis: 100%; }
 }
