@@ -6,11 +6,16 @@
 {% block title %}Sign in · SideQuest{% endblock %}
 
 {% block form_fields %}
+{% set values = values | default({}) %}
+{% set errors = errors | default({}) %}
+{% include "partials/form-messages.html" %}
 <form class="auth-form" method="post" aria-labelledby="auth-heading">
-    {{ field("email", "Email address", "email", "student@example.com", "email", 254) }}
-    {{ field("password", "Password", "password", "Enter your password", "current-password", 72) }}
-    {# Member 5 connects sign-in and session creation. Member 2 adds password visibility and field feedback. #}
-    <button class="button" type="button">Sign in</button>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    {{ field("email", "Email address", "email", "student@example.com", "email", 254, values.get("email"), errors.get("email")) }}
+    {{ field("password", "Password", "password", "Enter your password", "current-password", 72, error=errors.get("password")) }}
+    {# Member 2 adds password visibility and client-side field feedback. #}
+    <button class="button" type="submit">Sign in</button>
 </form>
-<p class="auth-alternate">New to SideQuest? <a href="{{ register_url | default(url_for('register')) }}">Create an account</a></p>
+<p class="auth-alternate">New to SideQuest? <a href="{{ register_url | default(url_for('auth.register')) }}">Create an account</a></p>
 {% endblock %}

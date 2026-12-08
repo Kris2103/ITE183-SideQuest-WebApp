@@ -1,8 +1,15 @@
 {# Keep labels, autocomplete, and control styles consistent across forms. #}
-{% macro field(name, label, type, placeholder, autocomplete, maxlength) %}
+{# value refills a field after a failed submission. Never pass it for passwords. #}
+{# error shows the server's message and marks the control invalid for assistive technology. #}
+{% macro field(name, label, type, placeholder, autocomplete, maxlength, value='', error=none) %}
 <div class="field">
     <label for="{{ name }}">{{ label }}</label>
     <input class="field-control" id="{{ name }}" name="{{ name }}" type="{{ type }}"
-           placeholder="{{ placeholder }}" autocomplete="{{ autocomplete }}" maxlength="{{ maxlength }}" required>
+           placeholder="{{ placeholder }}" autocomplete="{{ autocomplete }}" maxlength="{{ maxlength }}" required
+           {%- if value %} value="{{ value }}"{% endif %}
+           {%- if error %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+    {% if error %}
+    <p class="field-error" id="{{ name }}-error">{{ error }}</p>
+    {% endif %}
 </div>
 {% endmacro %}

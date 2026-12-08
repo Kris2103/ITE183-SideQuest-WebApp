@@ -1,0 +1,13 @@
+{# Server feedback: flashed messages from redirects and form_error from a failed submission. #}
+{# Member 2 may restyle these as toasts. Keep the roles so screen readers announce them. #}
+{% set flashed = get_flashed_messages(with_categories=true) %}
+{% if flashed or form_error %}
+<div class="form-messages">
+    {% if form_error %}
+    <p class="form-message form-message--error" role="alert">{{ form_error }}</p>
+    {% endif %}
+    {% for category, message in flashed %}
+    <p class="form-message form-message--{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+</div>
+{% endif %}

@@ -6,4 +6,4 @@ Member 1 builds `login.html` and `register.html` and extends the shared shell. M
 
 Agree on field names, submission targets, and error rendering before changing shared forms. Never render credentials.
 
-**Implementation status** · Pending
+**Implementation status** · Login, registration, and server-side validation connected (#15). Password visibility and client-side feedback are pending (#7)
