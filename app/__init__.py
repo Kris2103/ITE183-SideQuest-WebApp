@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 from dotenv import dotenv_values
-from flask import Flask
+from flask import Flask, render_template
 
 from app import db
 
@@ -52,7 +52,7 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
-    # Keep these smoke routes available while page routing is added.
+    # These routes let tests check that Flask is running.
     @app.get("/")
     def index():
         return "SideQuest is running."
@@ -61,4 +61,14 @@ def create_app(test_config=None):
     def health():
         return {"status": "ok"}
 
+    # Member 5 adds form submission and session handling here.
+    @app.get("/login")
+    def login():
+        return render_template("auth/login.html")
+
+    @app.get("/register")
+    def register():
+        return render_template("auth/register.html")
+
+    # Member 5 registers workspace routes after adding session checks.
     return app

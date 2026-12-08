@@ -1,4 +1,4 @@
-/* Garden and insights layouts adapted from personal SideQuest. */
+/* Arrange the Garden, Plant Collection, and Insights panels. */
 .adventure-page, .garden-insights { display: grid; gap: var(--space-3); }
 .adventure-page p, .adventure-heading > span, .adventure-page small, .insight-metrics dt, .plant-card time {
     color: var(--muted);

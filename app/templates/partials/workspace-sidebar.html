@@ -1,4 +1,4 @@
-{# Child views supply links and identify the selected item. #}
+{# workspace_links supplies destinations. active_view marks the current page for styling and screen readers. #}
 {% macro item_content(label, icon_url) %}
     <span class="workspace-nav-icon"><img class="ui-icon" src="{{ icon_url }}" alt=""></span>
     <span class="workspace-nav-label">{{ label }}</span>

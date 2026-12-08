@@ -1,4 +1,5 @@
 {% extends "workspace/layout.html" %}
+{% set active_view = 'calendar' %}
 {% import "workspace/calendar_sample.html" as sample %}
 {% from "workspace/calendar_grid.html" import agenda, grid, legend %}
 
@@ -16,7 +17,7 @@
     <section class="core-card">
         <div class="planner-heading">
             <h2>{{ sample.month_label }}</h2>
-            {# Month changes and activity creation are placeholders. #}
+            {# Member 3 connects month and day navigation. Member 2 opens the Create activity dialog. #}
             <div class="calendar-actions" aria-label="Calendar controls" role="group">
                 <button type="button" class="button button--secondary" aria-label="Previous month" disabled>‹</button>
                 <button type="button" class="button button--secondary" aria-label="Next month" disabled>›</button>

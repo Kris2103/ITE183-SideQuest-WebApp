@@ -1,12 +1,42 @@
-/**
- * Appearance preferences.
- *
- * Assigned members: 1 and 5
- * GitHub issues: #1–#4, #14–#17
- *
- * Member 1 owns appearance switching and the DOM theme hook. Member 5 owns integration with authenticated preference persistence if supported.
- *
- * Agree on allowed values and load precedence before editing shared hooks. Use dark.css and keep credentials and private records out of browser storage.
- *
- * Implementation status: Pending
- */
+(() => {
+    const root = document.documentElement;
+    const key = "sidequest-theme";
+    const fallback = root.dataset.theme === "dark" ? "dark" : "light";
+
+    // Read the saved theme before the stylesheets load.
+    function applySavedTheme() {
+        try {
+            const saved = localStorage.getItem(key);
+            root.dataset.theme = saved === "light" || saved === "dark" ? saved : fallback;
+        } catch {
+            // Keep the current theme if this browser blocks storage.
+        }
+    }
+
+    function syncChoice() {
+        const choice = document.querySelector("[data-theme-choice]");
+        if (choice) choice.value = root.dataset.theme;
+    }
+
+    root.dataset.theme = fallback;
+    applySavedTheme();
+    document.addEventListener("DOMContentLoaded", syncChoice);
+    // Recheck the saved theme when browser history restores a page.
+    window.addEventListener("pageshow", () => {
+        applySavedTheme();
+        syncChoice();
+    });
+
+    // Member 5 should supply the saved account theme on load and save changes from this handler.
+    document.addEventListener("change", event => {
+        if (!event.target.matches("[data-theme-choice]")) return;
+        const theme = event.target.value;
+        if (theme !== "light" && theme !== "dark") return;
+        root.dataset.theme = theme;
+        try {
+            localStorage.setItem(key, theme);
+        } catch {
+            // The selected theme still applies on this page.
+        }
+    });
+})();

@@ -1,10 +1,11 @@
 {# Keep row details readable when the desktop columns stack. #}
 <div class="activities-list">
-    <div class="activities-row activities-column-head" aria-hidden="true">
+    <div class="activities-row activities-column-head" aria-hidden="true"{% if not visible_rows %} hidden{% endif %}>
         <span>Activity</span><span>Category</span><span>Due date</span><span>Status</span><span>Actions</span>
     </div>
-    {% for title, description, category_key, date, date_label, difficulty, status in visible_rows %}
-    <article class="activities-row" aria-labelledby="activity-title-{{ loop.index }}">
+    {% for title, description, category_key, date, date_label, difficulty, status in rows %}
+    <article class="activities-row" aria-labelledby="activity-title-{{ loop.index }}" data-activity-category="{{ category_key }}" data-activity-status="{{ status }}"{% if category and category_key != category %} hidden{% endif %}>
+        {# Member 3 connects completion changes to the activity endpoint. #}
         <div class="activities-name">
             <label class="checkbox">
                 <input type="checkbox" disabled aria-label="Mark {{ title }} complete"{% if status == 'completed' %} checked{% endif %}>
@@ -14,7 +15,7 @@
         <div><span class="category-chip category-{{ category_key }}">{{ sample.categories[category_key] }}</span></div>
         <div><time datetime="{{ date }}">{{ date_label }}</time><small>{{ difficulty }} difficulty</small></div>
         <div><span class="status status-{{ status }}">{{ sample.statuses[status] }}</span></div>
-        {# Member 2 connects these buttons to the activity dialogs. #}
+        {# Member 2 connects Details, Edit, and Delete dialogs. Member 3 handles the activity requests. #}
         <div class="activities-actions">
             <button type="button" class="button button--ghost" aria-disabled="true">View details</button>
             <button type="button" class="button button--secondary" aria-disabled="true">Edit</button>

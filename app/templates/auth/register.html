@@ -11,8 +11,8 @@
     {{ field("email", "Email address", "email", "student@example.com", "email", 254) }}
     {{ field("password", "Password", "password", "Create a password", "new-password", 72) }}
     {{ field("confirm_password", "Confirm password", "password", "Re-enter your password", "new-password", 72) }}
-    {# Connect submission when the registration endpoint is available. #}
+    {# Member 5 connects registration. Member 2 adds client-side password checks and field feedback. #}
     <button class="button" type="button">Create account</button>
 </form>
-<p class="auth-alternate">Already have an account? <a href="{{ login_url | default('login') }}">Sign in</a></p>
+<p class="auth-alternate">Already have an account? <a href="{{ login_url | default(url_for('login')) }}">Sign in</a></p>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% import "activities/sample.html" as sample %}
 {% set active_view = 'activities' %}
 {% set category = activity_category | default('') %}
-{# Replace the sample list with Member 3's activity data when ready. #}
+{# Member 3 replaces the sample rows and status totals with activity data. #}
 {% set rows = [] if empty_preview | default(false) else sample.activities %}
 {% set visible_rows = rows | selectattr('2', 'equalto', category) | list if category else rows %}
 
@@ -10,6 +10,7 @@
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/activities.css') }}">
+    <script src="{{ url_for('static', filename='js/activity-tabs.js') }}" defer></script>
 {% endblock %}
 {% block workspace %}
 <div class="activities-page">
@@ -18,23 +19,24 @@
         <p>Everything you need to do, in one place.</p>
     </header>
 
-    {# Category links stay within the My Activities view. #}
-    <div class="activities-toolbar">
+    {# Category links support direct visits. The tab script handles clicks on this page. #}
+    <div class="activities-toolbar workspace-create-toolbar">
         <nav class="activities-tabs" aria-label="Activity categories">
             {% for key, label in [('', 'All Activities')] + (sample.categories.items() | list) %}
-            <a class="button{% if key != category %} button--secondary{% endif %}"
-               href="?category={{ key }}{% if theme in ('light', 'dark') %}&amp;theme={{ theme }}{% endif %}{% if empty_preview | default(false) %}&amp;empty=1{% endif %}"
+            <a class="button{% if key != category %} button--secondary{% endif %}" data-category-tab="{{ key }}"
+               href="?category={{ key }}{% if empty_preview | default(false) %}&amp;empty=1{% endif %}"
                {% if key == category %}aria-current="page"{% endif %}>{{ label }}</a>
             {% endfor %}
         </nav>
-        <button type="button" class="button" aria-disabled="true"><span aria-hidden="true">+</span> Create activity</button>
+        {# Member 2 opens the Create activity dialog from this button. #}
+        <button type="button" class="button workspace-create-action" aria-disabled="true"><span aria-hidden="true">+</span> Create activity</button>
     </div>
 
     <section class="core-card activities-summary" aria-labelledby="activities-summary-title">
         <h2 id="activities-summary-title">Activity summary</h2>
         <dl>
             {% for key, label in sample.statuses.items() %}
-            <div><dt>{{ label }}</dt><dd>{{ visible_rows | selectattr('6', 'equalto', key) | list | length }}</dd></div>
+            <div><dt>{{ label }}</dt><dd data-status-total="{{ key }}">{{ visible_rows | selectattr('6', 'equalto', key) | list | length }}</dd></div>
             {% endfor %}
         </dl>
     </section>
@@ -70,11 +72,9 @@
             <button type="button" class="button button--secondary" aria-disabled="true">Apply filters</button>
         </div>
 
-        {% if visible_rows %}
         {% include "activities/rows.html" %}
-        {% else %}
-        <div class="empty-state"><h3>No activities to show</h3><p>Activities will appear here when you add them to this view.</p></div>
-        {% endif %}
+        <div class="empty-state" data-category-empty{% if visible_rows %} hidden{% endif %}><h3>No activities to show</h3><p>Activities will appear here when you add them to this view.</p></div>
+        <p class="visually-hidden" role="status" data-category-announcement></p>
     </section>
 </div>
 {% endblock %}

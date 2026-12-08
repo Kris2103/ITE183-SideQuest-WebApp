@@ -1,4 +1,4 @@
-/* Overview and Calendar layouts adapted from personal SideQuest. */
+/* Share calendar grid and agenda styles across Overview and Calendar. */
 .planner-page, .overview-categories, .overview-main, .overview-aside { display: grid; gap: var(--space-3); }
 .planner-page h2 { font-size: 1.125rem; }
 .planner-page p, .calendar-entries small { color: var(--muted); }
@@ -11,12 +11,14 @@
     justify-content: space-between;
     gap: var(--space-3);
 }
-.planner-heading h2 + span, .overview-category > span:last-child, .adventure-preview div > span {
+.planner-heading h2 + :is(a, span), .overview-category > span:last-child, .adventure-preview div > :is(a, span) {
     color: var(--link);
     font-size: var(--text-label);
 }
 .overview-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .overview-category { display: grid; gap: var(--space-2); justify-items: start; }
+a.overview-category { color: var(--ink); text-decoration: none; }
+a.overview-category:hover { border-color: var(--link); }
 .overview-category h2 { font-size: var(--text-xs); }
 .overview-category strong { font-size: 1.4375rem; }
 .overview-main { grid-template-columns: minmax(0, 2.16fr) minmax(0, 1fr); align-items: start; }

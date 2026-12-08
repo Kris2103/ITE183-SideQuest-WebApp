@@ -1,4 +1,4 @@
-/* Authentication layouts adapted from personal SideQuest. */
+/* Lay out the shared Login and Registration cards. */
 /* Center the illustration and form as a two-column layout. */
 .auth-page {
     display: grid;

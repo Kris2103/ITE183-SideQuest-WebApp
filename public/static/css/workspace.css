@@ -1,4 +1,3 @@
-/* Workspace layout adapted from personal SideQuest./
 /* Keep the sidebar beside the header and main content. */
 .workspace {
     position: relative;
@@ -160,4 +159,15 @@ a.workspace-nav-item:not([aria-current]):hover { background: var(--surface-subtl
     .mobile-nav-toggle[aria-expanded="true"] span::after { top: 0; transform: rotate(-45deg); }
 
     .workspace-main { grid-area: 3 / 1; padding: var(--space-4) var(--container-padding); }
+}
+
+/* Keep the create action below the page heading and flush with the panels. */
+@media (max-width: 768px) {
+    .workspace .workspace-create-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-3);
+        margin-block: 0;
+    }
+    .workspace-create-action { align-self: flex-end; }
 }

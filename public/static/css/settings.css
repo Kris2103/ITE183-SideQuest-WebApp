@@ -1,4 +1,4 @@
-/* Profile and appearance layouts adapted from personal SideQuest. */
+/* Arrange the Profile, Appearance, and Account panels. */
 .settings-page { display: grid; gap: var(--space-5); }
 .settings-page > header p, .profile-summary p { color: var(--muted); }
 .settings-page > header p { margin-top: var(--space-2); }

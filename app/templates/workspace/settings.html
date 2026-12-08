@@ -30,9 +30,10 @@
 
     <section class="core-card settings-panel" aria-labelledby="appearance-heading">
         <h2 id="appearance-heading">Appearance</h2>
+        {# The browser applies this choice immediately. Member 5 adds account-level saving. #}
         <div class="field theme-setting">
             <label for="theme-choice">Color theme</label>
-            <select class="field-control" id="theme-choice" data-theme-choice disabled>
+            <select class="field-control" id="theme-choice" data-theme-choice>
                 <option value="light"{% if theme != 'dark' %} selected{% endif %}>Light mode</option>
                 <option value="dark"{% if theme == 'dark' %} selected{% endif %}>Dark mode</option>
             </select>

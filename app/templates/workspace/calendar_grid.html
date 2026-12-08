@@ -41,7 +41,7 @@
 </table>
 {% endmacro %}
 
-{# Share agenda rows while completion and details await integration. #}
+{# Member 3 connects agenda completion. Member 2 connects View details to its dialog. #}
 {% macro agenda(entries, show_details=false) %}
 <ul class="calendar-entries">
     {% for title, category, time, status in entries %}

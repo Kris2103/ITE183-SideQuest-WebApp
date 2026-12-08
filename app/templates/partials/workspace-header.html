@@ -4,10 +4,11 @@
         <span aria-hidden="true"></span>
     </button>
     {% include "partials/brand.html" %}
-    {# Reserve space for notification and profile controls until integration. #}
+    {# Member 2 connects the notification panel. Member 5 supplies notifications and read state. #}
     <button type="button" class="button button--icon workspace-placeholder" aria-label="Notifications" disabled>
         <img class="ui-icon" src="{{ url_for('static', filename='images/bell.svg') }}" alt="">
     </button>
+    {# Member 5 replaces the initials with the signed-in profile and connects the account control. #}
     <button type="button" class="button button--icon workspace-placeholder workspace-avatar" aria-label="Profile" disabled>
         <span aria-hidden="true">SQ</span>
     </button>
