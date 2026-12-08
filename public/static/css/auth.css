@@ -58,3 +58,25 @@
     .auth-page { padding: var(--space-3); }
     .auth-card { padding-inline: 18px; }
 }
+
+/* Server-side form feedback. Member 2 may restyle these alongside client validation. */
+.field-error {
+    margin: var(--space-1) 0 0;
+    color: var(--error);
+    font-size: var(--text-label);
+}
+
+.form-messages { display: grid; gap: var(--space-2); }
+
+.form-message {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--info);
+    border-radius: var(--radius-field);
+    background: var(--info-surface);
+    color: var(--ink);
+    font-size: var(--text-control);
+}
+
+.form-message--success { border-left-color: var(--success); background: var(--success-surface); }
+.form-message--error { border-left-color: var(--error); background: var(--surface-subtle); }

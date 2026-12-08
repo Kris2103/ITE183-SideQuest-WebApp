@@ -7,7 +7,7 @@ Configure the group Supabase client and document the access contract used by per
 
 Coordinate schema and identity requirements with Members 3 and 4. Keep elevated credentials server-side and preserve RLS for user operations.
 
-Implementation status: Client configuration and access contract ready. Session token wiring follows in #15.
+Implementation status: Client configuration, access contract, and session token wiring ready.
 
 Access contract
 ---------------

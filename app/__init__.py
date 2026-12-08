@@ -7,16 +7,16 @@ Member 1 defines app creation, shared template and static paths, and feature reg
 
 Agree on factory inputs and initialization order before overlap. Keep feature logic in its own module and supply secrets through the environment.
 
-Implementation status: Foundation and Supabase configuration ready. Feature registration, auth, and sessions are pending.
+Implementation status: Foundation, Supabase configuration, auth, sessions, and protected workspace routes ready.
 """
 
 import os
 from pathlib import Path
 
 from dotenv import dotenv_values
-from flask import Flask, render_template
+from flask import Flask
 
-from app import db
+from app import auth, db, sessions, workspace
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -51,6 +51,7 @@ def create_app(test_config=None):
         app.config.from_mapping(test_config)
 
     db.init_app(app)
+    sessions.init_app(app)
 
     # These routes let tests check that Flask is running.
     @app.get("/")
@@ -61,14 +62,6 @@ def create_app(test_config=None):
     def health():
         return {"status": "ok"}
 
-    # Member 5 adds form submission and session handling here.
-    @app.get("/login")
-    def login():
-        return render_template("auth/login.html")
-
-    @app.get("/register")
-    def register():
-        return render_template("auth/register.html")
-
-    # Member 5 registers workspace routes after adding session checks.
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(workspace.bp)
     return app

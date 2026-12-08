@@ -6,13 +6,18 @@
 {% block title %}Create an account · SideQuest{% endblock %}
 
 {% block form_fields %}
+{% set values = values | default({}) %}
+{% set errors = errors | default({}) %}
+{% include "partials/form-messages.html" %}
 <form class="auth-form" method="post" aria-labelledby="auth-heading">
-    {{ field("username", "Full name", "text", "Enter your name", "name", 60) }}
-    {{ field("email", "Email address", "email", "student@example.com", "email", 254) }}
-    {{ field("password", "Password", "password", "Create a password", "new-password", 72) }}
-    {{ field("confirm_password", "Confirm password", "password", "Re-enter your password", "new-password", 72) }}
-    {# Member 5 connects registration. Member 2 adds client-side password checks and field feedback. #}
-    <button class="button" type="button">Create account</button>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {# The name becomes the profile display name, which allows up to 50 characters. #}
+    {{ field("username", "Full name", "text", "Enter your name", "name", 50, values.get("username"), errors.get("username")) }}
+    {{ field("email", "Email address", "email", "student@example.com", "email", 254, values.get("email"), errors.get("email")) }}
+    {{ field("password", "Password", "password", "At least 8 characters", "new-password", 72, error=errors.get("password")) }}
+    {{ field("confirm_password", "Confirm password", "password", "Re-enter your password", "new-password", 72, error=errors.get("confirm_password")) }}
+    {# Member 2 adds password visibility and client-side field feedback. #}
+    <button class="button" type="submit">Create account</button>
 </form>
-<p class="auth-alternate">Already have an account? <a href="{{ login_url | default(url_for('login')) }}">Sign in</a></p>
+<p class="auth-alternate">Already have an account? <a href="{{ login_url | default(url_for('auth.login')) }}">Sign in</a></p>
 {% endblock %}

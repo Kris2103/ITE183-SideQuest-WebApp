@@ -6,7 +6,7 @@ SideQuest is a collaborative student project for organizing academic and persona
 
 ## Current status
 
-Commit 01 for Issue #1 established the project structure and documented ownership. Commit 02 adds the Flask foundation, local configuration, and smoke tests. Issue #14 adds the Supabase schema, row-level security, private photo storage, and the shared database client. The application exposes a plain-text root page and a JSON health endpoint. The planned features below are pending.
+Commit 01 for Issue #1 established the project structure and documented ownership. Commit 02 adds the Flask foundation, local configuration, and smoke tests. Issue #14 adds the Supabase schema, row-level security, private photo storage, and the shared database client. Issue #15 adds registration, sign-in, sign-out, server-side sessions, and protected workspace pages. The application exposes a plain-text root page and a JSON health endpoint. The planned features below are pending.
 
 ## Planned features
 
@@ -40,7 +40,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-`requirements.txt` pins Flask for routing and the application factory, python-dotenv for optional local configuration, and the Supabase Python client. The smoke tests use Python's built-in `unittest` module. Calling the virtual environment interpreter directly also works without activation.
+`requirements.txt` pins Flask for routing and the application factory, python-dotenv for optional local configuration, the Supabase Python client, and psycopg for the session store. The smoke tests use Python's built-in `unittest` module. Calling the virtual environment interpreter directly also works without activation.
 
 To customize local settings, copy `.env.example` to `.env` once.
 
@@ -139,13 +139,15 @@ A completed activity must have `completed_at` and `previous_status` set. An acti
 │   │   ├── README.md
 │   │   ├── 20261204000100_initial_schema.sql
 │   │   ├── 20261204000200_row_level_security.sql
-│   │   └── 20261204000300_profile_photo_storage.sql
+│   │   ├── 20261204000300_profile_photo_storage.sql
+│   │   └── 20261208000100_auth_sessions.sql
 │   └── tests/
 │       ├── README.md
 │       └── database/owner_isolation.test.sql
 └── tests/
     ├── README.md
     ├── test_app.py
+    ├── test_auth.py
     └── test_db.py
 ```
 

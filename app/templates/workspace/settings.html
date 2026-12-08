@@ -42,8 +42,11 @@
 
     <section class="core-card settings-panel" aria-labelledby="account-heading">
         <h2 id="account-heading">Account</h2>
-        {# Member 5 connects sign-out to session handling. #}
-        <button type="button" class="button button--secondary" aria-disabled="true">Sign out</button>
+        {# Sign-out is a POST with the CSRF token so other sites cannot sign the user out. #}
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="button button--secondary">Sign out</button>
+        </form>
     </section>
 </div>
 {% endblock %}
