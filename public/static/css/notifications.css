@@ -1,0 +1,413 @@
+/* Header Profile Avatar & Notification Bell */
+.utility-header a.workspace-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.sq-notif-trigger {
+    position: relative;
+}
+
+.sq-notif-dot {
+    position: absolute;
+    top: 0.42rem;
+    right: 0.42rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent, #1f5c43);
+    box-shadow: 0 0 0 2px var(--surface, #ffffff);
+}
+
+.sq-notif-dot[hidden] {
+    display: none;
+}
+
+/* Anchored Web-App Notification Popover */
+dialog#notifications-modal {
+    position: fixed;
+    inset: 3.65rem 1.25rem auto auto;
+    margin: 0;
+    padding: 0;
+    width: min(25.5rem, calc(100vw - 1.5rem));
+    max-width: none;
+    border: 1px solid var(--border, #dfe6e2);
+    border-radius: 0.9rem;
+    background: var(--surface, #ffffff);
+    color: var(--text, #18221d);
+    box-shadow:
+        0 14px 34px -6px rgba(17, 38, 28, 0.14),
+        0 4px 12px -2px rgba(17, 38, 28, 0.06);
+    overflow: hidden;
+    animation: sqPopoverIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+dialog#notifications-modal::backdrop {
+    background: rgba(17, 38, 28, 0.06);
+    backdrop-filter: none;
+}
+
+@keyframes sqPopoverIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+#notifications-modal .sq-notif-popover {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface, #ffffff);
+}
+
+/* Popover Header */
+#notifications-modal .sq-notif-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem 0.65rem;
+}
+
+#notifications-modal .sq-notif-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#notifications-modal .sq-notif-title-group h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text, #18221d);
+}
+
+#notifications-modal .sq-notif-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    background: #e6f2ec;
+    color: var(--accent, #1f5c43);
+}
+
+#notifications-modal .sq-notif-pill.is-clear {
+    background: #f1f5f3;
+    color: var(--muted, #5c6b64);
+}
+
+#notifications-modal .sq-notif-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+#notifications-modal .sq-notif-text-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    min-height: auto;
+    padding: 0.25rem 0.45rem;
+    border-radius: 0.4rem;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent, #1f5c43);
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+#notifications-modal .sq-notif-text-btn:hover:not(:disabled) {
+    background: #eef6f2;
+}
+
+#notifications-modal .sq-notif-text-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+#notifications-modal .sq-notif-close-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    min-height: auto;
+    width: 1.7rem;
+    height: 1.7rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.45rem;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: var(--muted, #5c6b64);
+    cursor: pointer;
+}
+
+#notifications-modal .sq-notif-close-btn:hover {
+    background: #f1f5f3;
+    color: var(--text, #18221d);
+}
+
+/* Segmented Filter Tabs */
+#notifications-modal .sq-notif-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 1rem 0.7rem;
+    border-bottom: 1px solid var(--border, #e5ece8);
+}
+
+#notifications-modal .sq-notif-tab {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    min-height: auto;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted, #5c6b64);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#notifications-modal .sq-notif-tab:hover {
+    background: #f3f6f4;
+    color: var(--text, #18221d);
+}
+
+#notifications-modal .sq-notif-tab.is-active {
+    background: var(--accent, #1f5c43);
+    color: #ffffff;
+}
+
+/* Notification Feed */
+#notifications-modal .sq-notif-scroll {
+    max-height: 22rem;
+    overflow-y: auto;
+}
+
+#notifications-modal .sq-notif-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#notifications-modal .sq-notif-item {
+    list-style: none;
+    border-bottom: 1px solid #edf2ef;
+}
+
+#notifications-modal .sq-notif-item:last-child {
+    border-bottom: 0;
+}
+
+#notifications-modal .sq-notif-item[hidden] {
+    display: none;
+}
+
+#notifications-modal .sq-notif-item-btn {
+    appearance: none;
+    width: 100%;
+    min-height: auto;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    text-align: left;
+    background: var(--surface, #ffffff);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+#notifications-modal .sq-notif-item-btn:hover {
+    background: #f7faf8;
+}
+
+#notifications-modal .sq-notif-item.is-unread .sq-notif-item-btn {
+    background: #f3f9f6;
+}
+
+#notifications-modal .sq-notif-item.is-unread .sq-notif-item-btn:hover {
+    background: #ebf5f0;
+}
+
+/* Category Icon Badge */
+#notifications-modal .sq-notif-icon {
+    flex-shrink: 0;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.1rem;
+}
+
+#notifications-modal .sq-notif-icon .ui-icon {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+#notifications-modal .sq-notif-icon--academics {
+    background: #e2ecff;
+}
+
+#notifications-modal .sq-notif-icon--extracurriculars {
+    background: #fef0c7;
+}
+
+#notifications-modal .sq-notif-icon--sidequests {
+    background: #dff5e7;
+}
+
+/* Content Hierarchy */
+#notifications-modal .sq-notif-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+}
+
+#notifications-modal .sq-notif-row-head {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+#notifications-modal .sq-notif-row-head strong {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text, #18221d);
+    line-height: 1.3;
+}
+
+#notifications-modal .sq-notif-item:not(.is-unread) .sq-notif-row-head strong {
+    font-weight: 500;
+    color: #3d4a44;
+}
+
+#notifications-modal .sq-notif-time {
+    flex-shrink: 0;
+    font-size: 0.73rem;
+    color: var(--muted, #697871);
+    white-space: nowrap;
+}
+
+#notifications-modal .sq-notif-desc {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--muted, #5c6b64);
+}
+
+#notifications-modal .sq-notif-body .category-chip {
+    margin-top: 0.15rem;
+    font-size: 0.7rem;
+    padding: 0.12rem 0.5rem;
+}
+
+/* Right Unread Indicator Dot */
+#notifications-modal .sq-notif-unread-dot {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.45rem;
+    border-radius: 50%;
+    background: transparent;
+}
+
+#notifications-modal .sq-notif-item.is-unread .sq-notif-unread-dot {
+    background: var(--accent, #1f5c43);
+}
+
+/* Empty State */
+#notifications-modal .sq-notif-empty {
+    padding: 2rem 1.25rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+#notifications-modal .sq-notif-empty[hidden] {
+    display: none;
+}
+
+#notifications-modal .sq-notif-empty-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999px;
+    background: #eef5f1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.25rem;
+    opacity: 0.8;
+}
+
+#notifications-modal .sq-notif-empty strong {
+    font-size: 0.9rem;
+    color: var(--text, #18221d);
+}
+
+#notifications-modal .sq-notif-empty p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted, #5c6b64);
+}
+
+/* Popover Footer */
+#notifications-modal .sq-notif-footer {
+    padding: 0.65rem 1rem;
+    border-top: 1px solid var(--border, #e5ece8);
+    background: #fafcfb;
+    text-align: center;
+}
+
+#notifications-modal .sq-notif-footer-link {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    min-height: auto;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent, #1f5c43);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#notifications-modal .sq-notif-footer-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    dialog#notifications-modal {
+        inset: 3.55rem 0.75rem auto 0.75rem;
+        width: auto;
+    }
+}

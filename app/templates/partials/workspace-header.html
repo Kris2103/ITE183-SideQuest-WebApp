@@ -1,3 +1,4 @@
+{% set settings_href = (workspace_links | default({})).get('settings') %}
 <header class="utility-header">
     <button type="button" class="button button--icon mobile-nav-toggle" data-mobile-nav
             aria-controls="workspace-navigation" aria-expanded="false" aria-label="Open navigation">
@@ -5,11 +6,19 @@
     </button>
     {% include "partials/brand.html" %}
     {# Member 2 connects the notification panel. Member 5 supplies notifications and read state. #}
-    <button type="button" class="button button--icon workspace-placeholder" aria-label="Notifications" disabled>
+    <button type="button" class="button button--icon sq-notif-trigger" data-notifications-trigger
+            aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="notifications-modal">
         <img class="ui-icon" src="{{ url_for('static', filename='images/bell.svg') }}" alt="">
+        <span class="sq-notif-dot" data-notif-badge aria-hidden="true"></span>
     </button>
     {# Member 5 replaces the initials with the signed-in profile and connects the account control. #}
+    {% if settings_href %}
+    <a class="button button--icon workspace-avatar" href="{{ settings_href }}" aria-label="Profile & Settings" title="Profile & Settings">
+        <span aria-hidden="true">SQ</span>
+    </a>
+    {% else %}
     <button type="button" class="button button--icon workspace-placeholder workspace-avatar" aria-label="Profile" disabled>
         <span aria-hidden="true">SQ</span>
     </button>
+    {% endif %}
 </header>
