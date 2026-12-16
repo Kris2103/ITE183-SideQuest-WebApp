@@ -1,26 +1,35 @@
-
 {# Member 4 supplies earned plants. Member 2 connects the details buttons. #}
 
-
-{% set plants = [] if empty_collection | default(false) else [('Monthly Bloom', 'October 2026', '2026-10'), ('Monthly Bloom', 'September 2026', '2026-09')] %}
+{% set plants = [] if empty_collection | default(false) else [
+    ('Monthly Bloom', 'October 2026', '2026-10', 20, 20, 'Completed all 20 planned activities in October 2026 to reach full bloom.'),
+    ('Monthly Bloom', 'September 2026', '2026-09', 15, 15, 'Completed all 15 planned activities in September 2026 to reach full bloom.')
+] %}
 <section class="core-card garden-collection" aria-labelledby="plant-collection-heading">
     <header class="adventure-heading">
         <h2 id="plant-collection-heading">Plant Collection</h2>
-        <span>{{ plants | length }} collected</span>
+        <span data-plant-count>{{ plants | length }} collected</span>
     </header>
     <details class="insight-definitions">
         <summary>How to collect plants</summary>
         <p>Reach your monthly goal to collect a Monthly Bloom. A new plant starts each month.</p>
     </details>
     {% if plants %}
-    <div class="plant-cards">
-        {% for name, month, date in plants %}
-        <article class="plant-card">
+    <div class="plant-cards" data-plant-cards>
+        {% for name, month, date, completed, target, summary in plants %}
+        <article class="plant-card"
+                 data-plant-card
+                 data-plant-name="{{ name }}"
+                 data-plant-month="{{ month }}"
+                 data-plant-date="{{ date }}"
+                 data-plant-completed="{{ completed }}"
+                 data-plant-target="{{ target }}"
+                 data-plant-summary="{{ summary }}"
+                 data-plant-image="{{ plant_image }}">
             <img src="{{ plant_image }}" width="48" height="56" alt="">
             <div>
                 <h3>{{ name }}</h3>
                 <time datetime="{{ date }}">{{ month }}</time>
-                <button type="button" class="button button--ghost" aria-label="View {{ month }} plant details" aria-disabled="true">View details</button>
+                <button type="button" class="button button--ghost" data-plant-view aria-label="View {{ month }} plant details">View details</button>
             </div>
         </article>
         {% endfor %}

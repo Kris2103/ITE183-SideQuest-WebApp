@@ -22,6 +22,14 @@
     let lastTrigger = null;
     let activeNotifFilter = "all";
 
+    const DIFFICULTY_LABELS = {
+        "1": "Very easy · 1 / 5",
+        "2": "Easy · 2 / 5",
+        "3": "Moderate · 3 / 5",
+        "4": "Hard · 4 / 5",
+        "5": "Very hard · 5 / 5",
+    };
+
     // Member 3 & Member 5 integration hooks
     const hooks = {
         onCreate: null,
@@ -182,38 +190,21 @@
     });
 
     function normalizeDifficulty(raw) {
-        const val = (raw || "").trim().toLowerCase();
-        if (val === "easy") return "Easy";
-        if (val === "medium") return "Medium";
-        if (val === "hard") return "Hard";
+        const val = String(raw || "").trim().toLowerCase();
+        const numMatch = val.match(/\b([1-5])(?:\s*\/\s*5)?\b/);
+        if (numMatch) return numMatch[1];
+        if (val.includes("very easy")) return "1";
+        if (val.includes("very hard")) return "5";
+        if (val.includes("easy")) return "2";
+        if (val.includes("moderate") || val.includes("medium")) return "3";
+        if (val.includes("hard")) return "4";
         return "";
     }
 
-    function to24HourTime(raw) {
-        if (!raw) return "";
-        const trimmed = raw.trim();
-        if (/^\d{2}:\d{2}(:\d{2})?$/.test(trimmed)) {
-            return trimmed.slice(0, 5);
-        }
-        const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-        if (!match) return "";
-        let hours = parseInt(match[1], 10);
-        const minutes = match[2];
-        const period = match[3].toUpperCase();
-        if (period === "PM" && hours !== 12) hours += 12;
-        if (period === "AM" && hours === 12) hours = 0;
-        return `${String(hours).padStart(2, "0")}:${minutes}`;
-    }
-
-    function formatDisplayTime(time24) {
-        if (!time24) return "";
-        const match = time24.match(/^(\d{1,2}):(\d{2})/);
-        if (!match) return time24;
-        let hours = parseInt(match[1], 10);
-        const minutes = match[2];
-        const period = hours >= 12 ? "PM" : "AM";
-        hours = hours % 12 || 12;
-        return `${hours}:${minutes} ${period}`;
+    function formatDifficultyLabel(raw) {
+        const key = normalizeDifficulty(raw);
+        if (key && DIFFICULTY_LABELS[key]) return DIFFICULTY_LABELS[key];
+        return String(raw || "").trim() || "—";
     }
 
     function parseAgendaDate(dayHeadingText, monthHeadingText) {
@@ -244,24 +235,24 @@
     // Extract activity details from a row in activities/rows.html
     function readRowData(row) {
         const titleEl = row.querySelector(".activities-name h3");
-        const descEl = row.querySelector(".activities-name p");
         const categoryChip = row.querySelector(".category-chip");
         const timeEl = row.querySelector("time");
         const diffEl = row.querySelector("small");
         const statusEl = row.querySelector(".status");
 
-        const rawDiff = diffEl ? diffEl.textContent.replace(/\s*difficulty\s*$/i, "").trim() : "";
+        const rawDiff =
+            row.dataset.activityDifficulty ||
+            (diffEl ? diffEl.textContent.replace(/\s*difficulty\s*$/i, "").trim() : "");
 
         return {
             id: row.dataset.activityId || (titleEl ? titleEl.id : ""),
             title: titleEl ? titleEl.textContent.trim() : "",
-            description: descEl ? descEl.textContent.trim() : "",
             category: row.dataset.activityCategory || "",
             categoryLabel: categoryChip ? categoryChip.textContent.trim() : "",
             date: timeEl ? timeEl.getAttribute("datetime") || "" : "",
             dateLabel: timeEl ? timeEl.textContent.trim() : "",
-            time: row.dataset.activityTime || "",
             difficulty: normalizeDifficulty(rawDiff) || rawDiff,
+            difficultyLabel: formatDifficultyLabel(rawDiff),
             status: row.dataset.activityStatus || "scheduled",
             statusLabel: statusEl ? statusEl.textContent.trim() : "",
             notes: row.dataset.activityNotes || "",
@@ -278,17 +269,17 @@
 
         const dayLabel = selectedHeading ? selectedHeading.textContent.trim() : "";
         const monthLabel = monthHeading ? monthHeading.textContent.trim() : "";
+        const rawDiff = item.dataset.activityDifficulty || "";
 
         return {
             id: item.dataset.activityId || "",
             title: item.dataset.activityTitle || (titleEl ? titleEl.textContent.trim() : ""),
-            description: item.dataset.activityDescription || "",
             category: item.dataset.activityCategory || "",
             categoryLabel: item.dataset.activityCategoryLabel || "",
             date: item.dataset.activityDate || parseAgendaDate(dayLabel, monthLabel),
             dateLabel: dayLabel,
-            time: item.dataset.activityTime || "",
-            difficulty: item.dataset.activityDifficulty || "—",
+            difficulty: normalizeDifficulty(rawDiff) || rawDiff,
+            difficultyLabel: formatDifficultyLabel(rawDiff),
             status: item.dataset.activityStatus || "scheduled",
             statusLabel: statusEl ? statusEl.textContent.trim() : "",
             notes: item.dataset.activityNotes || "",
@@ -338,7 +329,6 @@
                 ? categorySelect.options[categorySelect.selectedIndex].text.trim()
                 : item.dataset.activityCategoryLabel || payload.category;
 
-        const displayTime = payload.time ? formatDisplayTime(payload.time) : item.dataset.activityTime || "";
         const statusLabel = payload.status.replace("_", " ").replace(/^\w/, (c) => c.toUpperCase());
 
         item.dataset.activityTitle = payload.title;
@@ -346,9 +336,7 @@
         item.dataset.activityCategoryLabel = categoryLabel;
         item.dataset.activityDifficulty = payload.difficulty;
         item.dataset.activityDate = payload.date;
-        item.dataset.activityTime = displayTime;
         item.dataset.activityStatus = payload.status;
-        item.dataset.activityDescription = payload.description;
         item.dataset.activityNotes = payload.notes;
         item.classList.remove("is-completed");
 
@@ -360,7 +348,8 @@
 
         const subEl = item.querySelector("small");
         if (subEl) {
-            subEl.textContent = displayTime ? `${displayTime} · ${categoryLabel}` : categoryLabel;
+            const existingTime = item.dataset.activityTime || "";
+            subEl.textContent = existingTime ? `${existingTime} · ${categoryLabel}` : categoryLabel;
         }
 
         const statusBadge = item.querySelector(".status");
@@ -390,20 +379,10 @@
         document.getElementById("view-title").textContent = activeActivity.title;
         document.getElementById("view-status").textContent = activeActivity.statusLabel || activeActivity.status;
         document.getElementById("view-category").textContent = activeActivity.categoryLabel || activeActivity.category;
-        document.getElementById("view-difficulty").textContent = activeActivity.difficulty || "—";
-
-        let scheduleText = "No date set";
-        if (activeActivity.dateLabel && activeActivity.time) {
-            scheduleText = `${activeActivity.dateLabel} at ${activeActivity.time}`;
-        } else if (activeActivity.dateLabel || activeActivity.date) {
-            scheduleText = activeActivity.dateLabel || activeActivity.date;
-        } else if (activeActivity.time) {
-            scheduleText = activeActivity.time;
-        }
-        document.getElementById("view-schedule").textContent = scheduleText;
-
-        document.getElementById("view-description").textContent =
-            activeActivity.description || "No description provided.";
+        document.getElementById("view-difficulty").textContent =
+            activeActivity.difficultyLabel || formatDifficultyLabel(activeActivity.difficulty);
+        document.getElementById("view-schedule").textContent =
+            activeActivity.dateLabel || activeActivity.date || "No due date set";
         document.getElementById("view-notes").textContent = activeActivity.notes || "No notes added.";
 
         const viewEditBtn = document.getElementById("view-edit-btn");
@@ -431,12 +410,10 @@
         document.getElementById("edit-id").value = activityData.id || "";
         document.getElementById("edit-title").value = activityData.title || "";
         document.getElementById("edit-category").value = activityData.category || "";
-        document.getElementById("edit-difficulty").value = normalizeDifficulty(activityData.difficulty);
         document.getElementById("edit-date").value = activityData.date || "";
-        document.getElementById("edit-time").value = to24HourTime(activityData.time);
+        document.getElementById("edit-difficulty").value = normalizeDifficulty(activityData.difficulty);
         document.getElementById("edit-status").value =
             activityData.status === "in_progress" ? "in_progress" : "scheduled";
-        document.getElementById("edit-description").value = activityData.description || "";
         document.getElementById("edit-notes").value = activityData.notes || "";
 
         openDialog(modals.edit, trigger);
@@ -596,15 +573,15 @@
     if (createForm) {
         createForm.addEventListener("submit", (event) => {
             event.preventDefault();
-            if (!validateForm(createForm, ["title", "category", "difficulty", "date"])) return;
+            if (!validateForm(createForm, ["title", "category", "date", "difficulty"])) return;
 
+            const difficulty = document.getElementById("create-difficulty").value;
             const payload = {
                 title: document.getElementById("create-title").value.trim(),
                 category: document.getElementById("create-category").value,
-                difficulty: document.getElementById("create-difficulty").value,
                 date: document.getElementById("create-date").value,
-                time: document.getElementById("create-time").value || null,
-                description: document.getElementById("create-description").value.trim(),
+                difficulty,
+                difficultyLabel: formatDifficultyLabel(difficulty),
                 notes: document.getElementById("create-notes").value.trim(),
                 status: "scheduled",
             };
@@ -618,17 +595,17 @@
     if (editForm) {
         editForm.addEventListener("submit", (event) => {
             event.preventDefault();
-            if (!validateForm(editForm, ["title", "category", "difficulty", "date", "status"])) return;
+            if (!validateForm(editForm, ["title", "category", "date", "difficulty", "status"])) return;
 
+            const difficulty = document.getElementById("edit-difficulty").value;
             const payload = {
                 id: document.getElementById("edit-id").value,
                 title: document.getElementById("edit-title").value.trim(),
                 category: document.getElementById("edit-category").value,
-                difficulty: document.getElementById("edit-difficulty").value,
                 date: document.getElementById("edit-date").value,
-                time: document.getElementById("edit-time").value || null,
+                difficulty,
+                difficultyLabel: formatDifficultyLabel(difficulty),
                 status: document.getElementById("edit-status").value,
-                description: document.getElementById("edit-description").value.trim(),
                 notes: document.getElementById("edit-notes").value.trim(),
             };
 

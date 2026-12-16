@@ -703,3 +703,84 @@ dialog.sq-modal.sq-modal--notifications::backdrop {
     }
 }
 }
+/* Modal Title + Subtitle Stack & Split Footer */
+.sq-modal-header {
+    align-items: flex-start;
+}
+
+.sq-modal-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.sq-modal-subtitle {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted, #5c6b64);
+    line-height: 1.4;
+}
+
+.sq-modal-footer {
+    justify-content: space-between;
+}
+/* Adventure / Garden Month Selector & Modals */
+.garden-month-select {
+    width: auto;
+    min-width: 11.5rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sq-goal-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.sq-goal-presets .button {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.sq-goal-presets .button.is-selected {
+    border-color: var(--accent, #235340);
+    background: var(--accent-soft, #e5f0eb);
+    color: var(--accent, #235340);
+}
+
+.sq-goal-preview {
+    margin: 0;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.65rem;
+    background: var(--surface-alt, #f4f7f5);
+    color: var(--ink, #172721);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.sq-plant-showcase {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border, #d8e2dc);
+    border-radius: 0.85rem;
+    background: var(--surface-alt, #f4f7f5);
+}
+
+.sq-plant-showcase img {
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.sq-plant-showcase-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+}
+
+.sq-modal-footer--end {
+    justify-content: flex-end;
+}

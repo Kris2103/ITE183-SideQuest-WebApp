@@ -10,8 +10,8 @@ from app import create_app, db
 
 SUPABASE_SETTINGS = {
     "TESTING": True,
-    "SUPABASE_URL": "https://zwohxxiavcbwmvbuadch.supabase.co",
-    "SUPABASE_KEY": "sb_publishable_IQG_qD907a4dihSzM5SAEQ_7LmqLuML",
+    "SUPABASE_URL": "https://zsupabase.co",
+    "SUPABASE_KEY": "sb_publishable",
 }
 
 
@@ -29,16 +29,16 @@ class DatabaseConfigurationTests(unittest.TestCase):
         with patch.dict(
             os.environ,
             {
-                "SUPABASE_URL": "https://zwohxxiavcbwmvbuadch.supabase.co",
-                "SUPABASE_KEY": "sb_publishable_IQG_qD907a4dihSzM5SAEQ_7LmqLuML",
-                "SESSION_DATABASE_URL": "postgresql://postgres.zwohxxiavcbwmvbuadch:JGdk8QNLyXb7Rmin@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres",
+                "SUPABASE_URL": "https://supabase.co",
+                "SUPABASE_KEY": "sb_publishableL",
+                "SESSION_DATABASE_URL": "postgresql.com",
             },
         ):
             app = create_app({"TESTING": True})
 
-        self.assertEqual(app.config["SUPABASE_URL"], "https://zwohxxiavcbwmvbuadch.supabase.co")
-        self.assertEqual(app.config["SUPABASE_KEY"], "sb_publishable_IQG_qD907a4dihSzM5SAEQ_7LmqLuML")
-        self.assertEqual(app.config["SESSION_DATABASE_URL"], "postgresql://postgres.zwohxxiavcbwmvbuadch:JGdk8QNLyXb7Rmin@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres")
+        self.assertEqual(app.config["SUPABASE_URL"], "https://supabase.co")
+        self.assertEqual(app.config["SUPABASE_KEY"], "sb_publishable")
+        self.assertEqual(app.config["SESSION_DATABASE_URL"], "postgresql://postgres.com")
         self.assertTrue(app.extensions["sidequest_db"]["configured"])
 
     def test_app_starts_without_supabase_settings(self):
@@ -83,8 +83,8 @@ class DatabaseClientTests(unittest.TestCase):
         self.create_client.assert_called_once()
         url, key = self.create_client.call_args.args
         options = self.create_client.call_args.kwargs["options"]
-        self.assertEqual(url, "https://zwohxxiavcbwmvbuadch.supabase.co")
-        self.assertEqual(key, "sb_publishable_IQG_qD907a4dihSzM5SAEQ_7LmqLuML")
+        self.assertEqual(url, "https://supabase.co")
+        self.assertEqual(key, "sb_publishable")
         self.assertEqual(options.headers["Authorization"], "Bearer user-token")
         self.assertFalse(options.persist_session)
         self.assertFalse(options.auto_refresh_token)

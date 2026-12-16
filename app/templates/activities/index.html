@@ -81,71 +81,63 @@
 </div>
 
 {# Member 2: Create, Edit, View Details, and Delete Confirmation Modals #}
+{# Member 2: Create, Edit, View Details, and Delete Confirmation Modals #}
 <dialog id="create-activity-modal" class="sq-modal" aria-labelledby="create-modal-title">
     <form id="create-activity-form" class="sq-modal-card" novalidate>
         <div class="sq-modal-header">
-            <h2 id="create-modal-title">Create Activity</h2>
+            <div class="sq-modal-heading">
+                <h2 id="create-modal-title">Create activity</h2>
+                <p class="sq-modal-subtitle">Create a new activity.</p>
+            </div>
             <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
         </div>
 
         <div class="sq-modal-body">
             <div class="field">
-                <label for="create-title">Title <span class="sq-req">*</span></label>
-                <input class="field-control" type="text" id="create-title" name="title" required placeholder="e.g., Review graph algorithms">
+                <label for="create-title">Activity name <span class="sq-req">*</span></label>
+                <input class="field-control" type="text" id="create-title" name="title" required placeholder="e.g., MongoDB mini-project">
                 <span class="sq-error" data-error-for="title"></span>
             </div>
 
-            <div class="sq-field-row">
-                <div class="field">
-                    <label for="create-category">Category <span class="sq-req">*</span></label>
-                    <select class="field-control" id="create-category" name="category" required>
-                        <option value="">Select category</option>
-                        {% for key, label in sample.categories.items() %}
-                        <option value="{{ key }}">{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                    <span class="sq-error" data-error-for="category"></span>
-                </div>
-
-                <div class="field">
-                    <label for="create-difficulty">Difficulty <span class="sq-req">*</span></label>
-                    <select class="field-control" id="create-difficulty" name="difficulty" required>
-                        <option value="">Select difficulty</option>
-                        <option value="Easy">Easy</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Hard">Hard</option>
-                    </select>
-                    <span class="sq-error" data-error-for="difficulty"></span>
-                </div>
-            </div>
-
-            <div class="sq-field-row">
-                <div class="field">
-                    <label for="create-date">Date <span class="sq-req">*</span></label>
-                    <input class="field-control" type="date" id="create-date" name="date" required>
-                    <span class="sq-error" data-error-for="date"></span>
-                </div>
-
-                <div class="field">
-                    <label for="create-time">Time <span class="sq-opt">(optional)</span></label>
-                    <input class="field-control" type="time" id="create-time" name="time">
-                </div>
+            <div class="field">
+                <label for="create-category">Category <span class="sq-req">*</span></label>
+                <select class="field-control" id="create-category" name="category" required>
+                    <option value="">Select category</option>
+                    {% for key, label in sample.categories.items() %}
+                    <option value="{{ key }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="sq-error" data-error-for="category"></span>
             </div>
 
             <div class="field">
-                <label for="create-description">Description</label>
-                <textarea class="field-control" id="create-description" name="description" rows="2" placeholder="What is this activity about?"></textarea>
+                <label for="create-date">Due date <span class="sq-req">*</span></label>
+                <input class="field-control" type="date" id="create-date" name="date" required>
+                <span class="sq-error" data-error-for="date"></span>
+            </div>
+
+            <div class="field">
+                <label for="create-difficulty">Difficulty <span class="sq-req">*</span></label>
+                <select class="field-control" id="create-difficulty" name="difficulty" required>
+                    <option value="">Select difficulty</option>
+                    <option value="1">Very easy · 1 / 5</option>
+                    <option value="2">Easy · 2 / 5</option>
+                    <option value="3">Moderate · 3 / 5</option>
+                    <option value="4">Hard · 4 / 5</option>
+                    <option value="5">Very hard · 5 / 5</option>
+                </select>
+                <span class="sq-error" data-error-for="difficulty"></span>
             </div>
 
             <div class="field">
                 <label for="create-notes">Notes</label>
-                <textarea class="field-control" id="create-notes" name="notes" rows="2" placeholder="Extra reminders or links..."></textarea>
+                <textarea class="field-control" id="create-notes" name="notes" rows="3" placeholder="Add notes or reminders for this activity..."></textarea>
             </div>
         </div>
 
         <div class="sq-modal-footer">
             <button type="button" class="button button--secondary" data-close-modal>Cancel</button>
-            <button type="submit" class="button">Create</button>
+            <button type="submit" class="button">Create activity</button>
         </div>
     </form>
 </dialog>
@@ -155,52 +147,48 @@
         <input type="hidden" id="edit-id" name="id">
 
         <div class="sq-modal-header">
-            <h2 id="edit-modal-title">Edit Activity</h2>
+            <div class="sq-modal-heading">
+                <h2 id="edit-modal-title">Edit activity</h2>
+                <p class="sq-modal-subtitle">Update an existing activity.</p>
+            </div>
             <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
         </div>
 
         <div class="sq-modal-body">
             <div class="field">
-                <label for="edit-title">Title <span class="sq-req">*</span></label>
+                <label for="edit-title">Activity name <span class="sq-req">*</span></label>
                 <input class="field-control" type="text" id="edit-title" name="title" required>
                 <span class="sq-error" data-error-for="title"></span>
             </div>
 
-            <div class="sq-field-row">
-                <div class="field">
-                    <label for="edit-category">Category <span class="sq-req">*</span></label>
-                    <select class="field-control" id="edit-category" name="category" required>
-                        <option value="">Select category</option>
-                        {% for key, label in sample.categories.items() %}
-                        <option value="{{ key }}">{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                    <span class="sq-error" data-error-for="category"></span>
-                </div>
-
-                <div class="field">
-                    <label for="edit-difficulty">Difficulty <span class="sq-req">*</span></label>
-                    <select class="field-control" id="edit-difficulty" name="difficulty" required>
-                        <option value="">Select difficulty</option>
-                        <option value="Easy">Easy</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Hard">Hard</option>
-                    </select>
-                    <span class="sq-error" data-error-for="difficulty"></span>
-                </div>
+            <div class="field">
+                <label for="edit-category">Category <span class="sq-req">*</span></label>
+                <select class="field-control" id="edit-category" name="category" required>
+                    <option value="">Select category</option>
+                    {% for key, label in sample.categories.items() %}
+                    <option value="{{ key }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="sq-error" data-error-for="category"></span>
             </div>
 
-            <div class="sq-field-row">
-                <div class="field">
-                    <label for="edit-date">Date <span class="sq-req">*</span></label>
-                    <input class="field-control" type="date" id="edit-date" name="date" required>
-                    <span class="sq-error" data-error-for="date"></span>
-                </div>
+            <div class="field">
+                <label for="edit-date">Due date <span class="sq-req">*</span></label>
+                <input class="field-control" type="date" id="edit-date" name="date" required>
+                <span class="sq-error" data-error-for="date"></span>
+            </div>
 
-                <div class="field">
-                    <label for="edit-time">Time <span class="sq-opt">(optional)</span></label>
-                    <input class="field-control" type="time" id="edit-time" name="time">
-                </div>
+            <div class="field">
+                <label for="edit-difficulty">Difficulty <span class="sq-req">*</span></label>
+                <select class="field-control" id="edit-difficulty" name="difficulty" required>
+                    <option value="">Select difficulty</option>
+                    <option value="1">Very easy · 1 / 5</option>
+                    <option value="2">Easy · 2 / 5</option>
+                    <option value="3">Moderate · 3 / 5</option>
+                    <option value="4">Hard · 4 / 5</option>
+                    <option value="5">Very hard · 5 / 5</option>
+                </select>
+                <span class="sq-error" data-error-for="difficulty"></span>
             </div>
 
             {# Completed is intentionally excluded from the editable status dropdown #}
@@ -208,25 +196,20 @@
                 <label for="edit-status">Status <span class="sq-req">*</span></label>
                 <select class="field-control" id="edit-status" name="status" required>
                     <option value="scheduled">Scheduled</option>
-                    <option value="in_progress">In Progress</option>
+                    <option value="in_progress">In progress</option>
                 </select>
                 <span class="sq-error" data-error-for="status"></span>
             </div>
 
             <div class="field">
-                <label for="edit-description">Description</label>
-                <textarea class="field-control" id="edit-description" name="description" rows="2"></textarea>
-            </div>
-
-            <div class="field">
                 <label for="edit-notes">Notes</label>
-                <textarea class="field-control" id="edit-notes" name="notes" rows="2"></textarea>
+                <textarea class="field-control" id="edit-notes" name="notes" rows="3"></textarea>
             </div>
         </div>
 
         <div class="sq-modal-footer">
             <button type="button" class="button button--secondary" data-close-modal>Cancel</button>
-            <button type="submit" class="button">Save Changes</button>
+            <button type="submit" class="button">Save changes</button>
         </div>
     </form>
 </dialog>
@@ -234,7 +217,10 @@
 <dialog id="view-activity-modal" class="sq-modal" aria-labelledby="view-modal-title">
     <div class="sq-modal-card">
         <div class="sq-modal-header">
-            <h2 id="view-modal-title">Activity Details</h2>
+            <div class="sq-modal-heading">
+                <h2 id="view-modal-title">Activity details</h2>
+                <p class="sq-modal-subtitle">Review details and progress for this activity.</p>
+            </div>
             <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
         </div>
 
@@ -254,12 +240,8 @@
                     <dd id="view-difficulty"></dd>
                 </div>
                 <div class="sq-full-span">
-                    <dt>Schedule</dt>
+                    <dt>Due date</dt>
                     <dd id="view-schedule"></dd>
-                </div>
-                <div class="sq-full-span">
-                    <dt>Description</dt>
-                    <dd id="view-description"></dd>
                 </div>
                 <div class="sq-full-span">
                     <dt>Notes</dt>
@@ -281,7 +263,9 @@
 <dialog id="delete-activity-modal" class="sq-modal sq-modal--sm" aria-labelledby="delete-modal-title">
     <div class="sq-modal-card">
         <div class="sq-modal-header">
-            <h2 id="delete-modal-title">Delete Activity</h2>
+            <div class="sq-modal-heading">
+                <h2 id="delete-modal-title">Delete activity</h2>
+            </div>
             <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
         </div>
 
