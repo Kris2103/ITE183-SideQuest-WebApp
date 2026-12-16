@@ -9,12 +9,21 @@
     if (!root) return;
 
     const AVATAR_SVGS = {
-        sprout: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M12 13c-3.5 0-6-2.2-6-5.5 3.3 0 6 2 6 5.5Z"/><path d="M12 10c0-3.5 2.7-5.5 6-5.5 0 3.3-2.5 5.5-6 5.5Z"/></svg>`,
-        flower: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C10.5 7 11.2 4.5 13 4.5s2.2 2.5.5 5.3"/><path d="M14.1 11.2c2.8-1.4 5.2-.6 5.2 1.2s-2.4 2.3-5.2.8"/><path d="M13.3 13.8c1.5 2.8.8 5.2-1 5.2s-2.3-2.4-.7-5.2"/><path d="M10.7 13.8c-2.8 1.5-5.2.8-5.2-1s2.4-2.3 5.2-.7"/><path d="M9.9 11.2C7.1 9.7 7.8 7.3 9.6 7.3s2.3 2.4.8 5.2"/></svg>`,
-        moon: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>`,
-        star: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8L12 3.6Z"/></svg>`,
-        leaf: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-7 0-13 4-13 11 0 1.2.3 2.2.8 3 1 .5 2 .8 3.2.8 7 0 10-6 9-14.8Z"/><path d="M6.5 18.5 15 10"/></svg>`,
-        sun: `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>`,
+        sprout: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M12 13c-3.5 0-6-2.2-6-5.5 3.3 0 6 2 6 5.5Z"/><path d="M12 10c0-3.5 2.7-5.5 6-5.5 0 3.3-2.5 5.5-6 5.5Z"/></svg>`,
+        flower: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C10.5 7 11.2 4.5 13 4.5s2.2 2.5.5 5.3"/><path d="M14.1 11.2c2.8-1.4 5.2-.6 5.2 1.2s-2.4 2.3-5.2.8"/><path d="M13.3 13.8c1.5 2.8.8 5.2-1 5.2s-2.3-2.4-.7-5.2"/><path d="M10.7 13.8c-2.8 1.5-5.2.8-5.2-1s2.4-2.3 5.2-.7"/><path d="M9.9 11.2C7.1 9.7 7.8 7.3 9.6 7.3s2.3 2.4.8 5.2"/></svg>`,
+        moon: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>`,
+        star: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8L12 3.6Z"/></svg>`,
+        leaf: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-7 0-13 4-13 11 0 1.2.3 2.2.8 3 1 .5 2 .8 3.2.8 7 0 10-6 9-14.8Z"/><path d="M6.5 18.5 15 10"/></svg>`,
+        sun: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>`,
+    };
+
+    const AVATAR_PRESET_COLORS = {
+        sprout: "forest",
+        flower: "blush",
+        moon: "lavender",
+        star: "amber",
+        leaf: "forest",
+        sun: "peach",
     };
 
     const AVATAR_COLOR_STYLES = {
@@ -39,7 +48,6 @@
         profile: document.getElementById("edit-profile-modal"),
     };
 
-    // Change Profile Picture elements
     const photoForm = document.getElementById("profile-photo-form");
     const photoInput = document.getElementById("profile-photo-input");
     const choosePhotoBtn = document.getElementById("choose-photo-trigger");
@@ -48,7 +56,6 @@
     const previewImg = document.getElementById("photo-preview-img");
     const avatarOptionBtns = Array.from(document.querySelectorAll("[data-avatar-option]"));
 
-    // Edit Profile elements
     const profileForm = document.getElementById("edit-profile-form");
     const usernameInput = document.getElementById("edit-profile-username");
     const bioInput = document.getElementById("edit-profile-bio");
@@ -94,7 +101,12 @@
     }
 
     function applyAvatarVisual(containerEl, imgEl, iconEl, initialsEl, options) {
-        const colorScheme = AVATAR_COLOR_STYLES[options.color] || AVATAR_COLOR_STYLES.forest;
+        const effectiveColorKey =
+            !options.photoUrl && options.preset && AVATAR_PRESET_COLORS[options.preset]
+                ? options.color || AVATAR_PRESET_COLORS[options.preset]
+                : options.color || "forest";
+        const colorScheme = AVATAR_COLOR_STYLES[effectiveColorKey] || AVATAR_COLOR_STYLES.forest;
+
         if (containerEl) {
             containerEl.style.backgroundColor = colorScheme.bg;
             containerEl.style.color = colorScheme.fg;
@@ -106,11 +118,15 @@
                 imgEl.alt = `${options.name} profile photo`;
                 imgEl.hidden = false;
             }
-            if (iconEl) iconEl.hidden = true;
+            if (iconEl) {
+                iconEl.innerHTML = "";
+                iconEl.hidden = true;
+            }
             if (initialsEl) initialsEl.hidden = true;
         } else if (options.preset && AVATAR_SVGS[options.preset]) {
             if (imgEl) {
                 imgEl.removeAttribute("src");
+                imgEl.alt = "";
                 imgEl.hidden = true;
             }
             if (iconEl) {
@@ -121,9 +137,13 @@
         } else {
             if (imgEl) {
                 imgEl.removeAttribute("src");
+                imgEl.alt = "";
                 imgEl.hidden = true;
             }
-            if (iconEl) iconEl.hidden = true;
+            if (iconEl) {
+                iconEl.innerHTML = "";
+                iconEl.hidden = true;
+            }
             if (initialsEl) {
                 initialsEl.textContent = getInitials(options.name);
                 initialsEl.hidden = false;
@@ -131,7 +151,7 @@
         }
     }
 
-    function syncProfileSummaryCard() {
+    function syncProfileSummaryCard(overrideVisual = null) {
         const nameEl = root.querySelector("[data-profile-display-name]");
         const emailEl = root.querySelector("[data-profile-email]");
         const bioEl = root.querySelector("[data-profile-bio]");
@@ -143,17 +163,19 @@
             bioEl.hidden = !state.bio;
         }
 
+        const visual = overrideVisual || {
+            name: state.displayName,
+            photoUrl: state.avatarUrl,
+            preset: state.avatarPreset,
+            color: state.avatarColor,
+        };
+
         applyAvatarVisual(
             root.querySelector(".profile-avatar"),
             root.querySelector("[data-profile-avatar-img]"),
             root.querySelector("[data-profile-avatar-icon]"),
             root.querySelector("[data-profile-avatar-initials]"),
-            {
-                name: state.displayName,
-                photoUrl: state.avatarUrl,
-                preset: state.avatarPreset,
-                color: state.avatarColor,
-            }
+            visual
         );
     }
 
@@ -190,6 +212,15 @@
         if (removePhotoBtn) {
             removePhotoBtn.hidden = !draftPhotoUrl && !draftPreset;
         }
+
+        // Reflect the chosen avatar or photo live on the profile picture behind the modal
+        const previewColor = draftPreset ? AVATAR_PRESET_COLORS[draftPreset] || state.avatarColor : state.avatarColor;
+        syncProfileSummaryCard({
+            name: state.displayName,
+            photoUrl: draftPhotoUrl,
+            preset: draftPhotoUrl ? "" : draftPreset,
+            color: previewColor,
+        });
     }
 
     function clearFieldError(form, fieldName) {
@@ -223,11 +254,14 @@
         }
     }
 
-    function closeDialog(dialog) {
+    function closeDialog(dialog, revertUnsavedPhoto = true) {
         if (!dialog) return;
         if (dialog === modals.photo) {
             draftPhotoFile = null;
             revokeTempUrl();
+            if (revertUnsavedPhoto) {
+                syncProfileSummaryCard();
+            }
         }
         if (typeof dialog.close === "function") {
             if (dialog.open) dialog.close();
@@ -267,7 +301,6 @@
         }
     }
 
-    // Choose photo button -> hidden file input
     if (choosePhotoBtn && photoInput) {
         choosePhotoBtn.addEventListener("click", () => {
             photoInput.click();
@@ -301,7 +334,6 @@
         });
     }
 
-    // Preset avatar card selection (Sprout, Flower, Moon, Star, Leaf, Sun)
     avatarOptionBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
             clearFieldError(photoForm, "photo");
@@ -310,12 +342,11 @@
             draftPhotoFile = null;
             revokeTempUrl();
             draftPhotoUrl = "";
-            draftPreset = draftPreset === chosen ? "" : chosen;
+            draftPreset = chosen;
             syncPhotoModalUI();
         });
     });
 
-    // Remove photo / avatar selection
     if (removePhotoBtn) {
         removePhotoBtn.addEventListener("click", () => {
             clearFieldError(photoForm, "photo");
@@ -328,7 +359,6 @@
         });
     }
 
-    // Save picture submit
     if (photoForm) {
         photoForm.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -337,6 +367,9 @@
                 const hadMedia = Boolean(state.avatarUrl || state.avatarPreset);
                 state.avatarUrl = finalPhotoUrl;
                 state.avatarPreset = finalPhotoUrl ? "" : draftPreset;
+                if (state.avatarPreset && AVATAR_PRESET_COLORS[state.avatarPreset]) {
+                    state.avatarColor = AVATAR_PRESET_COLORS[state.avatarPreset];
+                }
                 syncProfileSummaryCard();
                 syncEditModalPreview();
 
@@ -351,6 +384,7 @@
                 } else if (state.avatarPreset) {
                     emit("onSelectAvatar", "sidequest:profile-avatar-select", {
                         avatar: state.avatarPreset,
+                        avatarColor: state.avatarColor,
                     });
                 } else if (hadMedia) {
                     emit("onRemovePhoto", "sidequest:profile-photo-remove", {
@@ -359,7 +393,7 @@
                     });
                 }
 
-                closeDialog(modals.photo);
+                closeDialog(modals.photo, false);
             };
 
             if (draftPhotoFile) {
@@ -375,7 +409,6 @@
         });
     }
 
-    // Live updates inside Edit Profile modal
     if (usernameInput) {
         usernameInput.addEventListener("input", () => {
             if (usernameInput.value.trim()) {
@@ -389,7 +422,6 @@
         colorSelect.addEventListener("change", syncEditModalPreview);
     }
 
-    // Clicking anywhere on a stacked card-field focuses its input/select
     document.querySelectorAll(".sq-card-field").forEach((card) => {
         card.addEventListener("click", (event) => {
             if (event.target.matches("input, select, textarea, label")) return;
@@ -398,7 +430,6 @@
         });
     });
 
-    // "Upload photo or choose avatar" inside Edit Profile switches cleanly to Change Profile Picture
     if (editToPhotoBtn) {
         editToPhotoBtn.addEventListener("click", () => {
             const originTrigger = lastTrigger;
@@ -409,7 +440,6 @@
         });
     }
 
-    // Save profile submit
     if (profileForm) {
         profileForm.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -433,11 +463,10 @@
                 email: state.email,
             });
 
-            closeDialog(modals.profile);
+            closeDialog(modals.profile, false);
         });
     }
 
-    // Trigger delegation
     document.addEventListener("click", (event) => {
         const photoTrigger = event.target.closest("[data-open-photo-modal]");
         if (photoTrigger) {
@@ -456,18 +485,18 @@
         const closeBtn = event.target.closest("[data-close-modal]");
         if (closeBtn) {
             const dialog = closeBtn.closest("dialog");
-            closeDialog(dialog);
+            closeDialog(dialog, true);
         }
     });
 
     Object.values(modals).forEach((dialog) => {
         if (!dialog) return;
         dialog.addEventListener("click", (event) => {
-            if (event.target === dialog) closeDialog(dialog);
+            if (event.target === dialog) closeDialog(dialog, true);
         });
         dialog.addEventListener("cancel", (event) => {
             event.preventDefault();
-            closeDialog(dialog);
+            closeDialog(dialog, true);
         });
     });
 
@@ -500,6 +529,6 @@
             syncProfileSummaryCard();
         },
         openEditProfile: openEditProfileModal,
-        openProfilePhoto: openPhotoModal,
+        openProfilePhoto: openProfileModal,
     };
 })();

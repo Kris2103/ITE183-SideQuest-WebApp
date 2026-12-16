@@ -939,13 +939,17 @@ body.dark-theme .sq-modal-close:hover {
     }
 }
 /* Task #6: Profile Summary Avatar & Bio */
+/* Task #6: Profile Summary Avatar & Bio */
 .sq-profile-avatar-btn {
     border: 0;
     padding: 0;
     cursor: pointer;
     overflow: hidden;
     position: relative;
-    transition: box-shadow 0.15s ease, transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
 .sq-profile-avatar-btn:hover,
@@ -953,17 +957,37 @@ body.dark-theme .sq-modal-close:hover {
     box-shadow: 0 0 0 3px rgba(35, 83, 64, 0.25);
 }
 
-.sq-profile-avatar-btn img {
+.sq-profile-avatar-btn img[hidden],
+.sq-edit-avatar-circle img[hidden],
+.sq-upload-thumb[hidden],
+.sq-avatar-preset-icon[hidden],
+[data-profile-avatar-initials][hidden],
+#edit-avatar-icon[hidden],
+#edit-avatar-initials[hidden] {
+    display: none !important;
+}
+
+.sq-profile-avatar-btn img:not([hidden]),
+.sq-edit-avatar-circle img:not([hidden]) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
 
-.sq-avatar-preset-icon {
+.sq-avatar-preset-icon:not([hidden]),
+#edit-avatar-icon:not([hidden]) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.sq-avatar-preset-icon svg,
+#edit-avatar-icon svg {
+    width: 34px;
+    height: 34px;
 }
 
 .sq-profile-bio {
