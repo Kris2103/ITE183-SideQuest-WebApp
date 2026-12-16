@@ -784,3 +784,503 @@ dialog.sq-modal.sq-modal--notifications::backdrop {
 .sq-modal-footer--end {
     justify-content: flex-end;
 }
+/* Task #6: Interactive Avatar Button, Profile Photo Preview & Read-Only Email */
+.sq-profile-avatar-btn {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.sq-profile-avatar-btn:hover,
+.sq-profile-avatar-btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(35, 83, 64, 0.25);
+}
+
+.sq-profile-avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sq-readonly-input,
+.sq-readonly-input[readonly] {
+    background: var(--bg, #f4f7f5);
+    color: var(--muted, #5c6b64);
+    cursor: not-allowed;
+}
+
+.sq-photo-preview-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--bg, #f4f7f5);
+    border: 1px solid var(--border, #d8e0db);
+}
+
+.sq-photo-preview-avatar {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    overflow: hidden;
+    font-size: 1.25rem;
+}
+
+.sq-photo-preview-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sq-photo-preview-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.sq-photo-preview-meta strong {
+    font-size: 0.95rem;
+    color: var(--text, #16241d);
+}
+
+.sq-photo-preview-meta span {
+    font-size: 0.82rem;
+    color: var(--muted, #5c6b64);
+    word-break: break-word;
+}
+
+.sq-btn-danger-outline {
+    color: #b42318;
+    border-color: rgba(180, 35, 24, 0.35);
+}
+
+.sq-btn-danger-outline:hover:not(:disabled) {
+    background: rgba(180, 35, 24, 0.08);
+}
+
+/* Dark Mode Support for Modals (matches SideQuest theme toggle) */
+:root[data-theme="dark"] .sq-modal-card,
+html.dark .sq-modal-card,
+body.dark-theme .sq-modal-card {
+    background: var(--surface, #17211c);
+    color: var(--text, #edf3ef);
+    border-color: var(--border, #2b3a33);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="dark"] .sq-modal-header,
+:root[data-theme="dark"] .sq-modal-footer,
+html.dark .sq-modal-header,
+html.dark .sq-modal-footer,
+body.dark-theme .sq-modal-header,
+body.dark-theme .sq-modal-footer {
+    border-color: var(--border, #2b3a33);
+}
+
+:root[data-theme="dark"] .sq-modal-subtitle,
+:root[data-theme="dark"] .sq-details-grid dt,
+:root[data-theme="dark"] .sq-photo-preview-meta span,
+html.dark .sq-modal-subtitle,
+html.dark .sq-details-grid dt,
+html.dark .sq-photo-preview-meta span,
+body.dark-theme .sq-modal-subtitle,
+body.dark-theme .sq-details-grid dt,
+body.dark-theme .sq-photo-preview-meta span {
+    color: var(--muted, #a3b3ab);
+}
+
+:root[data-theme="dark"] .sq-plant-showcase,
+:root[data-theme="dark"] .sq-photo-preview-box,
+:root[data-theme="dark"] .sq-readonly-input,
+:root[data-theme="dark"] .sq-readonly-input[readonly],
+html.dark .sq-plant-showcase,
+html.dark .sq-photo-preview-box,
+html.dark .sq-readonly-input,
+html.dark .sq-readonly-input[readonly],
+body.dark-theme .sq-plant-showcase,
+body.dark-theme .sq-photo-preview-box,
+body.dark-theme .sq-readonly-input,
+body.dark-theme .sq-readonly-input[readonly] {
+    background: var(--bg, #101814);
+    border-color: var(--border, #2b3a33);
+    color: var(--text, #edf3ef);
+}
+
+:root[data-theme="dark"] .sq-modal-close:hover,
+html.dark .sq-modal-close:hover,
+body.dark-theme .sq-modal-close:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text, #edf3ef);
+}
+
+@media (max-width: 600px) {
+    .sq-modal {
+        width: calc(100vw - 1.5rem);
+        margin: auto;
+    }
+
+    .sq-modal-footer,
+    .sq-modal-footer--split {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .sq-modal-footer-actions {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 0.5rem;
+    }
+}
+/* Task #6: Profile Summary Avatar & Bio */
+.sq-profile-avatar-btn {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.sq-profile-avatar-btn:hover,
+.sq-profile-avatar-btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(35, 83, 64, 0.25);
+}
+
+.sq-profile-avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sq-avatar-preset-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sq-profile-bio {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    color: var(--text, #16241d);
+}
+
+/* Picture #1 & #2: Clean Modal Layout */
+.sq-modal--photo {
+    max-width: 520px;
+}
+
+.sq-modal--profile {
+    max-width: 440px;
+}
+
+.sq-modal-card--clean {
+    border-radius: 1.25rem;
+}
+
+.sq-modal-header--borderless {
+    border-bottom: 0;
+    padding-bottom: 0.5rem;
+}
+
+.sq-modal-footer--borderless {
+    border-top: 0;
+    padding-top: 0.75rem;
+}
+
+/* Picture #1: Upload a photo card + 3x2 SideQuest Avatar Grid */
+.sq-photo-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.sq-upload-box {
+    border: 1px solid var(--border, #d8e0db);
+    border-radius: 0.95rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--surface, #ffffff);
+}
+
+.sq-upload-box-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.sq-upload-box-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text, #16241d);
+}
+
+.sq-upload-box-hint {
+    margin: 0.25rem 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--muted, #5c6b64);
+}
+
+.sq-upload-box-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.sq-choose-photo-btn {
+    color: var(--accent, #235340);
+    font-weight: 600;
+}
+
+.sq-remove-photo-btn {
+    color: #b42318;
+}
+
+.sq-upload-thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--accent, #235340);
+}
+
+.sq-upload-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sq-avatar-picker-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text, #16241d);
+}
+
+.sq-avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.sq-avatar-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1rem 0.5rem;
+    border-radius: 0.95rem;
+    border: 1px solid var(--border, #d8e0db);
+    background: var(--surface, #ffffff);
+    color: var(--text, #16241d);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.sq-avatar-option:hover {
+    border-color: var(--accent, #235340);
+    background: rgba(35, 83, 64, 0.04);
+}
+
+.sq-avatar-option:focus-visible {
+    outline: 2px solid var(--accent, #235340);
+    outline-offset: 2px;
+}
+
+.sq-avatar-option.is-selected {
+    border: 2px solid var(--accent, #235340);
+    background: rgba(35, 83, 64, 0.07);
+}
+
+.sq-avatar-badge {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #235340;
+}
+
+.sq-avatar-badge--sprout { background: #dce8de; }
+.sq-avatar-badge--flower { background: #f3dcd8; }
+.sq-avatar-badge--moon { background: #dcdff0; }
+.sq-avatar-badge--star { background: #f4e7c3; }
+.sq-avatar-badge--leaf { background: #d6e6d7; }
+.sq-avatar-badge--sun { background: #f5dec4; }
+
+/* Picture #2: Edit Profile Hero Avatar & Stacked Card Fields */
+.sq-edit-profile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.sq-edit-avatar-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: center;
+}
+
+.sq-edit-avatar-circle {
+    width: 76px;
+    height: 76px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sq-edit-avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sq-text-link-btn {
+    border: 0;
+    background: transparent;
+    padding: 0.2rem 0.4rem;
+    color: var(--accent, #235340);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sq-text-link-btn:hover,
+.sq-text-link-btn:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.sq-stacked-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sq-card-field {
+    background: var(--bg, #f4f7f5);
+    border: 1px solid var(--border, #d8e0db);
+    border-radius: 0.85rem;
+    padding: 0.65rem 0.95rem;
+    cursor: text;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sq-card-field:focus-within {
+    border-color: var(--accent, #235340);
+    box-shadow: 0 0 0 3px rgba(35, 83, 64, 0.14);
+}
+
+.sq-card-field.has-error {
+    border-color: #b42318;
+}
+
+.sq-card-field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted, #5c6b64);
+    margin-bottom: 0.2rem;
+}
+
+.sq-card-field input,
+.sq-card-field select {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text, #16241d);
+    outline: none;
+}
+
+/* Dark Mode Support */
+:root[data-theme="dark"] .sq-modal-card,
+html.dark .sq-modal-card,
+body.dark-theme .sq-modal-card {
+    background: var(--surface, #17211c);
+    color: var(--text, #edf3ef);
+    border-color: var(--border, #2b3a33);
+}
+
+:root[data-theme="dark"] .sq-upload-box,
+:root[data-theme="dark"] .sq-avatar-option,
+html.dark .sq-upload-box,
+html.dark .sq-avatar-option,
+body.dark-theme .sq-upload-box,
+body.dark-theme .sq-avatar-option {
+    background: var(--bg, #101814);
+    border-color: var(--border, #2b3a33);
+    color: var(--text, #edf3ef);
+}
+
+:root[data-theme="dark"] .sq-card-field,
+:root[data-theme="dark"] .sq-plant-showcase,
+html.dark .sq-card-field,
+html.dark .sq-plant-showcase,
+body.dark-theme .sq-card-field,
+body.dark-theme .sq-plant-showcase {
+    background: var(--bg, #101814);
+    border-color: var(--border, #2b3a33);
+}
+
+:root[data-theme="dark"] .sq-card-field input,
+:root[data-theme="dark"] .sq-card-field select,
+:root[data-theme="dark"] .sq-upload-box-title,
+:root[data-theme="dark"] .sq-avatar-picker-title,
+html.dark .sq-card-field input,
+html.dark .sq-card-field select,
+html.dark .sq-upload-box-title,
+html.dark .sq-avatar-picker-title,
+body.dark-theme .sq-card-field input,
+body.dark-theme .sq-card-field select,
+body.dark-theme .sq-upload-box-title,
+body.dark-theme .sq-avatar-picker-title {
+    color: var(--text, #edf3ef);
+}
+
+:root[data-theme="dark"] .sq-modal-subtitle,
+:root[data-theme="dark"] .sq-upload-box-hint,
+:root[data-theme="dark"] .sq-card-field label,
+:root[data-theme="dark"] .sq-details-grid dt,
+html.dark .sq-modal-subtitle,
+html.dark .sq-upload-box-hint,
+html.dark .sq-card-field label,
+html.dark .sq-details-grid dt,
+body.dark-theme .sq-modal-subtitle,
+body.dark-theme .sq-upload-box-hint,
+body.dark-theme .sq-card-field label,
+body.dark-theme .sq-details-grid dt {
+    color: var(--muted, #a3b3ab);
+}
+
+@media (max-width: 420px) {
+    .sq-avatar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

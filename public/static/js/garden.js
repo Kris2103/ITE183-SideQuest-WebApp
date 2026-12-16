@@ -1,4 +1,4 @@
-/* Member 2: My Garden Month Navigation, Edit Monthly Goal & Plant Collection Modals */
+/* Member 2: My Garden Month Navigation, Monthly Goal & Plant Details Modals */
 (() => {
     "use strict";
 
@@ -11,7 +11,6 @@
     const defaultPlantImage = root.dataset.plantImage || "/static/images/growing-plant.svg";
     const currentMonthKey = root.dataset.currentMonth || "2026-12";
 
-    // Default monthly snapshots (Member 4 can override via GardenModals.setMonthsData)
     const monthsStore = {
         "2026-09": {
             key: "2026-09",
@@ -88,6 +87,7 @@
     const goalInput = document.getElementById("goal-target-input");
     const goalPreview = document.querySelector("[data-goal-preview]");
 
+    // Member 4 backend hooks
     const hooks = {
         onMonthChange: null,
         onUpdateGoal: null,
@@ -124,6 +124,14 @@
         }
     }
 
+    function parsePositiveWholeNumber(raw) {
+        const trimmed = String(raw ?? "").trim();
+        if (!/^\d+$/.test(trimmed)) return null;
+        const parsed = Number(trimmed);
+        if (!Number.isSafeInteger(parsed) || parsed < 1) return null;
+        return parsed;
+    }
+
     function computeStage(completed, target) {
         const safeTarget = Math.max(1, Number(target) || 1);
         const safeCompleted = Math.max(0, Number(completed) || 0);
@@ -146,7 +154,6 @@
         const { pct, stage, safeCompleted, safeTarget } = computeStage(data.completed, data.target);
         const remaining = Math.max(0, safeTarget - safeCompleted);
 
-        // Sync month selector & navigation buttons
         if (monthSelect && monthSelect.value !== monthKey) {
             monthSelect.value = monthKey;
         }
@@ -155,7 +162,6 @@
         if (nextBtn) nextBtn.disabled = idx === -1 || idx >= monthOrder.length - 1;
         if (todayBtn) todayBtn.disabled = monthKey === currentMonthKey;
 
-        // Sync plant progress card
         const stageSummary = root.querySelector("[data-garden-stage-summary]");
         const progressEl = root.querySelector("[data-garden-progress]");
         const completedText = root.querySelector("[data-garden-completed-text]");
@@ -181,7 +187,6 @@
             goalTargetEl.textContent = `${safeTarget} ${safeTarget === 1 ? "activity" : "activities"}`;
         }
 
-        // Sync growth milestones
         const milestoneItems = root.querySelectorAll("[data-garden-milestones] li");
         milestoneItems.forEach((li) => {
             const name = li.dataset.milestoneName || "";
@@ -202,7 +207,6 @@
             }
         });
 
-        // Sync Activity Insights header & top metrics when available
         const insightsHeaderSpan = root.querySelector(".garden-insights .adventure-heading span");
         if (insightsHeaderSpan) {
             insightsHeaderSpan.textContent = `${data.label} · Manila time`;
@@ -243,28 +247,23 @@
         }
     }
 
-    // Update live preview inside Edit Monthly Goal modal
     function syncGoalModalPreview() {
         if (!goalInput || !goalPreview) return;
         const currentData = monthsStore[activeMonthKey];
         const completed = currentData ? currentData.completed : 0;
-        const rawVal = parseInt(goalInput.value, 10);
+        const parsed = parsePositiveWholeNumber(goalInput.value);
 
-        document.querySelectorAll("[data-goal-preset]").forEach((btn) => {
-            btn.classList.toggle("is-selected", Number(btn.dataset.goalPreset) === rawVal);
-        });
-
-        if (!Number.isInteger(rawVal) || rawVal < 1 || rawVal > 200) {
-            goalPreview.textContent = "Enter a target between 1 and 200 activities.";
+        if (parsed === null) {
+            goalPreview.textContent = "Enter a positive whole number (1 or higher).";
             return;
         }
 
-        const { pct, stage } = computeStage(completed, rawVal);
-        const remaining = Math.max(0, rawVal - completed);
+        const { pct, stage } = computeStage(completed, parsed);
+        const remaining = Math.max(0, parsed - completed);
         goalPreview.textContent =
             remaining > 0
-                ? `With ${completed} completed, a goal of ${rawVal} puts you at ${pct}% (${stage}) with ${remaining} left.`
-                : `With ${completed} completed, a goal of ${rawVal} reaches 100% (Bloom)!`;
+                ? `With ${completed} completed, a target of ${parsed} puts you at ${pct}% (${stage}) with ${remaining} left.`
+                : `With ${completed} completed, a target of ${parsed} reaches 100% (Bloom)!`;
     }
 
     function clearGoalError() {
@@ -284,7 +283,7 @@
         clearGoalError();
         const subtitle = modals.goal.querySelector("[data-goal-modal-subtitle]");
         if (subtitle) {
-            subtitle.textContent = `Set your completed activities target for ${data.label}.`;
+            subtitle.textContent = `Current target: ${data.target} ${data.target === 1 ? "activity" : "activities"} (${data.label}).`;
         }
         goalInput.value = String(data.target);
         syncGoalModalPreview();
@@ -298,38 +297,41 @@
         const name = card.dataset.plantName || "Monthly Bloom";
         const month = card.dataset.plantMonth || "";
         const date = card.dataset.plantDate || "";
-        const completed = Number(card.dataset.plantCompleted || 20);
         const target = Number(card.dataset.plantTarget || 20);
-        const summary =
-            card.dataset.plantSummary ||
-            `Completed your monthly goal in ${month} to collect a ${name}.`;
+        const completed = Number(card.dataset.plantCompleted || 20);
+        const info =
+            card.dataset.plantInfo ||
+            `Reached your monthly goal of ${target} completed activities in ${month} to collect a ${name}.`;
         const image = card.dataset.plantImage || defaultPlantImage;
 
         const imgEl = document.getElementById("plant-detail-image");
         const nameEl = document.getElementById("plant-detail-name");
-        const stageEl = document.getElementById("plant-detail-stage");
         const monthEl = document.getElementById("plant-detail-month");
-        const progressEl = document.getElementById("plant-detail-progress");
-        const summaryEl = document.getElementById("plant-detail-summary");
+        const targetEl = document.getElementById("plant-detail-target");
+        const completedEl = document.getElementById("plant-detail-completed");
+        const infoEl = document.getElementById("plant-detail-info");
 
         if (imgEl) imgEl.src = image;
         if (nameEl) nameEl.textContent = name;
-        if (stageEl) stageEl.textContent = "Bloom · 100%";
         if (monthEl) monthEl.textContent = month;
-        if (progressEl) progressEl.textContent = `${completed} of ${target} activities`;
-        if (summaryEl) summaryEl.textContent = summary;
+        if (targetEl) targetEl.textContent = `${target} ${target === 1 ? "activity" : "activities"}`;
+        if (completedEl) completedEl.textContent = `${completed} ${completed === 1 ? "activity" : "activities"}`;
+        if (infoEl) infoEl.textContent = info;
 
         openDialog(modals.plant, trigger);
+        const closeBtn = modals.plant.querySelector("[data-close-modal]");
+        if (closeBtn) closeBtn.focus();
+
         emit("onViewPlant", "sidequest:garden-plant-view", {
             name,
             month,
             date,
-            completed,
             target,
+            completed,
+            info,
         });
     }
 
-    // Month Navigation Listeners
     if (prevBtn) {
         prevBtn.addEventListener("click", () => {
             const idx = monthOrder.indexOf(activeMonthKey);
@@ -360,7 +362,6 @@
         });
     }
 
-    // Goal Modal Input & Preset Listeners
     if (goalInput) {
         goalInput.addEventListener("input", () => {
             clearGoalError();
@@ -371,13 +372,13 @@
     if (goalForm) {
         goalForm.addEventListener("submit", (event) => {
             event.preventDefault();
-            const parsed = parseInt(goalInput.value, 10);
-            if (!Number.isInteger(parsed) || parsed < 1 || parsed > 200) {
+            const parsed = parsePositiveWholeNumber(goalInput.value);
+            if (parsed === null) {
                 const field = goalInput.closest(".field");
                 const errSpan = goalForm.querySelector('[data-error-for="target"]');
                 if (field) field.classList.add("has-error");
                 goalInput.setAttribute("aria-invalid", "true");
-                if (errSpan) errSpan.textContent = "Please enter a goal between 1 and 200.";
+                if (errSpan) errSpan.textContent = "Please enter a positive whole number (1 or higher).";
                 goalInput.focus();
                 return;
             }
@@ -400,7 +401,6 @@
         });
     }
 
-    // Click delegation for Edit Goal button, Goal Presets, Plant View Details, and Modal Close buttons
     document.addEventListener("click", (event) => {
         const openGoalBtn = event.target.closest("[data-open-goal-modal]");
         if (openGoalBtn) {
@@ -409,18 +409,10 @@
             return;
         }
 
-        const presetBtn = event.target.closest("[data-goal-preset]");
-        if (presetBtn && goalInput) {
-            goalInput.value = presetBtn.dataset.goalPreset;
-            clearGoalError();
-            syncGoalModalPreview();
-            return;
-        }
-
-        const plantViewBtn = event.target.closest("[data-plant-view]");
-        if (plantViewBtn) {
-            const card = plantViewBtn.closest("[data-plant-card]");
-            if (card) openPlantDetailsModal(card, plantViewBtn);
+        const plantCard = event.target.closest("[data-plant-card]");
+        if (plantCard) {
+            const viewBtn = plantCard.querySelector("[data-plant-view]") || plantCard;
+            openPlantDetailsModal(plantCard, viewBtn);
             return;
         }
 
@@ -431,7 +423,6 @@
         }
     });
 
-    // Backdrop click & Escape key for Garden modals
     Object.values(modals).forEach((dialog) => {
         if (!dialog) return;
         dialog.addEventListener("click", (event) => {
@@ -443,7 +434,6 @@
         });
     });
 
-    // Initialize initial button states
     renderGardenMonth(activeMonthKey, false);
 
     // Public API for Member 4 backend integration
@@ -469,7 +459,8 @@
                     });
             }
 
-            const targetKey = selectKey || (monthsStore[activeMonthKey] ? activeMonthKey : monthOrder[monthOrder.length - 1]);
+            const targetKey =
+                selectKey || (monthsStore[activeMonthKey] ? activeMonthKey : monthOrder[monthOrder.length - 1]);
             if (targetKey) renderGardenMonth(targetKey, false);
         },
         selectMonth(monthKey) {

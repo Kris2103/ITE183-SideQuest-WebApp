@@ -16,7 +16,6 @@
         <h1>My Garden</h1>
         <p>Grow at your own pace. Every small step counts.</p>
     </header>
-
     <div class="garden-month" role="group" aria-label="Garden month">
         <button type="button" class="button button--secondary" data-garden-prev aria-label="Previous month">‹</button>
         <label class="visually-hidden" for="garden-month-select">Select month</label>
@@ -40,7 +39,7 @@
                 <p data-garden-completed-text>12 of 20 activities completed.</p>
                 <p data-garden-remaining-text>8 more to reach this month’s goal.</p>
             </div>
-            <img class="garden-art" data-garden-art src="{{ plant_image }}" width="180" height="210" alt="Growing plant stage illustration">
+            <img class="garden-art" src="{{ plant_image }}" width="180" height="210" alt="">
         </section>
         <section class="core-card garden-goal">
             <h2>Monthly goal</h2>
@@ -67,13 +66,13 @@
     {% include "workspace/garden_insights.html" %}
 </div>
 
-{# Member 2: Edit Monthly Goal Modal #}
+{# Member 2: Monthly Goal Modal #}
 <dialog id="edit-goal-modal" class="sq-modal sq-modal--sm" aria-labelledby="edit-goal-title">
     <form id="edit-goal-form" class="sq-modal-card" novalidate>
         <div class="sq-modal-header">
             <div class="sq-modal-heading">
-                <h2 id="edit-goal-title">Edit monthly goal</h2>
-                <p class="sq-modal-subtitle" data-goal-modal-subtitle>Set your completed activities target for December 2026.</p>
+                <h2 id="edit-goal-title">Monthly Goal</h2>
+                <p class="sq-modal-subtitle" data-goal-modal-subtitle>Current target: 20 activities for December 2026.</p>
             </div>
             <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
         </div>
@@ -81,34 +80,25 @@
         <div class="sq-modal-body">
             <div class="field">
                 <label for="goal-target-input">Completed activities target <span class="sq-req">*</span></label>
-                <input class="field-control" type="number" id="goal-target-input" name="target" min="1" max="200" step="1" required>
+                <input class="field-control" type="number" id="goal-target-input" name="target" min="1" step="1" inputmode="numeric" required>
                 <span class="sq-error" data-error-for="target"></span>
             </div>
-
-            <div class="sq-goal-presets" role="group" aria-label="Quick goal presets">
-                <button type="button" class="button button--secondary" data-goal-preset="10">10</button>
-                <button type="button" class="button button--secondary" data-goal-preset="15">15</button>
-                <button type="button" class="button button--secondary" data-goal-preset="20">20</button>
-                <button type="button" class="button button--secondary" data-goal-preset="25">25</button>
-                <button type="button" class="button button--secondary" data-goal-preset="30">30</button>
-            </div>
-
             <p class="sq-goal-preview" data-goal-preview></p>
         </div>
 
         <div class="sq-modal-footer">
             <button type="button" class="button button--secondary" data-close-modal>Cancel</button>
-            <button type="submit" class="button">Save goal</button>
+            <button type="submit" class="button">Save Goal</button>
         </div>
     </form>
 </dialog>
 
-{# Member 2: Plant Collection Details Modal #}
+{# Member 2: Plant Details Modal #}
 <dialog id="plant-details-modal" class="sq-modal sq-modal--sm" aria-labelledby="plant-details-title">
     <div class="sq-modal-card">
         <div class="sq-modal-header">
             <div class="sq-modal-heading">
-                <h2 id="plant-details-title">Plant details</h2>
+                <h2 id="plant-details-title">Plant Details</h2>
                 <p class="sq-modal-subtitle">Earned milestone plant from your monthly garden.</p>
             </div>
             <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
@@ -116,25 +106,29 @@
 
         <div class="sq-modal-body">
             <div class="sq-plant-showcase">
-                <img id="plant-detail-image" src="{{ plant_image }}" width="64" height="75" alt="">
+                <img id="plant-detail-image" src="{{ plant_image }}" width="64" height="75" alt="Monthly Bloom plant illustration">
                 <div class="sq-plant-showcase-meta">
                     <h3 id="plant-detail-name" class="sq-detail-heading">Monthly Bloom</h3>
-                    <span id="plant-detail-stage" class="sq-badge">Bloom · 100%</span>
+                    <span class="sq-badge">Bloom · 100%</span>
                 </div>
             </div>
 
             <dl class="sq-details-grid">
                 <div>
-                    <dt>Month earned</dt>
+                    <dt>Achievement month</dt>
                     <dd id="plant-detail-month"></dd>
                 </div>
                 <div>
-                    <dt>Goal completed</dt>
-                    <dd id="plant-detail-progress"></dd>
+                    <dt>Target</dt>
+                    <dd id="plant-detail-target"></dd>
+                </div>
+                <div>
+                    <dt>Completed count</dt>
+                    <dd id="plant-detail-completed"></dd>
                 </div>
                 <div class="sq-full-span">
-                    <dt>Achievement</dt>
-                    <dd id="plant-detail-summary"></dd>
+                    <dt>Achievement information</dt>
+                    <dd id="plant-detail-info"></dd>
                 </div>
             </dl>
         </div>

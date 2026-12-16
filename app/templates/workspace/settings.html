@@ -1,16 +1,29 @@
 {% extends "workspace/layout.html" %}
 {% set active_view = 'settings' %}
-{% set display_name = 'Alex Rivera' %}
-{% set email = 'alex.rivera@example.com' %}
+{% set display_name = display_name | default('Alex Rivera') %}
+{% set email = email | default('alex.rivera@example.com') %}
+{% set bio = bio | default('') %}
+{% set avatar_url = avatar_url | default('') %}
+{% set avatar_preset = avatar_preset | default('') %}
+{% set avatar_color = avatar_color | default('forest') %}
 
 {% block title %}Profile &amp; Settings · SideQuest{% endblock %}
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
+    <script src="{{ url_for('static', filename='js/settings.js') }}" defer></script>
 {% endblock %}
 
 {% block workspace %}
-<div class="settings-page">
+<div class="settings-page"
+     data-profile-root
+     data-display-name="{{ display_name }}"
+     data-email="{{ email }}"
+     data-bio="{{ bio }}"
+     data-avatar-url="{{ avatar_url }}"
+     data-avatar-preset="{{ avatar_preset }}"
+     data-avatar-color="{{ avatar_color }}">
     <header>
         <h1>Profile &amp; Settings</h1>
         <p>Make SideQuest feel like your own space.</p>
@@ -19,13 +32,21 @@
     {# Member 5 supplies the saved profile. Member 2 connects the edit and photo controls. #}
 
     <section class="core-card profile-summary" aria-labelledby="profile-name">
-        <span class="profile-avatar" aria-hidden="true">AR</span>
+        <button type="button"
+                class="profile-avatar sq-profile-avatar-btn"
+                data-open-photo-modal
+                aria-label="Change profile picture">
+            <img src="{{ avatar_url }}" alt="{{ display_name }} profile photo" data-profile-avatar-img{% if not avatar_url %} hidden{% endif %}>
+            <span class="sq-avatar-preset-icon" data-profile-avatar-icon hidden></span>
+            <span data-profile-avatar-initials{% if avatar_url or avatar_preset %} hidden{% endif %}>AR</span>
+        </button>
         <div>
-            <h2 id="profile-name">{{ display_name }}</h2>
-            <p>{{ email }}</p>
-            <button type="button" class="button button--ghost profile-photo-action" aria-disabled="true">Change profile photo</button>
+            <h2 id="profile-name" data-profile-display-name>{{ display_name }}</h2>
+            <p data-profile-email>{{ email }}</p>
+            <p class="sq-profile-bio" data-profile-bio{% if not bio %} hidden{% endif %}>{{ bio }}</p>
+            <button type="button" class="button button--ghost profile-photo-action" data-open-photo-modal>Change profile photo</button>
         </div>
-        <button type="button" class="button button--secondary profile-edit-action" aria-disabled="true">Edit profile</button>
+        <button type="button" class="button button--secondary profile-edit-action" data-open-profile-modal>Edit profile</button>
     </section>
 
     <section class="core-card settings-panel" aria-labelledby="appearance-heading">
@@ -49,4 +70,163 @@
         </form>
     </section>
 </div>
+
+{# Picture #1: Change Profile Picture Modal (Upload photo + 6 SideQuest Avatars) #}
+<dialog id="profile-photo-modal" class="sq-modal sq-modal--photo" aria-labelledby="profile-photo-title">
+    <form id="profile-photo-form" class="sq-modal-card sq-modal-card--clean" novalidate>
+        <div class="sq-modal-header sq-modal-header--borderless">
+            <div class="sq-modal-heading">
+                <h2 id="profile-photo-title">Change profile picture</h2>
+                <p class="sq-modal-subtitle">Upload your own photo or choose a SideQuest avatar.</p>
+            </div>
+            <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
+        </div>
+
+        <div class="sq-modal-body sq-photo-modal-body">
+            <div class="sq-upload-box">
+                <div class="sq-upload-box-main">
+                    <div>
+                        <h3 class="sq-upload-box-title">Upload a photo</h3>
+                        <p class="sq-upload-box-hint">JPG, PNG or WebP · up to 5 MB</p>
+                        <input type="file" id="profile-photo-input" name="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+                        <div class="sq-upload-box-actions">
+                            <button type="button" class="button button--secondary sq-choose-photo-btn" id="choose-photo-trigger">Choose photo</button>
+                            <button type="button" class="button button--ghost sq-remove-photo-btn" id="remove-profile-photo-btn" hidden>Remove</button>
+                        </div>
+                    </div>
+                    <div class="sq-upload-thumb" id="photo-upload-preview" hidden>
+                        <img id="photo-preview-img" src="" alt="Selected profile photo preview">
+                    </div>
+                </div>
+                <span class="sq-error" data-error-for="photo"></span>
+            </div>
+
+            <div class="sq-avatar-picker-section">
+                <h3 class="sq-avatar-picker-title">Choose an avatar</h3>
+                <div class="sq-avatar-grid" role="radiogroup" aria-label="Choose an avatar">
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="sprout">
+                        <span class="sq-avatar-badge sq-avatar-badge--sprout" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20V10"/>
+                                <path d="M12 13c-3.5 0-6-2.2-6-5.5 3.3 0 6 2 6 5.5Z"/>
+                                <path d="M12 10c0-3.5 2.7-5.5 6-5.5 0 3.3-2.5 5.5-6 5.5Z"/>
+                            </svg>
+                        </span>
+                        <span>Sprout</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="flower">
+                        <span class="sq-avatar-badge sq-avatar-badge--flower" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="2.2"/>
+                                <path d="M12 9.8C10.5 7 11.2 4.5 13 4.5s2.2 2.5.5 5.3"/>
+                                <path d="M14.1 11.2c2.8-1.4 5.2-.6 5.2 1.2s-2.4 2.3-5.2.8"/>
+                                <path d="M13.3 13.8c1.5 2.8.8 5.2-1 5.2s-2.3-2.4-.7-5.2"/>
+                                <path d="M10.7 13.8c-2.8 1.5-5.2.8-5.2-1s2.4-2.3 5.2-.7"/>
+                                <path d="M9.9 11.2C7.1 9.7 7.8 7.3 9.6 7.3s2.3 2.4.8 5.2"/>
+                            </svg>
+                        </span>
+                        <span>Flower</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="moon">
+                        <span class="sq-avatar-badge sq-avatar-badge--moon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>
+                            </svg>
+                        </span>
+                        <span>Moon</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="star">
+                        <span class="sq-avatar-badge sq-avatar-badge--star" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m12 3.6 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8L12 3.6Z"/>
+                            </svg>
+                        </span>
+                        <span>Star</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="leaf">
+                        <span class="sq-avatar-badge sq-avatar-badge--leaf" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 5c-7 0-13 4-13 11 0 1.2.3 2.2.8 3 1 .5 2 .8 3.2.8 7 0 10-6 9-14.8Z"/>
+                                <path d="M6.5 18.5 15 10"/>
+                            </svg>
+                        </span>
+                        <span>Leaf</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="sun">
+                        <span class="sq-avatar-badge sq-avatar-badge--sun" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>
+                            </svg>
+                        </span>
+                        <span>Sun</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sq-modal-footer sq-modal-footer--borderless sq-modal-footer--end">
+            <button type="button" class="button button--secondary" data-close-modal>Cancel</button>
+            <button type="submit" class="button">Save picture</button>
+        </div>
+    </form>
+</dialog>
+
+{# Picture #2: Edit Profile Modal (Avatar + Upload/Choose link, Username, Bio, Avatar color) #}
+<dialog id="edit-profile-modal" class="sq-modal sq-modal--profile" aria-labelledby="edit-profile-title">
+    <form id="edit-profile-form" class="sq-modal-card sq-modal-card--clean" novalidate>
+        <div class="sq-modal-header sq-modal-header--borderless">
+            <div class="sq-modal-heading">
+                <h2 id="edit-profile-title">Edit profile</h2>
+            </div>
+            <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
+        </div>
+
+        <div class="sq-modal-body sq-edit-profile-body">
+            <div class="sq-edit-avatar-hero">
+                <div class="profile-avatar sq-edit-avatar-circle" id="edit-profile-avatar-preview" aria-hidden="true">
+                    <img id="edit-avatar-img" src="" alt="" hidden>
+                    <span id="edit-avatar-icon" hidden></span>
+                    <span id="edit-avatar-initials">AR</span>
+                </div>
+                <button type="button" class="sq-text-link-btn" id="edit-to-photo-btn">Upload photo or choose avatar</button>
+            </div>
+
+            <div class="sq-stacked-fields">
+                <div class="field sq-card-field">
+                    <label for="edit-profile-username">Username</label>
+                    <input type="text" id="edit-profile-username" name="display_name" maxlength="60" placeholder="Adventurer" required>
+                    <span class="sq-error" data-error-for="display_name"></span>
+                </div>
+
+                <div class="field sq-card-field">
+                    <label for="edit-profile-bio">Bio</label>
+                    <input type="text" id="edit-profile-bio" name="bio" maxlength="140" placeholder="One quest at a time">
+                    <span class="sq-error" data-error-for="bio"></span>
+                </div>
+
+                <div class="field sq-card-field">
+                    <label for="edit-profile-color">Avatar color</label>
+                    <select id="edit-profile-color" name="avatar_color">
+                        <option value="forest">Forest green</option>
+                        <option value="blush">Blush rose</option>
+                        <option value="lavender">Lavender mist</option>
+                        <option value="amber">Warm amber</option>
+                        <option value="peach">Peach glow</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="sq-modal-footer sq-modal-footer--borderless sq-modal-footer--split">
+            <button type="button" class="button button--secondary" data-close-modal>Cancel</button>
+            <button type="submit" class="button">Save profile</button>
+        </div>
+    </form>
+</dialog>
 {% endblock %}

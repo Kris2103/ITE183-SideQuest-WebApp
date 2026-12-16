@@ -1,8 +1,8 @@
 {# Member 4 supplies earned plants. Member 2 connects the details buttons. #}
 
 {% set plants = [] if empty_collection | default(false) else [
-    ('Monthly Bloom', 'October 2026', '2026-10', 20, 20, 'Completed all 20 planned activities in October 2026 to reach full bloom.'),
-    ('Monthly Bloom', 'September 2026', '2026-09', 15, 15, 'Completed all 15 planned activities in September 2026 to reach full bloom.')
+    ('Monthly Bloom', 'October 2026', '2026-10', 20, 20, 'Reached your monthly goal of 20 completed activities in October 2026 to collect a Monthly Bloom.'),
+    ('Monthly Bloom', 'September 2026', '2026-09', 15, 15, 'Reached your monthly goal of 15 completed activities in September 2026 to collect a Monthly Bloom.')
 ] %}
 <section class="core-card garden-collection" aria-labelledby="plant-collection-heading">
     <header class="adventure-heading">
@@ -15,15 +15,15 @@
     </details>
     {% if plants %}
     <div class="plant-cards" data-plant-cards>
-        {% for name, month, date, completed, target, summary in plants %}
+        {% for name, month, date, target, completed, info in plants %}
         <article class="plant-card"
                  data-plant-card
                  data-plant-name="{{ name }}"
                  data-plant-month="{{ month }}"
                  data-plant-date="{{ date }}"
-                 data-plant-completed="{{ completed }}"
                  data-plant-target="{{ target }}"
-                 data-plant-summary="{{ summary }}"
+                 data-plant-completed="{{ completed }}"
+                 data-plant-info="{{ info }}"
                  data-plant-image="{{ plant_image }}">
             <img src="{{ plant_image }}" width="48" height="56" alt="">
             <div>
