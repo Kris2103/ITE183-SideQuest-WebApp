@@ -1,41 +1,491 @@
-/* Arrange the Profile, Appearance, and Account panels. */
-.settings-page { display: grid; gap: var(--space-5); }
-.settings-page > header p, .profile-summary p { color: var(--muted); }
-.settings-page > header p { margin-top: var(--space-2); }
+/* Profile & Settings Page Layout + Theme Picker, Decorations, Preferences & Avatar Fix */
 
-.profile-summary {
+/* Cozy & Dark Theme Surface Tokens */
+:root[data-theme="cozy"] {
+    --bg: #f6efe6;
+    --surface: #fffbf6;
+    --border: #e5d8c8;
+    --text: #3a2b20;
+    --muted: #7b6656;
+    --accent: #7a5234;
+}
+
+:root[data-theme="dark"] {
+    --bg: #101814;
+    --surface: #17211c;
+    --border: #2a3a32;
+    --text: #edf3ef;
+    --muted: #a1b2aa;
+    --accent: #7cb394;
+}
+
+/* Reduce Motion Preference */
+:root[data-reduce-motion="true"] *,
+:root[data-reduce-motion="true"] *::before,
+:root[data-reduce-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+.settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+}
+
+.settings-header h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 2.4vw, 2.2rem);
+    letter-spacing: -0.02em;
+    color: var(--text, #172a21);
+}
+
+.settings-header p {
+    margin: 0.35rem 0 0;
+    font-size: 0.98rem;
+    color: var(--muted, #5c6b64);
+}
+
+/* Shared Card Look */
+.settings-page .core-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #dde5df);
+    border-radius: 1rem;
+    padding: 1.5rem 1.75rem;
+    box-shadow: 0 1px 2px rgba(17, 32, 24, 0.03);
+}
+
+/* 1. Profile Summary Card */
+.profile-summary-card {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-6);
+    gap: 1.35rem;
 }
-.profile-summary .profile-avatar {
-    display: grid;
-    place-items: center;
-    width: 88px;
-    height: 88px;
+
+.profile-summary-card .profile-avatar {
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
-    background: var(--selected);
-    color: var(--link);
-    font-size: var(--text-brand);
-    font-weight: var(--weight-semibold);
+    background: #dce8dc;
+    color: #235340;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 0;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
-.profile-photo-action { padding-inline: 0; }
 
-.settings-panel {
+.profile-summary-card .profile-avatar:hover,
+.profile-summary-card .profile-avatar:focus-visible {
+    box-shadow: 0 0 0 4px rgba(35, 83, 64, 0.2);
+    outline: none;
+}
+
+/* Hard-stop fix so empty/hidden <img> never prints alt text inside the circle */
+.settings-page .sq-profile-avatar-btn img[hidden],
+.sq-avatar-preset-icon[hidden],
+.sq-avatar-initials[hidden],
+#edit-avatar-img[hidden],
+#edit-avatar-icon[hidden],
+#edit-avatar-initials[hidden],
+#photo-upload-preview[hidden] {
+    display: none !important;
+}
+
+.settings-page .sq-profile-avatar-btn img:not([hidden]) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.sq-avatar-preset-icon:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.sq-avatar-preset-icon svg {
+    width: 34px;
+    height: 34px;
+}
+
+.sq-avatar-initials {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.profile-summary-copy {
+    min-width: 0;
+}
+
+.profile-summary-copy h2 {
+    margin: 0;
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--text, #172a21);
+}
+
+.profile-meta-line {
+    margin: 0.3rem 0 0;
+    font-size: 0.94rem;
+    color: var(--muted, #5c6b64);
+}
+
+.profile-bio-line {
+    margin: 0.45rem 0 0;
+    font-size: 0.93rem;
+    color: var(--muted, #5c6b64);
+}
+
+.profile-edit-action {
+    border: 1px solid var(--border, #d2dcd6);
+    background: var(--surface, #ffffff);
+    color: var(--accent, #235340);
+    font-weight: 700;
+    padding: 0.65rem 1.15rem;
+    border-radius: 0.65rem;
+    white-space: nowrap;
+}
+
+.profile-edit-action:hover {
+    border-color: var(--accent, #235340);
+    background: rgba(35, 83, 64, 0.05);
+}
+
+/* 2. Appearance Visual Theme Picker */
+.settings-panel-header h2,
+.settings-subcard h2,
+.account-row-card h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text, #172a21);
+}
+
+.settings-panel-header p {
+    margin: 0.35rem 0 0;
+    font-size: 0.93rem;
+    color: var(--muted, #5c6b64);
+}
+
+.theme-picker-grid {
     display: grid;
-    justify-items: start;
-    gap: var(--space-3);
-    padding: var(--space-6);
-    border-radius: var(--radius-panel);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.15rem;
 }
-.theme-setting { width: min(100%, 14rem); }
 
-/* Center the profile card contents when its columns stack. */
-@media (max-width: 560px) {
-    .settings-page { gap: var(--space-3); }
-    .profile-summary { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
-    .profile-summary .profile-avatar { width: 64px; height: 64px; }
-    .profile-summary, .settings-panel { padding: var(--space-4); }
+.theme-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.45rem;
+    padding: 0.7rem 0.7rem 0.85rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--border, #d8e2dc);
+    background: var(--surface, #ffffff);
+    color: var(--text, #172a21);
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.theme-card:hover {
+    border-color: var(--accent, #235340);
+}
+
+.theme-card:focus-visible {
+    outline: 2px solid var(--accent, #235340);
+    outline-offset: 2px;
+}
+
+.theme-card.is-selected {
+    border: 2px solid var(--accent, #235340);
+    padding: calc(0.7rem - 1px) calc(0.7rem - 1px) calc(0.85rem - 1px);
+}
+
+/* Mini Workspace Preview inside each Theme Card */
+.theme-preview {
+    width: 100%;
+    height: 92px;
+    border-radius: 0.55rem;
+    padding: 0.55rem;
+    display: grid;
+    grid-template-columns: 24% 1fr;
+    gap: 0.55rem;
+    box-sizing: border-box;
+    margin-bottom: 0.35rem;
+}
+
+.tp-sidebar {
+    border-radius: 0.4rem;
+    padding: 0.4rem;
+    display: flex;
+    align-items: flex-start;
+}
+
+.tp-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.tp-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 0.15rem;
+}
+
+.tp-brand {
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tp-surface {
+    width: 100%;
+    height: 44px;
+    border-radius: 0.4rem;
+}
+
+/* Light Preview */
+.theme-preview--light {
+    background: #f4f5f2;
+}
+.theme-preview--light .tp-sidebar,
+.theme-preview--light .tp-surface {
+    background: #ffffff;
+}
+.theme-preview--light .tp-dot {
+    background: #235340;
+}
+.theme-preview--light .tp-brand {
+    color: #235340;
+}
+
+/* Dark Preview */
+.theme-preview--dark {
+    background: #141c18;
+}
+.theme-preview--dark .tp-sidebar,
+.theme-preview--dark .tp-surface {
+    background: #212e27;
+}
+.theme-preview--dark .tp-dot {
+    background: #91b5a0;
+}
+.theme-preview--dark .tp-brand {
+    color: #b7cfc1;
+}
+
+/* Cozy Preview */
+.theme-preview--cozy {
+    background: #f1e6d8;
+}
+.theme-preview--cozy .tp-sidebar,
+.theme-preview--cozy .tp-surface {
+    background: #fff7ee;
+}
+.theme-preview--cozy .tp-dot {
+    background: #7d563c;
+}
+.theme-preview--cozy .tp-brand {
+    color: #7d563c;
+}
+
+/* System Preview */
+.theme-preview--system {
+    background: #e5e8e6;
+}
+.theme-preview--system .tp-sidebar,
+.theme-preview--system .tp-surface {
+    background: #ffffff;
+}
+.theme-preview--system .tp-dot {
+    background: #5b6963;
+}
+.theme-preview--system .tp-brand {
+    color: #53615b;
+}
+
+.theme-card-label {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text, #172a21);
+}
+
+.theme-card-status {
+    font-size: 0.83rem;
+    color: var(--muted, #5c6b64);
+}
+
+/* 3. Decorations & Preferences Split Row */
+.settings-split-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.settings-subcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.settings-subcard-desc {
+    margin: 0.1rem 0 0;
+    font-size: 0.93rem;
+    color: var(--muted, #5c6b64);
+}
+
+.decoration-favorite {
+    margin: 0.15rem 0 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--accent, #235340);
+}
+
+.settings-subcard-muted {
+    margin: 0.1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted, #5c6b64);
+}
+
+.preferences-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.preference-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.preference-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text, #172a21);
+    cursor: pointer;
+}
+
+.preference-subtitle {
+    font-size: 0.9rem;
+    color: var(--muted, #5c6b64);
+    cursor: pointer;
+}
+
+/* Clean Pill Switch */
+.sq-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--border, #cfd9d3);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease;
+    border: 0;
+}
+
+.sq-toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    transition: transform 0.18s ease;
+}
+
+.sq-toggle:checked {
+    background: var(--accent, #235340);
+}
+
+.sq-toggle:checked::after {
+    transform: translateX(16px);
+}
+
+.sq-toggle:focus-visible {
+    outline: 2px solid var(--accent, #235340);
+    outline-offset: 2px;
+}
+
+/* 4. Compact Account Card */
+.account-row-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.75rem !important;
+}
+
+.account-email {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted, #5c6b64);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 920px) {
+    .theme-picker-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .profile-summary-card {
+        grid-template-columns: auto 1fr;
+    }
+
+    .profile-edit-action {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    .settings-split-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .settings-page .core-card {
+        padding: 1.2rem;
+    }
+
+    .theme-picker-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .account-row-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }

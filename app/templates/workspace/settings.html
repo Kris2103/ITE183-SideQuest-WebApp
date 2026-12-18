@@ -1,13 +1,16 @@
 {% extends "workspace/layout.html" %}
 {% set active_view = 'settings' %}
-{% set display_name = display_name | default('Alex Rivera') %}
+{% set display_name = display_name | default('Student adventurer') %}
 {% set email = email | default('alex.rivera@example.com') %}
-{% set bio = bio | default('') %}
+{% set favorite_badge = favorite_badge | default('Curious Explorer') %}
+{% set tagline = tagline | default('Growing at my own pace') %}
+{% set bio = bio | default('Your personal space for learning, living and growing.') %}
 {% set avatar_url = avatar_url | default('') %}
 {% set avatar_preset = avatar_preset | default('') %}
 {% set avatar_color = avatar_color | default('forest') %}
+{% set current_theme = theme | default('light') %}
 
-{% block title %}Profile &amp; Settings · SideQuest{% endblock %}
+{% block title %}Profile &amp; settings · SideQuest{% endblock %}
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
@@ -20,50 +23,179 @@
      data-profile-root
      data-display-name="{{ display_name }}"
      data-email="{{ email }}"
+     data-favorite-badge="{{ favorite_badge }}"
+     data-tagline="{{ tagline }}"
      data-bio="{{ bio }}"
      data-avatar-url="{{ avatar_url }}"
      data-avatar-preset="{{ avatar_preset }}"
-     data-avatar-color="{{ avatar_color }}">
-    <header>
-        <h1>Profile &amp; Settings</h1>
+     data-avatar-color="{{ avatar_color }}"
+     data-theme="{{ current_theme }}">
+
+    <header class="settings-header">
+        <h1>Profile &amp; settings</h1>
         <p>Make SideQuest feel like your own space.</p>
     </header>
 
-    {# Member 5 supplies the saved profile. Member 2 connects the edit and photo controls. #}
+    {# Member 5 supplies the saved profile, theme, and preferences. #}
 
-    <section class="core-card profile-summary" aria-labelledby="profile-name">
+    {# Profile Summary Card #}
+    <section class="core-card profile-summary-card" aria-labelledby="profile-name">
         <button type="button"
                 class="profile-avatar sq-profile-avatar-btn"
                 data-open-photo-modal
-                aria-label="Change profile picture">
-            <img src="{{ avatar_url }}" alt="{{ display_name }} profile photo" data-profile-avatar-img{% if not avatar_url %} hidden{% endif %}>
-            <span class="sq-avatar-preset-icon" data-profile-avatar-icon hidden></span>
-            <span data-profile-avatar-initials{% if avatar_url or avatar_preset %} hidden{% endif %}>AR</span>
+                title="Change profile photo"
+                aria-label="Change profile photo">
+            <img {% if avatar_url %}src="{{ avatar_url }}" alt="{{ display_name }} profile photo"{% else %}src="" alt="" hidden{% endif %}
+                 data-profile-avatar-img>
+            <span class="sq-avatar-preset-icon" data-profile-avatar-icon{% if avatar_url or not avatar_preset %} hidden{% endif %}></span>
+            <span class="sq-avatar-initials" data-profile-avatar-initials hidden>SA</span>
         </button>
-        <div>
+
+        <div class="profile-summary-copy">
             <h2 id="profile-name" data-profile-display-name>{{ display_name }}</h2>
-            <p data-profile-email>{{ email }}</p>
-            <p class="sq-profile-bio" data-profile-bio{% if not bio %} hidden{% endif %}>{{ bio }}</p>
-            <button type="button" class="button button--ghost profile-photo-action" data-open-photo-modal>Change profile photo</button>
+            <p class="profile-meta-line">
+                <span data-profile-badge>{{ favorite_badge }}</span> · <span data-profile-tagline>{{ tagline }}</span>
+            </p>
+            <p class="profile-bio-line" data-profile-bio>{{ bio }}</p>
         </div>
-        <button type="button" class="button button--secondary profile-edit-action" data-open-profile-modal>Edit profile</button>
+
+        <button type="button" class="button button--secondary profile-edit-action" data-open-profile-modal>
+            Edit profile
+        </button>
     </section>
 
+    {# Appearance Visual Theme Picker #}
     <section class="core-card settings-panel" aria-labelledby="appearance-heading">
-        <h2 id="appearance-heading">Appearance</h2>
-        {# The browser applies this choice immediately. Member 5 adds account-level saving. #}
-        <div class="field theme-setting">
-            <label for="theme-choice">Color theme</label>
-            <select class="field-control" id="theme-choice" data-theme-choice>
-                <option value="light"{% if theme != 'dark' %} selected{% endif %}>Light mode</option>
-                <option value="dark"{% if theme == 'dark' %} selected{% endif %}>Dark mode</option>
-            </select>
+        <div class="settings-panel-header">
+            <h2 id="appearance-heading">Appearance</h2>
+            <p>Choose a theme that feels comfortable for you.</p>
+        </div>
+
+        <div class="theme-picker-grid" role="radiogroup" aria-label="Choose color theme">
+            <button type="button"
+                    class="theme-card{% if current_theme == 'light' %} is-selected{% endif %}"
+                    role="radio"
+                    aria-checked="{{ 'true' if current_theme == 'light' else 'false' }}"
+                    data-theme-card="light">
+                <span class="theme-preview theme-preview--light" aria-hidden="true">
+                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
+                    <span class="tp-main">
+                        <span class="tp-brand">SideQuest</span>
+                        <span class="tp-surface"></span>
+                    </span>
+                </span>
+                <span class="theme-card-label">Light mode</span>
+                <span class="theme-card-status" data-theme-status>
+                    {{ 'Selected' if current_theme == 'light' else 'Choose appearance' }}
+                </span>
+            </button>
+
+            <button type="button"
+                    class="theme-card{% if current_theme == 'dark' %} is-selected{% endif %}"
+                    role="radio"
+                    aria-checked="{{ 'true' if current_theme == 'dark' else 'false' }}"
+                    data-theme-card="dark">
+                <span class="theme-preview theme-preview--dark" aria-hidden="true">
+                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
+                    <span class="tp-main">
+                        <span class="tp-brand">SideQuest</span>
+                        <span class="tp-surface"></span>
+                    </span>
+                </span>
+                <span class="theme-card-label">Dark mode</span>
+                <span class="theme-card-status" data-theme-status>
+                    {{ 'Selected' if current_theme == 'dark' else 'Choose appearance' }}
+                </span>
+            </button>
+
+            <button type="button"
+                    class="theme-card{% if current_theme == 'cozy' %} is-selected{% endif %}"
+                    role="radio"
+                    aria-checked="{{ 'true' if current_theme == 'cozy' else 'false' }}"
+                    data-theme-card="cozy">
+                <span class="theme-preview theme-preview--cozy" aria-hidden="true">
+                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
+                    <span class="tp-main">
+                        <span class="tp-brand">SideQuest</span>
+                        <span class="tp-surface"></span>
+                    </span>
+                </span>
+                <span class="theme-card-label">Cozy mode</span>
+                <span class="theme-card-status" data-theme-status>
+                    {{ 'Selected' if current_theme == 'cozy' else 'Choose appearance' }}
+                </span>
+            </button>
+
+            <button type="button"
+                    class="theme-card{% if current_theme == 'system' %} is-selected{% endif %}"
+                    role="radio"
+                    aria-checked="{{ 'true' if current_theme == 'system' else 'false' }}"
+                    data-theme-card="system">
+                <span class="theme-preview theme-preview--system" aria-hidden="true">
+                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
+                    <span class="tp-main">
+                        <span class="tp-brand">SideQuest</span>
+                        <span class="tp-surface"></span>
+                    </span>
+                </span>
+                <span class="theme-card-label">System mode</span>
+                <span class="theme-card-status" data-theme-status>
+                    {{ 'Selected' if current_theme == 'system' else 'Choose appearance' }}
+                </span>
+            </button>
         </div>
     </section>
 
-    <section class="core-card settings-panel" aria-labelledby="account-heading">
-        <h2 id="account-heading">Account</h2>
-        {# Sign-out is a POST with the CSRF token so other sites cannot sign the user out. #}
+    {# Two-column Decorations & Preferences Grid #}
+    <div class="settings-split-grid">
+        <section class="core-card settings-panel settings-subcard" aria-labelledby="decorations-heading">
+            <h2 id="decorations-heading">Profile decorations</h2>
+            <p class="settings-subcard-desc">Unlock garden-inspired decorations through monthly goals.</p>
+            <p class="decoration-favorite">
+                Favorite badge · <span data-profile-decoration-badge>{{ favorite_badge }}</span>
+            </p>
+            <p class="settings-subcard-muted">More decorations unlock as your garden grows.</p>
+        </section>
+
+        <section class="core-card settings-panel settings-subcard" aria-labelledby="preferences-heading">
+            <h2 id="preferences-heading">Preferences</h2>
+            <ul class="preferences-list">
+                <li class="preference-row">
+                    <label for="pref-deadline-reminders" class="preference-title">Deadline reminders</label>
+                    <input type="checkbox"
+                           id="pref-deadline-reminders"
+                           class="sq-toggle"
+                           role="switch"
+                           data-pref-toggle="deadline_reminders"
+                           checked>
+                </li>
+                <li class="preference-row">
+                    <label for="pref-goal-reminders" class="preference-title">Monthly goal reminders</label>
+                    <input type="checkbox"
+                           id="pref-goal-reminders"
+                           class="sq-toggle"
+                           role="switch"
+                           data-pref-toggle="goal_reminders"
+                           checked>
+                </li>
+                <li class="preference-row preference-row--muted">
+                    <label for="pref-reduce-motion" class="preference-subtitle">Reduce motion · Accessibility preference</label>
+                    <input type="checkbox"
+                           id="pref-reduce-motion"
+                           class="sq-toggle"
+                           role="switch"
+                           data-pref-toggle="reduce_motion">
+                </li>
+            </ul>
+        </section>
+    </div>
+
+    {# Compact Account Card (preserves Member 1's CSRF-protected sign out) #}
+    <section class="core-card account-row-card" aria-labelledby="account-heading">
+        <div>
+            <h2 id="account-heading">Account</h2>
+            <p class="account-email" data-profile-email>{{ email }}</p>
+        </div>
         <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="button button--secondary">Sign out</button>
@@ -71,7 +203,7 @@
     </section>
 </div>
 
-{# Picture #1: Change Profile Picture Modal (Upload photo + 6 SideQuest Avatars) #}
+{# Change Profile Picture Modal (Upload photo + 6 SideQuest Avatars) #}
 <dialog id="profile-photo-modal" class="sq-modal sq-modal--photo" aria-labelledby="profile-photo-title">
     <form id="profile-photo-form" class="sq-modal-card sq-modal-card--clean" novalidate>
         <div class="sq-modal-header sq-modal-header--borderless">
@@ -177,7 +309,7 @@
     </form>
 </dialog>
 
-{# Picture #2: Edit Profile Modal (Avatar + Upload/Choose link, Username, Bio, Avatar color) #}
+{# Edit Profile Modal #}
 <dialog id="edit-profile-modal" class="sq-modal sq-modal--profile" aria-labelledby="edit-profile-title">
     <form id="edit-profile-form" class="sq-modal-card sq-modal-card--clean" novalidate>
         <div class="sq-modal-header sq-modal-header--borderless">
@@ -192,7 +324,7 @@
                 <div class="profile-avatar sq-edit-avatar-circle" id="edit-profile-avatar-preview" aria-hidden="true">
                     <img id="edit-avatar-img" src="" alt="" hidden>
                     <span id="edit-avatar-icon" hidden></span>
-                    <span id="edit-avatar-initials">AR</span>
+                    <span id="edit-avatar-initials" hidden>SA</span>
                 </div>
                 <button type="button" class="sq-text-link-btn" id="edit-to-photo-btn">Upload photo or choose avatar</button>
             </div>
@@ -200,13 +332,13 @@
             <div class="sq-stacked-fields">
                 <div class="field sq-card-field">
                     <label for="edit-profile-username">Username</label>
-                    <input type="text" id="edit-profile-username" name="display_name" maxlength="60" placeholder="Adventurer" required>
+                    <input type="text" id="edit-profile-username" name="display_name" maxlength="60" placeholder="Student adventurer" required>
                     <span class="sq-error" data-error-for="display_name"></span>
                 </div>
 
                 <div class="field sq-card-field">
                     <label for="edit-profile-bio">Bio</label>
-                    <input type="text" id="edit-profile-bio" name="bio" maxlength="140" placeholder="One quest at a time">
+                    <input type="text" id="edit-profile-bio" name="bio" maxlength="140" placeholder="Your personal space for learning, living and growing.">
                     <span class="sq-error" data-error-for="bio"></span>
                 </div>
 

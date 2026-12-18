@@ -13,6 +13,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
     <script src="{{ url_for('static', filename='js/activity-tabs.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/activities.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar-checklist.css') }}">
+    <script src="{{ url_for('static', filename='js/calendar-checklist.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-filters.css') }}">
+    <script src="{{ url_for('static', filename='js/activity-filters.js') }}" defer></script>
 {% endblock %}
 {% block workspace %}
 <div class="activities-page">
@@ -81,7 +85,7 @@
 </div>
 
 {# Member 2: Create, Edit, View Details, and Delete Confirmation Modals #}
-{# Member 2: Create, Edit, View Details, and Delete Confirmation Modals #}
+
 <dialog id="create-activity-modal" class="sq-modal" aria-labelledby="create-modal-title">
     <form id="create-activity-form" class="sq-modal-card" novalidate>
         <div class="sq-modal-header">
