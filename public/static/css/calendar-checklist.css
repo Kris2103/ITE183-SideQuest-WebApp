@@ -1,0 +1,233 @@
+/* Calendar Date Selection & Interactive Day Checklist */
+
+.calendar-day[data-date] {
+    cursor: pointer;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.calendar-day[data-date]:focus-visible {
+    outline: 2px solid var(--accent, #235340);
+    outline-offset: -2px;
+    z-index: 2;
+}
+
+.calendar-day[data-date].is-selected {
+    background: rgba(35, 83, 64, 0.11);
+    box-shadow: inset 0 0 0 2px var(--accent, #235340);
+}
+
+/* Completed sync on grid pills */
+[data-activity-id].is-completed {
+    text-decoration: line-through;
+    opacity: 0.55;
+}
+
+/* Day Agenda Card Below Grid */
+.calendar-agenda-card {
+    margin-top: 1.15rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #d8e2dc);
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.calendar-agenda-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.calendar-agenda-header h2 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--text, #172a21);
+}
+
+.calendar-agenda-meta {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    color: var(--muted, #5c6b64);
+}
+
+.calendar-checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.calendar-checklist-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.85rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid transparent;
+    transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.calendar-checklist-item:hover {
+    background: rgba(35, 83, 64, 0.04);
+    border-color: var(--border, #e2e9e4);
+}
+
+.calendar-checklist-checkbox {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0.35rem 0 0;
+    accent-color: var(--accent, #235340);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.calendar-checklist-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+}
+
+.calendar-checklist-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text, #172a21);
+    cursor: pointer;
+    line-height: 1.3;
+    transition: color 0.14s ease;
+}
+
+.calendar-checklist-meta {
+    font-size: 0.85rem;
+    color: var(--muted, #5c6b64);
+}
+
+.calendar-checklist-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.15rem;
+}
+
+/* Status Pill Badges */
+.sq-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.sq-status-badge--scheduled {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.sq-status-badge--in_progress {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.sq-status-badge--completed {
+    background: #d1fae5;
+    color: #166534;
+}
+
+/* Checked / Completed Row State */
+.calendar-checklist-item.is-completed .calendar-checklist-title {
+    text-decoration: line-through;
+    color: var(--muted, #5c6b64);
+}
+
+.calendar-checklist-item.is-completed .calendar-checklist-meta {
+    opacity: 0.72;
+}
+
+.calendar-checklist-details-btn {
+    align-self: center;
+    white-space: nowrap;
+}
+
+/* Empty State */
+.calendar-agenda-empty {
+    text-align: center;
+    padding: 1.6rem 1.2rem;
+    border: 1px dashed var(--border, #d8e2dc);
+    border-radius: 0.85rem;
+    background: var(--bg, #f4f7f5);
+}
+
+.calendar-agenda-empty[hidden],
+.calendar-agenda-meta[hidden],
+.calendar-agenda-add-btn[hidden] {
+    display: none;
+}
+
+.calendar-agenda-empty-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text, #172a21);
+}
+
+.calendar-agenda-empty-hint {
+    margin: 0.3rem 0 0.85rem;
+    font-size: 0.86rem;
+    color: var(--muted, #5c6b64);
+}
+
+/* Dark & Cozy Mode Adjustments */
+:root[data-theme="dark"] .calendar-day[data-date].is-selected {
+    background: rgba(124, 179, 148, 0.16);
+}
+
+:root[data-theme="dark"] .sq-status-badge--scheduled {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fcd34d;
+}
+
+:root[data-theme="dark"] .sq-status-badge--in_progress {
+    background: rgba(59, 130, 246, 0.22);
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .sq-status-badge--completed {
+    background: rgba(34, 197, 94, 0.22);
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .calendar-agenda-empty {
+    background: var(--bg, #101814);
+    border-color: var(--border, #2b3a33);
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+    .calendar-agenda-card {
+        padding: 1rem;
+    }
+
+    .calendar-agenda-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .calendar-checklist-item {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .calendar-checklist-details-btn {
+        grid-column: 2;
+        justify-self: start;
+        margin-top: 0.35rem;
+    }
+}

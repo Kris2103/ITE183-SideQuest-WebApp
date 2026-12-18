@@ -41,13 +41,19 @@
 </table>
 {% endmacro %}
 
-{# Member 3 connects agenda completion. Member 2 connects View details to its dialog. #}
+{# Member 3 connects agenda completion. Member 2 connects View details and checklist toggles. #}
 {% macro agenda(entries, show_details=false) %}
 <ul class="calendar-entries">
     {% for title, category, time, status in entries %}
-    <li>
+    <li class="{% if status == 'completed' %}is-completed{% endif %}"
+        data-agenda-item
+        data-activity-title="{{ title }}"
+        data-activity-category="{{ category }}"
+        data-activity-category-label="{{ sample.categories[category] }}"
+        data-activity-time="{{ time }}"
+        data-activity-status="{{ status }}">
         <label class="checkbox">
-            <input type="checkbox" aria-label="Mark {{ title }} complete" disabled{% if status == 'completed' %} checked{% endif %}>
+            <input type="checkbox" data-agenda-checkbox aria-label="Mark {{ title }} complete"{% if status == 'completed' %} checked{% endif %}>
         </label>
         <div>
             <strong>{{ title }}</strong>
@@ -55,7 +61,7 @@
             <span class="status status-{{ status }}">{{ status | replace('_', ' ') | capitalize }}</span>
         </div>
         {% if show_details %}
-        <button type="button" class="button button--secondary" disabled>View details</button>
+        <button type="button" class="button button--secondary" data-agenda-view>View details</button>
         {% endif %}
     </li>
     {% endfor %}

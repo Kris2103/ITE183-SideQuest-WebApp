@@ -17,9 +17,9 @@
         <div><span class="status status-{{ status }}">{{ sample.statuses[status] }}</span></div>
         {# Member 2 connects Details, Edit, and Delete dialogs. Member 3 handles the activity requests. #}
         <div class="activities-actions">
-            <button type="button" class="button button--ghost" aria-disabled="true">View details</button>
-            <button type="button" class="button button--secondary" aria-disabled="true">Edit</button>
-            <button type="button" class="button button--secondary" aria-disabled="true">Delete</button>
+            <button type="button" class="button button--ghost" data-activity-action="view">View details</button>
+            <button type="button" class="button button--secondary" data-activity-action="edit">Edit</button>
+            <button type="button" class="button button--secondary" data-activity-action="delete">Delete</button>
         </div>
     </article>
     {% endfor %}

@@ -1,52 +1,364 @@
 {% extends "workspace/layout.html" %}
 {% set active_view = 'settings' %}
-{% set display_name = 'Alex Rivera' %}
-{% set email = 'alex.rivera@example.com' %}
+{% set display_name = display_name | default('Student adventurer') %}
+{% set email = email | default('alex.rivera@example.com') %}
+{% set favorite_badge = favorite_badge | default('Curious Explorer') %}
+{% set tagline = tagline | default('Growing at my own pace') %}
+{% set bio = bio | default('Your personal space for learning, living and growing.') %}
+{% set avatar_url = avatar_url | default('') %}
+{% set avatar_preset = avatar_preset | default('') %}
+{% set avatar_color = avatar_color | default('forest') %}
+{% set current_theme = theme | default('light') %}
 
-{% block title %}Profile &amp; Settings · SideQuest{% endblock %}
+{% block title %}Profile &amp; settings · SideQuest{% endblock %}
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
+    <script src="{{ url_for('static', filename='js/settings.js') }}" defer></script>
 {% endblock %}
 
 {% block workspace %}
-<div class="settings-page">
-    <header>
-        <h1>Profile &amp; Settings</h1>
+<div class="settings-page"
+     data-profile-root
+     data-display-name="{{ display_name }}"
+     data-email="{{ email }}"
+     data-favorite-badge="{{ favorite_badge }}"
+     data-tagline="{{ tagline }}"
+     data-bio="{{ bio }}"
+     data-avatar-url="{{ avatar_url }}"
+     data-avatar-preset="{{ avatar_preset }}"
+     data-avatar-color="{{ avatar_color }}"
+     data-theme="{{ current_theme }}">
+
+    <header class="settings-header">
+        <h1>Profile &amp; settings</h1>
         <p>Make SideQuest feel like your own space.</p>
     </header>
 
-    {# Member 5 supplies the saved profile. Member 2 connects the edit and photo controls. #}
+    {# Member 5 supplies the saved profile, theme, and preferences. #}
 
-    <section class="core-card profile-summary" aria-labelledby="profile-name">
-        <span class="profile-avatar" aria-hidden="true">AR</span>
-        <div>
-            <h2 id="profile-name">{{ display_name }}</h2>
-            <p>{{ email }}</p>
-            <button type="button" class="button button--ghost profile-photo-action" aria-disabled="true">Change profile photo</button>
+    {# Profile Summary Card #}
+    <section class="core-card profile-summary-card" aria-labelledby="profile-name">
+        <button type="button"
+                class="profile-avatar sq-profile-avatar-btn"
+                data-open-photo-modal
+                title="Change profile photo"
+                aria-label="Change profile photo">
+            <img {% if avatar_url %}src="{{ avatar_url }}" alt="{{ display_name }} profile photo"{% else %}src="" alt="" hidden{% endif %}
+                 data-profile-avatar-img>
+            <span class="sq-avatar-preset-icon" data-profile-avatar-icon{% if avatar_url or not avatar_preset %} hidden{% endif %}></span>
+            <span class="sq-avatar-initials" data-profile-avatar-initials hidden>SA</span>
+        </button>
+
+        <div class="profile-summary-copy">
+            <h2 id="profile-name" data-profile-display-name>{{ display_name }}</h2>
+            <p class="profile-meta-line">
+                <span data-profile-badge>{{ favorite_badge }}</span> · <span data-profile-tagline>{{ tagline }}</span>
+            </p>
+            <p class="profile-bio-line" data-profile-bio>{{ bio }}</p>
         </div>
-        <button type="button" class="button button--secondary profile-edit-action" aria-disabled="true">Edit profile</button>
+
+        <button type="button" class="button button--secondary profile-edit-action" data-open-profile-modal>
+            Edit profile
+        </button>
     </section>
 
+    {# Appearance Visual Theme Picker #}
     <section class="core-card settings-panel" aria-labelledby="appearance-heading">
-        <h2 id="appearance-heading">Appearance</h2>
-        {# The browser applies this choice immediately. Member 5 adds account-level saving. #}
-        <div class="field theme-setting">
-            <label for="theme-choice">Color theme</label>
-            <select class="field-control" id="theme-choice" data-theme-choice>
-                <option value="light"{% if theme != 'dark' %} selected{% endif %}>Light mode</option>
-                <option value="dark"{% if theme == 'dark' %} selected{% endif %}>Dark mode</option>
-            </select>
+        <div class="settings-panel-header">
+            <h2 id="appearance-heading">Appearance</h2>
+            <p>Choose a theme that feels comfortable for you.</p>
+        </div>
+
+        <div class="theme-picker-grid" role="radiogroup" aria-label="Choose color theme">
+            <button type="button"
+                    class="theme-card{% if current_theme == 'light' %} is-selected{% endif %}"
+                    role="radio"
+                    aria-checked="{{ 'true' if current_theme == 'light' else 'false' }}"
+                    data-theme-card="light">
+                <span class="theme-preview theme-preview--light" aria-hidden="true">
+                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
+                    <span class="tp-main">
+                        <span class="tp-brand">SideQuest</span>
+                        <span class="tp-surface"></span>
+                    </span>
+                </span>
+                <span class="theme-card-label">Light mode</span>
+                <span class="theme-card-status" data-theme-status>
+                    {{ 'Selected' if current_theme == 'light' else 'Choose appearance' }}
+                </span>
+            </button>
+
+            <button type="button"
+                    class="theme-card{% if current_theme == 'dark' %} is-selected{% endif %}"
+                    role="radio"
+                    aria-checked="{{ 'true' if current_theme == 'dark' else 'false' }}"
+                    data-theme-card="dark">
+                <span class="theme-preview theme-preview--dark" aria-hidden="true">
+                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
+                    <span class="tp-main">
+                        <span class="tp-brand">SideQuest</span>
+                        <span class="tp-surface"></span>
+                    </span>
+                </span>
+                <span class="theme-card-label">Dark mode</span>
+                <span class="theme-card-status" data-theme-status>
+                    {{ 'Selected' if current_theme == 'dark' else 'Choose appearance' }}
+                </span>
+            </button>
+
+            <button type="button"
+                    class="theme-card{% if current_theme == 'cozy' %} is-selected{% endif %}"
+                    role="radio"
+                    aria-checked="{{ 'true' if current_theme == 'cozy' else 'false' }}"
+                    data-theme-card="cozy">
+                <span class="theme-preview theme-preview--cozy" aria-hidden="true">
+                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
+                    <span class="tp-main">
+                        <span class="tp-brand">SideQuest</span>
+                        <span class="tp-surface"></span>
+                    </span>
+                </span>
+                <span class="theme-card-label">Cozy mode</span>
+                <span class="theme-card-status" data-theme-status>
+                    {{ 'Selected' if current_theme == 'cozy' else 'Choose appearance' }}
+                </span>
+            </button>
+
+            <button type="button"
+                    class="theme-card{% if current_theme == 'system' %} is-selected{% endif %}"
+                    role="radio"
+                    aria-checked="{{ 'true' if current_theme == 'system' else 'false' }}"
+                    data-theme-card="system">
+                <span class="theme-preview theme-preview--system" aria-hidden="true">
+                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
+                    <span class="tp-main">
+                        <span class="tp-brand">SideQuest</span>
+                        <span class="tp-surface"></span>
+                    </span>
+                </span>
+                <span class="theme-card-label">System mode</span>
+                <span class="theme-card-status" data-theme-status>
+                    {{ 'Selected' if current_theme == 'system' else 'Choose appearance' }}
+                </span>
+            </button>
         </div>
     </section>
 
-    <section class="core-card settings-panel" aria-labelledby="account-heading">
-        <h2 id="account-heading">Account</h2>
-        {# Sign-out is a POST with the CSRF token so other sites cannot sign the user out. #}
+    {# Two-column Decorations & Preferences Grid #}
+    <div class="settings-split-grid">
+        <section class="core-card settings-panel settings-subcard" aria-labelledby="decorations-heading">
+            <h2 id="decorations-heading">Profile decorations</h2>
+            <p class="settings-subcard-desc">Unlock garden-inspired decorations through monthly goals.</p>
+            <p class="decoration-favorite">
+                Favorite badge · <span data-profile-decoration-badge>{{ favorite_badge }}</span>
+            </p>
+            <p class="settings-subcard-muted">More decorations unlock as your garden grows.</p>
+        </section>
+
+        <section class="core-card settings-panel settings-subcard" aria-labelledby="preferences-heading">
+            <h2 id="preferences-heading">Preferences</h2>
+            <ul class="preferences-list">
+                <li class="preference-row">
+                    <label for="pref-deadline-reminders" class="preference-title">Deadline reminders</label>
+                    <input type="checkbox"
+                           id="pref-deadline-reminders"
+                           class="sq-toggle"
+                           role="switch"
+                           data-pref-toggle="deadline_reminders"
+                           checked>
+                </li>
+                <li class="preference-row">
+                    <label for="pref-goal-reminders" class="preference-title">Monthly goal reminders</label>
+                    <input type="checkbox"
+                           id="pref-goal-reminders"
+                           class="sq-toggle"
+                           role="switch"
+                           data-pref-toggle="goal_reminders"
+                           checked>
+                </li>
+                <li class="preference-row preference-row--muted">
+                    <label for="pref-reduce-motion" class="preference-subtitle">Reduce motion · Accessibility preference</label>
+                    <input type="checkbox"
+                           id="pref-reduce-motion"
+                           class="sq-toggle"
+                           role="switch"
+                           data-pref-toggle="reduce_motion">
+                </li>
+            </ul>
+        </section>
+    </div>
+
+    {# Compact Account Card (preserves Member 1's CSRF-protected sign out) #}
+    <section class="core-card account-row-card" aria-labelledby="account-heading">
+        <div>
+            <h2 id="account-heading">Account</h2>
+            <p class="account-email" data-profile-email>{{ email }}</p>
+        </div>
         <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="button button--secondary">Sign out</button>
         </form>
     </section>
 </div>
+
+{# Change Profile Picture Modal (Upload photo + 6 SideQuest Avatars) #}
+<dialog id="profile-photo-modal" class="sq-modal sq-modal--photo" aria-labelledby="profile-photo-title">
+    <form id="profile-photo-form" class="sq-modal-card sq-modal-card--clean" novalidate>
+        <div class="sq-modal-header sq-modal-header--borderless">
+            <div class="sq-modal-heading">
+                <h2 id="profile-photo-title">Change profile picture</h2>
+                <p class="sq-modal-subtitle">Upload your own photo or choose a SideQuest avatar.</p>
+            </div>
+            <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
+        </div>
+
+        <div class="sq-modal-body sq-photo-modal-body">
+            <div class="sq-upload-box">
+                <div class="sq-upload-box-main">
+                    <div>
+                        <h3 class="sq-upload-box-title">Upload a photo</h3>
+                        <p class="sq-upload-box-hint">JPG, PNG or WebP · up to 5 MB</p>
+                        <input type="file" id="profile-photo-input" name="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+                        <div class="sq-upload-box-actions">
+                            <button type="button" class="button button--secondary sq-choose-photo-btn" id="choose-photo-trigger">Choose photo</button>
+                            <button type="button" class="button button--ghost sq-remove-photo-btn" id="remove-profile-photo-btn" hidden>Remove</button>
+                        </div>
+                    </div>
+                    <div class="sq-upload-thumb" id="photo-upload-preview" hidden>
+                        <img id="photo-preview-img" src="" alt="Selected profile photo preview">
+                    </div>
+                </div>
+                <span class="sq-error" data-error-for="photo"></span>
+            </div>
+
+            <div class="sq-avatar-picker-section">
+                <h3 class="sq-avatar-picker-title">Choose an avatar</h3>
+                <div class="sq-avatar-grid" role="radiogroup" aria-label="Choose an avatar">
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="sprout">
+                        <span class="sq-avatar-badge sq-avatar-badge--sprout" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20V10"/>
+                                <path d="M12 13c-3.5 0-6-2.2-6-5.5 3.3 0 6 2 6 5.5Z"/>
+                                <path d="M12 10c0-3.5 2.7-5.5 6-5.5 0 3.3-2.5 5.5-6 5.5Z"/>
+                            </svg>
+                        </span>
+                        <span>Sprout</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="flower">
+                        <span class="sq-avatar-badge sq-avatar-badge--flower" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="2.2"/>
+                                <path d="M12 9.8C10.5 7 11.2 4.5 13 4.5s2.2 2.5.5 5.3"/>
+                                <path d="M14.1 11.2c2.8-1.4 5.2-.6 5.2 1.2s-2.4 2.3-5.2.8"/>
+                                <path d="M13.3 13.8c1.5 2.8.8 5.2-1 5.2s-2.3-2.4-.7-5.2"/>
+                                <path d="M10.7 13.8c-2.8 1.5-5.2.8-5.2-1s2.4-2.3 5.2-.7"/>
+                                <path d="M9.9 11.2C7.1 9.7 7.8 7.3 9.6 7.3s2.3 2.4.8 5.2"/>
+                            </svg>
+                        </span>
+                        <span>Flower</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="moon">
+                        <span class="sq-avatar-badge sq-avatar-badge--moon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/>
+                            </svg>
+                        </span>
+                        <span>Moon</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="star">
+                        <span class="sq-avatar-badge sq-avatar-badge--star" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m12 3.6 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8L12 3.6Z"/>
+                            </svg>
+                        </span>
+                        <span>Star</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="leaf">
+                        <span class="sq-avatar-badge sq-avatar-badge--leaf" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 5c-7 0-13 4-13 11 0 1.2.3 2.2.8 3 1 .5 2 .8 3.2.8 7 0 10-6 9-14.8Z"/>
+                                <path d="M6.5 18.5 15 10"/>
+                            </svg>
+                        </span>
+                        <span>Leaf</span>
+                    </button>
+
+                    <button type="button" class="sq-avatar-option" role="radio" aria-checked="false" data-avatar-option="sun">
+                        <span class="sq-avatar-badge sq-avatar-badge--sun" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>
+                            </svg>
+                        </span>
+                        <span>Sun</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sq-modal-footer sq-modal-footer--borderless sq-modal-footer--end">
+            <button type="button" class="button button--secondary" data-close-modal>Cancel</button>
+            <button type="submit" class="button">Save picture</button>
+        </div>
+    </form>
+</dialog>
+
+{# Edit Profile Modal #}
+<dialog id="edit-profile-modal" class="sq-modal sq-modal--profile" aria-labelledby="edit-profile-title">
+    <form id="edit-profile-form" class="sq-modal-card sq-modal-card--clean" novalidate>
+        <div class="sq-modal-header sq-modal-header--borderless">
+            <div class="sq-modal-heading">
+                <h2 id="edit-profile-title">Edit profile</h2>
+            </div>
+            <button type="button" class="sq-modal-close" data-close-modal aria-label="Close modal">&times;</button>
+        </div>
+
+        <div class="sq-modal-body sq-edit-profile-body">
+            <div class="sq-edit-avatar-hero">
+                <div class="profile-avatar sq-edit-avatar-circle" id="edit-profile-avatar-preview" aria-hidden="true">
+                    <img id="edit-avatar-img" src="" alt="" hidden>
+                    <span id="edit-avatar-icon" hidden></span>
+                    <span id="edit-avatar-initials" hidden>SA</span>
+                </div>
+                <button type="button" class="sq-text-link-btn" id="edit-to-photo-btn">Upload photo or choose avatar</button>
+            </div>
+
+            <div class="sq-stacked-fields">
+                <div class="field sq-card-field">
+                    <label for="edit-profile-username">Username</label>
+                    <input type="text" id="edit-profile-username" name="display_name" maxlength="60" placeholder="Student adventurer" required>
+                    <span class="sq-error" data-error-for="display_name"></span>
+                </div>
+
+                <div class="field sq-card-field">
+                    <label for="edit-profile-bio">Bio</label>
+                    <input type="text" id="edit-profile-bio" name="bio" maxlength="140" placeholder="Your personal space for learning, living and growing.">
+                    <span class="sq-error" data-error-for="bio"></span>
+                </div>
+
+                <div class="field sq-card-field">
+                    <label for="edit-profile-color">Avatar color</label>
+                    <select id="edit-profile-color" name="avatar_color">
+                        <option value="forest">Forest green</option>
+                        <option value="blush">Blush rose</option>
+                        <option value="lavender">Lavender mist</option>
+                        <option value="amber">Warm amber</option>
+                        <option value="peach">Peach glow</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="sq-modal-footer sq-modal-footer--borderless sq-modal-footer--split">
+            <button type="button" class="button button--secondary" data-close-modal>Cancel</button>
+            <button type="submit" class="button">Save profile</button>
+        </div>
+    </form>
+</dialog>
 {% endblock %}
