@@ -16,7 +16,7 @@ from pathlib import Path
 from dotenv import dotenv_values
 from flask import Flask
 
-from app import auth, db, sessions, workspace
+from app import activities, auth, db, sessions, workspace
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -63,5 +63,6 @@ def create_app(test_config=None):
         return {"status": "ok"}
 
     app.register_blueprint(auth.bp)
+    app.register_blueprint(activities.bp)
     app.register_blueprint(workspace.bp)
     return app
