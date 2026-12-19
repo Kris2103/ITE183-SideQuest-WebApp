@@ -648,7 +648,7 @@
         if (e.detail) showToast(e.detail);
     });
 
-    document.addEventListener("sidequest:activity-toggle-complete", (e) => {
+    document.addEventListener("sidequest:activity-toggle-saved", (e) => {
         const isDone = e.detail?.status === "completed";
         const restoredLabel = e.detail?.status === "in_progress" ? "in progress" : "scheduled";
         showToast({
@@ -660,19 +660,8 @@
         });
     });
 
-    document.addEventListener("sidequest:activity-toggle-complete", (e) => {
-    const isDone = e.detail?.status === "completed";
-    const restoredLabel = e.detail?.status === "in_progress" ? "in progress" : "scheduled";
-    showToast({
-        type: isDone ? "success" : "info",
-        title: isDone ? "Activity completed" : "Marked incomplete",
-        message: isDone
-            ? "Nice progress toward your monthly goal."
-            : `Activity moved back to ${restoredLabel}.`,
-    });
-});
-
-    document.addEventListener("sidequest:activity-update", () => {
+    document.addEventListener("sidequest:activity-update", (e) => {
+        if (e.detail?.completionChange) return;
         showToast({ type: "success", title: "Changes saved", message: "Your activity has been updated." });
     });
 
@@ -681,21 +670,25 @@
     });
 
     document.addEventListener("sidequest:profile-update", () => {
-        showToast({ type: "success", title: "Profile updated", message: "Your profile details were saved." });
+        showToast({ type: "info", title: "Profile preview updated", message: "These changes are not saved yet." });
     });
 
     document.addEventListener("sidequest:profile-photo-upload", () => {
-        showToast({ type: "success", title: "Photo updated", message: "Your new profile picture is now active." });
+        showToast({ type: "info", title: "Photo preview updated", message: "This change is not saved yet." });
     });
 
     document.addEventListener("sidequest:profile-avatar-select", (e) => {
         const raw = e.detail?.avatar ? String(e.detail.avatar) : "avatar";
         const label = raw.charAt(0).toUpperCase() + raw.slice(1);
-        showToast({ type: "success", title: "Avatar selected", message: `Profile picture updated to ${label}.` });
+        showToast({ type: "info", title: "Avatar preview updated", message: `${label} is not saved yet.` });
     });
 
     document.addEventListener("sidequest:profile-photo-remove", () => {
-        showToast({ type: "info", title: "Picture removed", message: "Your profile picture was cleared." });
+        showToast({ type: "info", title: "Photo preview cleared", message: "This change is not saved yet." });
+    });
+
+    document.addEventListener("sidequest:garden-goal-update", () => {
+        showToast({ type: "info", title: "Goal updated for this view", message: "This change is not saved yet." });
     });
 
     document.addEventListener("sidequest:theme-change", (e) => {

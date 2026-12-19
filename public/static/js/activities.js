@@ -362,15 +362,33 @@
 
         const actions = document.createElement("div");
         actions.className = "activities-actions";
-        for (const [action, label, style] of [
-            ["view", "View details", "button--ghost"],
-            ["edit", "Edit", "button--secondary"],
-            ["delete", "Delete", "button--secondary"],
+        const menuTrigger = appendTextElement(actions, "button", "button button--secondary", "Actions ");
+        menuTrigger.type = "button";
+        menuTrigger.dataset.activityMenuTrigger = "";
+        menuTrigger.setAttribute("aria-label", `Actions for ${activity.title}`);
+        menuTrigger.setAttribute("aria-haspopup", "menu");
+        menuTrigger.setAttribute("aria-controls", `activity-action-menu-${activity.id}`);
+        menuTrigger.setAttribute("aria-expanded", "false");
+        appendTextElement(menuTrigger, "span", "", "▾").setAttribute("aria-hidden", "true");
+
+        const menu = document.createElement("div");
+        menu.id = `activity-action-menu-${activity.id}`;
+        menu.className = "activity-action-menu";
+        menu.setAttribute("role", "menu");
+        menu.setAttribute("aria-label", `Actions for ${activity.title}`);
+        menu.hidden = true;
+        for (const [action, label] of [
+            ["view", "View Details"],
+            ["edit", "Edit"],
+            ["delete", "Delete"],
         ]) {
-            const button = appendTextElement(actions, "button", `button ${style}`, label);
-            button.type = "button";
-            button.dataset.activityAction = action;
+            const item = appendTextElement(menu, "button", "", label);
+            item.type = "button";
+            item.setAttribute("role", "menuitem");
+            item.tabIndex = -1;
+            item.dataset.activityAction = action;
         }
+        actions.appendChild(menu);
 
         row.append(name, categoryContainer, dueDate, statusContainer, actions);
         return row;
@@ -1120,7 +1138,19 @@
         setAgendaItemCompleted(item, checkbox.checked, true);
     });
 
-    // Global click delegation for Notifications, Create, Row Actions, Agenda View Details, and Modal Close buttons
+    if (window.SideQuestActivityInteractions) {
+        window.SideQuestActivityInteractions.createActionMenuController(document, (action, row, trigger) => {
+            if (!row) return;
+            window.SideQuestActivityInteractions.dispatchActivityAction(action, row, trigger, {
+                view: openViewModal,
+                edit: (activityRow, actionTrigger) =>
+                    openEditModal(readRowData(activityRow), actionTrigger),
+                delete: openDeleteModal,
+            });
+        });
+    }
+
+    // Global click delegation for Notifications, Create, Agenda View Details, and Modal Close buttons
     document.addEventListener("click", (event) => {
         const notificationsBtn = event.target.closest("[data-notifications-trigger]");
         if (notificationsBtn) {
@@ -1166,17 +1196,6 @@
         if (agendaViewBtn) {
             const item = agendaViewBtn.closest("[data-agenda-item]");
             if (item) openViewModal(item, agendaViewBtn);
-            return;
-        }
-
-        const actionBtn = event.target.closest("[data-activity-action]");
-        if (actionBtn) {
-            const row = actionBtn.closest(".activities-row");
-            if (!row) return;
-            const action = actionBtn.dataset.activityAction;
-            if (action === "view") openViewModal(row, actionBtn);
-            if (action === "edit") openEditModal(readRowData(row), actionBtn);
-            if (action === "delete") openDeleteModal(row, actionBtn);
             return;
         }
 
@@ -1427,27 +1446,37 @@
         });
     }
 
-    document.addEventListener("sidequest:activity-toggle-complete", async (event) => {
-        const detail = event.detail || {};
-        const activityId = String(detail.id || "");
-        const completed = detail.status === "completed";
-        if (!activityId) {
-            rollbackActivityToggle(detail, new Error("This activity is not connected to a saved record."));
-            return;
-        }
-        try {
-            const saved = await sendActivityRequest(
-                `/api/activities/${encodeURIComponent(activityId)}/${completed ? "complete" : "undo"}`,
-                "POST"
-            );
-            const activity = activityFromApi(saved);
-            updateCachedActivity(saved);
-            updateRenderedActivityStatus(activity);
-            emit("onUpdate", "sidequest:activity-update", activity);
-        } catch (error) {
-            rollbackActivityToggle(detail, error);
-        }
-    });
+    if (window.SideQuestActivityInteractions) {
+        const handleActivityCompletion = window.SideQuestActivityInteractions.createCompletionHandler({
+            request: (activityId, completed) =>
+                sendActivityRequest(
+                    `/api/activities/${encodeURIComponent(activityId)}/${completed ? "complete" : "undo"}`,
+                    "POST"
+                ),
+            onSuccess(saved) {
+                const activity = activityFromApi(saved);
+                updateCachedActivity(saved);
+                updateRenderedActivityStatus(activity);
+                if (typeof hooks.onUpdate === "function") hooks.onUpdate(activity);
+                document.dispatchEvent(
+                    new CustomEvent("sidequest:activity-update", {
+                        detail: { ...activity, completionChange: true },
+                    })
+                );
+                document.dispatchEvent(
+                    new CustomEvent("sidequest:activity-toggle-saved", {
+                        detail: { id: activity.id, status: activity.status, activity },
+                    })
+                );
+            },
+            onError(detail, error) {
+                rollbackActivityToggle(detail, error);
+            },
+        });
+        document.addEventListener("sidequest:activity-toggle-complete", (event) => {
+            handleActivityCompletion(event.detail || {});
+        });
+    }
 
     // Sync initial notification dot on page load
     syncNotificationIndicators();

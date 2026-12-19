@@ -15,11 +15,18 @@
         <div><span class="category-chip category-{{ category_key }}">{{ sample.categories[category_key] }}</span></div>
         <div><time datetime="{{ date }}">{{ date_label }}</time><small>{{ difficulty }} difficulty</small></div>
         <div><span class="status status-{{ status }}">{{ sample.statuses[status] }}</span></div>
-        {# Member 2 connects Details, Edit, and Delete dialogs. Member 3 handles the activity requests. #}
         <div class="activities-actions">
-            <button type="button" class="button button--ghost" data-activity-action="view">View details</button>
-            <button type="button" class="button button--secondary" data-activity-action="edit">Edit</button>
-            <button type="button" class="button button--secondary" data-activity-action="delete">Delete</button>
+            <button type="button" class="button button--secondary" data-activity-menu-trigger
+                    aria-label="Actions for {{ title }}" aria-haspopup="menu"
+                    aria-controls="activity-action-menu-{{ loop.index }}" aria-expanded="false">
+                Actions <span aria-hidden="true">▾</span>
+            </button>
+            <div id="activity-action-menu-{{ loop.index }}" class="activity-action-menu"
+                 role="menu" aria-label="Actions for {{ title }}" hidden>
+                <button type="button" role="menuitem" tabindex="-1" data-activity-action="view">View Details</button>
+                <button type="button" role="menuitem" tabindex="-1" data-activity-action="edit">Edit</button>
+                <button type="button" role="menuitem" tabindex="-1" data-activity-action="delete">Delete</button>
+            </div>
         </div>
     </article>
     {% endfor %}
