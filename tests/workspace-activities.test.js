@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { createSyncController } = require("../public/static/js/workspace-activities.js");
+const { createSyncController, monthProgress, upcomingDeadlines } = require("../public/static/js/workspace-activities.js");
 
 function response(activities) {
     return { ok: true, json: async () => ({ activities }) };
@@ -145,4 +145,25 @@ test("workspace views forward the activity page's query filters to the API", asy
     assert.equal(params.get("date_from"), "2026-12-01");
     assert.equal(harness.cacheClears, 1);
     assert.deepEqual(harness.cache, []);
+});
+
+test("progress uses the scheduled month and year without changing goal targets", () => {
+    const records = ["2025-12-01", "2026-11-30", "2026-12-01", "2027-01-01"]
+        .map(scheduled_date => ({ scheduled_date, status: "completed" }));
+    records.push({ scheduled_date: "2026-12-31", status: "scheduled" });
+    assert.deepEqual(monthProgress(records, "2026-12-19"), { total: 2, completed: 1 });
+    assert.deepEqual(monthProgress(records, "2026-01-01"), { total: 0, completed: 0 });
+});
+
+test("upcoming deadlines skip elapsed Manila times and keep untimed and future items", () => {
+    const today = "2026-12-19";
+    const records = [null, "08:59:59", "09:00", "10:30:00"].map(scheduled_time =>
+        ({ scheduled_date: today, scheduled_time }));
+    records.push({ scheduled_date: today, status: "completed" },
+        { scheduled_date: "2026-12-20", scheduled_time: "01:00" },
+        { scheduled_date: "2026-12-18" });
+    const now = new Date("2026-12-19T01:00:00Z");
+    assert.deepEqual(upcomingDeadlines(records, today, "Asia/Manila", now),
+        [records[0], records[2], records[3], records[5]]);
+    assert.equal(upcomingDeadlines(records, today, "Asia/Tokyo", now).length, 3);
 });

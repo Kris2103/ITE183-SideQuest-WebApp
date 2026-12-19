@@ -214,6 +214,31 @@
         );
     }
 
+    function monthProgress(records, today) {
+        // Group by scheduled date. Goal targets and garden rewards belong to analytics.
+        const prefix = today.slice(0, 7) + "-";
+        const scheduled = records.filter((activity) => activity.scheduled_date?.startsWith(prefix));
+        return {
+            total: scheduled.length,
+            completed: scheduled.filter((activity) => activity.status === "completed").length,
+        };
+    }
+
+    function upcomingDeadlines(records, today, timeZone, now = new Date()) {
+        const time = new Intl.DateTimeFormat("en-GB", {
+            timeZone, hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit",
+        }).format(now);
+        return records
+            .filter(({ status, scheduled_date: date, scheduled_time: due }) => {
+                if (status === "completed") return false;
+                if (date !== today) return date > today;
+                if (!due) return true;
+                return (due.length === 5 ? due + ":00" : due) >= time;
+            })
+            .sort(activityOrder)
+            .slice(0, 5);
+    }
+
     function createCalendarRenderer(rootElement) {
         const isCalendar = rootElement.dataset.workspaceActivityView === "calendar";
         const today = rootElement.dataset.today || "";
@@ -404,26 +429,26 @@
                         : `${openCount} open`;
             });
 
-            const completed = records.filter((activity) => activity.status === "completed").length;
+            const { total, completed } = monthProgress(records, today);
             const summary = rootElement.querySelector("[data-progress-summary]");
             const meter = rootElement.querySelector("[data-progress-meter]");
             if (summary) {
-                summary.textContent = records.length
-                    ? `${completed} of ${records.length} activities completed`
+                summary.textContent = total
+                    ? `${completed} of ${total} activities completed this month`
                     : authoritative
-                      ? "No activities yet."
+                      ? "No activities this month."
                       : viewState === "error"
                         ? "Activity progress unavailable."
                         : "Loading activity progress...";
             }
             if (meter) {
-                meter.max = Math.max(records.length, 1);
+                meter.max = Math.max(total, 1);
                 meter.value = completed;
                 meter.setAttribute(
                     "aria-label",
-                    records.length
-                        ? `${completed} of ${records.length} activities completed`
-                        : "No activities yet"
+                    total
+                        ? `${completed} of ${total} activities completed this month`
+                        : "No activities this month"
                 );
             }
 
@@ -438,14 +463,7 @@
             replaceAgenda(todayList, todayEmpty, todayActivities, false);
 
             if (upcomingList) {
-                const upcoming = records
-                    .filter(
-                        (activity) =>
-                            String(activity.scheduled_date || "") >= today &&
-                            activity.status !== "completed"
-                    )
-                    .sort(activityOrder)
-                    .slice(0, 5);
+                const upcoming = upcomingDeadlines(records, today, rootElement.dataset.timezone);
                 upcomingList.replaceChildren();
                 upcoming.forEach((activity) => {
                     const item = document.createElement("li");
@@ -612,6 +630,9 @@
             controller.applyMutation("delete", event.detail || {});
         });
 
+        root.addEventListener("pageshow", (event) => {
+            if (event.persisted) controller.refresh();
+        });
         root.addEventListener("load", () => {
             controller.initialize(root.ActivityModals.readCachedActivities());
         });
@@ -619,6 +640,8 @@
 
     root.SideQuestWorkspaceActivitySync = {
         activityQuery,
+        monthProgress,
+        upcomingDeadlines,
         createSyncController,
         normalizeActivities,
     };
