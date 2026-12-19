@@ -88,6 +88,19 @@ class ActivityRouteTests(AuthTestCase):
         self.assertTrue(response.get_json()["ok"])
         create_activity.assert_called_once_with(self.valid_payload())
 
+    def test_create_forms_include_session_csrf_token(self):
+        self.sign_in()
+        token = self.csrf()
+
+        for path in ("/activities", "/calendar", "/overview"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(
+                    f'name="csrf_token" value="{token}"',
+                    response.get_data(as_text=True),
+                )
+
     @patch("app.activities.update_activity")
     def test_update_activity_put(self, update_activity):
         self.sign_in()

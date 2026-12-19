@@ -42,6 +42,16 @@
 
     function normalizeActivity(item) {
         const status = normalizeStatus(item.status);
+        const categoryKey = String(item.category || "").toLowerCase();
+        const categoryLabel =
+            item.categoryLabel ||
+            {
+                academics: "Academics",
+                extracurriculars: "Extracurriculars",
+                sidequests: "Sidequests",
+            }[categoryKey] ||
+            item.category ||
+            "Academics";
         const previousStatus =
             item.previousStatus && normalizeStatus(item.previousStatus) !== "completed"
                 ? normalizeStatus(item.previousStatus)
@@ -54,7 +64,7 @@
             date: String(item.date || ""),
             title: String(item.title || "Untitled activity"),
             time: String(item.time || ""),
-            category: String(item.category || "Academics"),
+            category: String(categoryLabel),
             notes: String(item.notes || ""),
             status,
             previousStatus,

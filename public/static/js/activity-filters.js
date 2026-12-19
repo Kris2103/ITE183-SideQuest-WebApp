@@ -870,6 +870,58 @@
         applyFilters({ silent: true, updateUrlParams: false });
     });
 
+    function registerActivityRow(activity) {
+        if (!activity || !activity.id) return;
+        const row = document.querySelector(
+            `[data-activity-id="${CSS.escape(String(activity.id))}"]`
+        );
+        if (!row || rowRecords.some((record) => record.row === row)) return;
+
+        const titleEl = row.querySelector(".activities-name h3");
+        const title = titleEl ? titleEl.textContent.trim() : activity.title;
+        const description = row.querySelector(".activities-name p")?.textContent.trim() || "";
+        const difficulty = String(activity.difficulty || "").toLowerCase();
+        const record = {
+            row,
+            id: String(activity.id),
+            title,
+            searchText: `${title} ${description}`.toLowerCase(),
+            category: normalizeCategory(activity.category),
+            dateKey: parseDateToKey(activity.scheduled_date),
+            difficultyRank: DIFFICULTY_ORDER[difficulty] || 0,
+            status: normalizeStatus(activity.status) || "scheduled",
+            previousStatus: "scheduled",
+            origIndex: rowRecords.length,
+        };
+        row.dataset.sqOrigIndex = String(record.origIndex);
+        row.dataset.sqActivityRow = "true";
+        row.dataset.sqTitleText = title;
+        rowRecords.push(record);
+    }
+
+    document.addEventListener("sidequest:activity-create", (event) => {
+        registerActivityRow(event.detail);
+        applyFilters({ silent: true, updateUrlParams: false });
+    });
+    document.addEventListener("sidequest:activity-update", (event) => {
+        const activity = event.detail;
+        if (!activity || !activity.id) return;
+        for (let index = rowRecords.length - 1; index >= 0; index--) {
+            if (rowRecords[index].id === String(activity.id)) rowRecords.splice(index, 1);
+        }
+        registerActivityRow(activity);
+        applyFilters({ silent: true, updateUrlParams: false });
+    });
+    document.addEventListener("sidequest:activity-delete", (event) => {
+        const detail = event.detail || {};
+        const activityId = String(detail.id || (detail.activity && detail.activity.id) || "");
+        if (!activityId) return;
+        for (let index = rowRecords.length - 1; index >= 0; index--) {
+            if (rowRecords[index].id === activityId) rowRecords.splice(index, 1);
+        }
+        applyFilters({ silent: true, updateUrlParams: false });
+    });
+
     /* ---------- Initial Sync ---------- */
     syncControlsFromUrl();
     syncActiveTabUI(activeCategory);

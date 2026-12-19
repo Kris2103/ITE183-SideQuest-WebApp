@@ -40,6 +40,7 @@
 {# Member 2: Create Activity, View Details, and Edit Activity Modals #}
 <dialog id="create-activity-modal" class="sq-modal" aria-labelledby="create-modal-title">
     <form id="create-activity-form" class="sq-modal-card" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="sq-modal-header">
             <div class="sq-modal-heading">
                 <h2 id="create-modal-title">Create activity</h2>
