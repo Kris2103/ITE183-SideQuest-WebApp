@@ -265,35 +265,7 @@
         });
     }
 
-    /* ---------- Locate Summary Counters (Scoped Strictly to Summary Card) ---------- */
-    function findSummaryCountEl(labelKeyword) {
-        const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, p, div"));
-        const summaryHeading = headings.find(
-            (el) => el.children.length === 0 && (el.textContent || "").trim().toLowerCase() === "activity summary"
-        );
-        const card = summaryHeading
-            ? summaryHeading.closest("section, .core-card, article") || summaryHeading.parentElement
-            : null;
-        if (!card) return null;
-
-        const nodes = Array.from(card.querySelectorAll("*"));
-        for (const node of nodes) {
-            if (node.children.length > 0) continue;
-            if ((node.textContent || "").trim().toLowerCase() === labelKeyword) {
-                const next = node.nextElementSibling;
-                if (next && /^\d+$/.test((next.textContent || "").trim())) return next;
-                const prev = node.previousElementSibling;
-                if (prev && /^\d+$/.test((prev.textContent || "").trim())) return prev;
-            }
-        }
-        return null;
-    }
-
-    const summaryCounters = {
-        scheduled: document.querySelector('[data-summary-count="scheduled"]') || findSummaryCountEl("scheduled"),
-        in_progress: document.querySelector('[data-summary-count="in_progress"]') || findSummaryCountEl("in progress"),
-        completed: document.querySelector('[data-summary-count="completed"]') || findSummaryCountEl("completed"),
-    };
+    const summaryCounters = document.querySelectorAll("[data-status-total]");
 
     /* ---------- Date Parsing (Timezone-Safe YYYYMMDD Integer) ---------- */
     function parseDateToKey(raw) {
@@ -505,9 +477,9 @@
         records.forEach((rec) => {
             if (rec.status in counts) counts[rec.status] += 1;
         });
-        if (summaryCounters.scheduled) summaryCounters.scheduled.textContent = String(counts.scheduled);
-        if (summaryCounters.in_progress) summaryCounters.in_progress.textContent = String(counts.in_progress);
-        if (summaryCounters.completed) summaryCounters.completed.textContent = String(counts.completed);
+        summaryCounters.forEach((counter) => {
+            counter.textContent = String(counts[counter.dataset.statusTotal] ?? 0);
+        });
     }
 
     function toggleRowCompletion(record, checked) {
@@ -796,10 +768,7 @@
 
         clearBtn.hidden = !hasActiveFilter;
         metaBar.hidden = !hasActiveFilter && sortedMatches.length === rowRecords.length;
-        countLabel.innerHTML = "";
-        const strong = document.createElement("strong");
-        strong.textContent = String(sortedMatches.length);
-        countLabel.append("Showing ", strong, ` of ${rowRecords.length} activities`);
+        countLabel.textContent = window.SideQuestActivityInteractions.matchingActivityCount(sortedMatches.length);
 
         if (updateUrlParams) updateUrl(filters);
 
@@ -820,7 +789,7 @@
                 message:
                     sortedMatches.length === 0
                         ? "No activities match the selected filters."
-                        : `Showing ${sortedMatches.length} of ${rowRecords.length} activities.`,
+                        : `${countLabel.textContent}.`,
             });
         }
     }
@@ -1041,6 +1010,10 @@
         syncRowVisualState(record.row, record.status);
         updateSummaryCounts(getVisibleRecords());
         applyLocalFilters({ silent: true, updateUrlParams: false });
+    });
+
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) applyFilters({ silent: true, updateUrlParams: false });
     });
 
     /* ---------- Initial Sync ---------- */

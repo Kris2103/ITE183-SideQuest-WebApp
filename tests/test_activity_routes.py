@@ -1,6 +1,9 @@
 import unittest
 from unittest.mock import patch
 
+from postgrest.exceptions import APIError
+from httpx import ReadTimeout
+
 from app.activity_store import (
     ActivityDatabaseError,
     ActivityConflictError,
@@ -40,6 +43,39 @@ class ActivityRouteTests(AuthTestCase):
             json=payload,
             headers={"X-CSRF-Token": token},
         )
+
+    def test_workspace_forms_use_database_difficulties_and_accessible_filters(self):
+        self.sign_in()
+        for path, forms in (("/activities", 2), ("/calendar", 2), ("/overview", 1)):
+            html = self.client.get(path).get_data(as_text=True)
+            self.assertEqual(html.count("js/activities.js"), 1)
+            for value in ("easy", "medium", "hard"):
+                option = f'<option value="{value}">{value.title()}</option>'
+                self.assertEqual(html.count(option), forms)
+            self.assertNotIn("Very hard", html)
+            if forms == 2:
+                self.assertIn('value="completed" hidden disabled>Completed', html)
+            if path == "/activities":
+                self.assertNotIn('aria-disabled="true">Apply filters', html)
+
+    def test_calendar_views_survive_profile_outages(self):
+        self.sign_in()
+        for error in (TimeoutError(), ReadTimeout("offline"), APIError({
+            "code": "PGRST003", "message": "connection pool timeout",
+        })):
+            with patch("app.workspace.dates.get_profile_timezone", side_effect=error):
+                for path in ("/overview", "/calendar"):
+                    with self.assertLogs("app.dates", level="WARNING"):
+                        response = self.client.get(path)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertIn(b'data-timezone="Asia/Manila"', response.data)
+
+    def test_timezone_fallback_does_not_mask_authentication_errors(self):
+        self.sign_in()
+        error = APIError({"code": "PGRST301", "message": "expired"})
+        with patch("app.workspace.dates.get_profile_timezone", side_effect=error):
+            with self.assertRaises(APIError):
+                self.client.get("/calendar")
 
     def test_unauthenticated_list_redirects_to_login(self):
         response = self.client.get("/api/activities")

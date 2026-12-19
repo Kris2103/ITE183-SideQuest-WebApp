@@ -3,6 +3,9 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const {
+    saveCompletion,
+    matchingActivityCount,
+    setEditStatus,
     calculateMenuPosition,
     createActionMenuController,
     createCompletionHandler,
@@ -395,4 +398,65 @@ test("duplicate in-flight completion events trigger only one success notificatio
     assert.equal(await handle(detail), false);
     assert.equal(requestCount, 1);
     assert.equal(notificationCount, 1);
+});
+
+test("completed edits are read-only and the next active edit re-enables status", () => {
+    const select = {};
+    setEditStatus(select, "completed");
+    assert.deepEqual(select, { disabled: true, value: "completed" });
+    setEditStatus(select, "in_progress");
+    assert.deepEqual(select, { disabled: false, value: "in_progress" });
+});
+
+test("filtered counts report matches without inventing a collection total", () => {
+    assert.equal(matchingActivityCount(0), "0 matching activities");
+    assert.equal(matchingActivityCount(1), "1 matching activity");
+    assert.equal(matchingActivityCount(4), "4 matching activities");
+});
+
+test("lost completion and Undo responses are confirmed without repeating saved writes", async () => {
+    for (const [target, original] of [["completed", "in_progress"], ["in_progress", "completed"]]) {
+        const calls = [];
+        const saved = { id: "a", status: target };
+        const result = await saveCompletion(async (path, method) => {
+            calls.push([method, path]);
+            if (method === "POST") throw new TypeError("Failed to fetch");
+            return saved;
+        }, "a", target, original);
+        assert.equal(result, saved);
+        const action = target === "completed" ? "complete" : "undo";
+        assert.deepEqual(calls, [["POST", "/api/activities/a/" + action], ["GET", "/api/activities/a"]]);
+    }
+});
+
+test("a dropped request is retried once only after confirming the original state", async () => {
+    const calls = [];
+    const result = await saveCompletion(async (_, method) => {
+        calls.push(method);
+        if (calls.length === 1) throw new TypeError("Failed to fetch");
+        return { id: "a", status: method === "GET" ? "scheduled" : "completed" };
+    }, "a", "completed", "scheduled");
+    assert.equal(result.status, "completed");
+    assert.deepEqual(calls, ["POST", "GET", "POST"]);
+});
+
+test("session and CSRF errors never trigger a retry", async () => {
+    let calls = 0;
+    await assert.rejects(saveCompletion(async () => {
+        calls++;
+        throw new Error("Session expired");
+    }, "a", "completed", "scheduled"), /Session expired/);
+    assert.equal(calls, 1);
+});
+
+test("offline and concurrent status changes do not trigger blind writes", async () => {
+    for (const offline of [true, false]) {
+        const calls = [];
+        await assert.rejects(saveCompletion(async (_, method) => {
+            calls.push(method);
+            if (offline || method === "POST") throw new TypeError("Failed to fetch");
+            return { id: "a", status: "in_progress" };
+        }, "a", "completed", "scheduled"), /reload/i);
+        assert.deepEqual(calls, ["POST", "GET"]);
+    }
 });

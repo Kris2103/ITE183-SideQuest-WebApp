@@ -171,6 +171,31 @@
         return { close: () => closeMenu(false) };
     }
 
+    async function saveCompletion(send, id, target, original) {
+        const path = "/api/activities/" + encodeURIComponent(id);
+        const action = target === "completed" ? "complete" : "undo";
+        // A lost response can follow a committed write. Check the owned row
+        // before retrying once, and never retry an HTTP or validation error.
+        for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+                return await send(path + "/" + action, "POST");
+            } catch (error) {
+                if (!(error instanceof TypeError)) throw error;
+            }
+            let current;
+            try {
+                current = await send(path, "GET");
+            } catch (error) {
+                if (!(error instanceof TypeError)) throw error;
+                throw new Error("Cannot reach SideQuest. Check your connection and reload to verify the activity.");
+            }
+            if (current.id !== id) break;
+            if (current.status === target) return current;
+            if (current.status !== original) break;
+        }
+        throw new Error("The activity change was not confirmed. Reload to check its status.");
+    }
+
     function createCompletionHandler({ request, onSuccess, onError }) {
         const pending = new Set();
         const handledDetails = new WeakSet();
@@ -192,7 +217,7 @@
             pending.add(key);
             let saved;
             try {
-                saved = await request(activityId, status === "completed");
+                saved = await request(activityId, status === "completed", operationDetail);
                 if (!saved || saved.status !== status) {
                     throw new Error("The server did not confirm the requested activity status.");
                 }
@@ -213,7 +238,19 @@
         else if (action === "delete" && handlers.delete) handlers.delete(row, trigger);
     }
 
+    function setEditStatus(select, status) {
+        select.disabled = status === "completed";
+        select.value = status;
+    }
+
+    function matchingActivityCount(count) {
+        return count + (count === 1 ? " matching activity" : " matching activities");
+    }
+
     const api = {
+        saveCompletion,
+        matchingActivityCount,
+        setEditStatus,
         calculateMenuPosition,
         createActionMenuController,
         createCompletionHandler,

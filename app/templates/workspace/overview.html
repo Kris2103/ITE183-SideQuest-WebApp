@@ -5,7 +5,6 @@
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
     <script src="{{ url_for('static', filename='js/overview.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/workspace-activities.js') }}" defer></script>
 {% endblock %}
@@ -14,6 +13,7 @@
 <div class="planner-page"
     data-workspace-activity-view="overview"
     data-today="{{ calendar_today.isoformat() }}"
+    data-timezone="{{ calendar_timezone }}"
     data-calendar-year="{{ calendar_year }}"
     data-calendar-month="{{ calendar_month }}">
     {# Member 5 supplies the display name. The greeting uses the browser clock. #}
@@ -130,11 +130,9 @@
                 <label for="create-difficulty">Difficulty <span class="sq-req">*</span></label>
                 <select class="field-control" id="create-difficulty" name="difficulty" required>
                     <option value="">Select difficulty</option>
-                    <option value="1">Very easy · 1 / 5</option>
-                    <option value="2">Easy · 2 / 5</option>
-                    <option value="3">Moderate · 3 / 5</option>
-                    <option value="4">Hard · 4 / 5</option>
-                    <option value="5">Very hard · 5 / 5</option>
+                    {% for difficulty in difficulties %}
+                    <option value="{{ difficulty }}">{{ difficulty | capitalize }}</option>
+                    {% endfor %}
                 </select>
                 <span class="sq-error" data-error-for="difficulty"></span>
             </div>
