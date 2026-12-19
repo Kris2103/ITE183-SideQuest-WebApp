@@ -44,4 +44,40 @@
     window.addEventListener("popstate", () => {
         selectCategory(new URLSearchParams(location.search).get("category") || "");
     });
+
+    function syncCreatedRow(activityId) {
+        if (!activityId) return;
+        for (let index = rows.length - 1; index >= 0; index--) {
+            if (rows[index].dataset.activityId === String(activityId)) rows.splice(index, 1);
+        }
+        const row = document.querySelector(
+            `[data-activity-id="${CSS.escape(String(activityId))}"]`
+        );
+        if (row && !rows.includes(row)) rows.push(row);
+        selectCategory(new URLSearchParams(location.search).get("category") || "");
+    }
+
+    document.addEventListener("sidequest:activity-create", (event) => {
+        syncCreatedRow(event.detail && event.detail.id);
+    });
+    document.addEventListener("sidequest:activities-loaded", () => {
+        rows.splice(
+            0,
+            rows.length,
+            ...document.querySelectorAll(".activities-list [data-activity-category]")
+        );
+        selectCategory(new URLSearchParams(location.search).get("category") || "");
+    });
+    document.addEventListener("sidequest:activity-update", (event) => {
+        syncCreatedRow(event.detail && event.detail.id);
+    });
+    document.addEventListener("sidequest:activity-delete", (event) => {
+        const detail = event.detail || {};
+        const activityId = detail.id || (detail.activity && detail.activity.id);
+        if (!activityId) return;
+        for (let index = rows.length - 1; index >= 0; index--) {
+            if (rows[index].dataset.activityId === String(activityId)) rows.splice(index, 1);
+        }
+        selectCategory(new URLSearchParams(location.search).get("category") || "");
+    });
 })();

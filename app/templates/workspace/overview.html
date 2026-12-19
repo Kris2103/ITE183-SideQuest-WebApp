@@ -1,18 +1,21 @@
 {% extends "workspace/layout.html" %}
-{% import "workspace/calendar_sample.html" as sample %}
-{% from "workspace/calendar_grid.html" import agenda, grid, legend %}
+{% from "workspace/calendar_grid.html" import grid, legend %}
 
 {% block title %}Overview · SideQuest{% endblock %}
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
     <script src="{{ url_for('static', filename='js/overview.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/activities.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/workspace-activities.js') }}" defer></script>
 {% endblock %}
 {% block workspace %}
 {% set links = workspace_links | default({}) %}
-<div class="planner-page">
+<div class="planner-page"
+    data-workspace-activity-view="overview"
+    data-today="{{ calendar_today.isoformat() }}"
+    data-timezone="{{ calendar_timezone }}"
+    data-calendar-year="{{ calendar_year }}"
+    data-calendar-month="{{ calendar_month }}">
     {# Member 5 supplies the display name. The greeting uses the browser clock. #}
     <div class="planner-heading workspace-create-toolbar">
         <header>
@@ -23,33 +26,33 @@
         <button type="button" class="button workspace-create-action"><span aria-hidden="true">+</span> Create activity</button>
     </div>
 
-    {# Member 3 supplies open activity counts. Each card links to its category. #}
+    <p data-workspace-activity-status role="status" aria-live="polite">Loading activities...</p>
+    <p data-workspace-activity-error role="alert" hidden></p>
+
     <div class="overview-categories">
-        {% for key, count in (('academics', 2), ('extracurriculars', 2), ('sidequests', 3)) %}
+        {% for key, label in (('academics', 'Academics'), ('extracurriculars', 'Extracurriculars'), ('sidequests', 'Sidequests')) %}
         {% set card = 'a' if links.get('activities') else 'section' %}
         <{{ card }} class="core-card overview-category"{% if card == 'a' %} href="{{ links.activities }}?category={{ key }}"{% endif %}>
-            <h2 class="category-chip category-{{ key }}">{{ sample.categories[key] }}</h2>
-            <strong>{{ count }} open</strong>
+            <h2 class="category-chip category-{{ key }}">{{ label }}</h2>
+            <strong data-category-count="{{ key }}">Loading...</strong>
             <span>View activities →</span>
         </{{ card }}>
         {% endfor %}
     </div>
 
-    {# Member 4 supplies the monthly progress shown on Overview. #}
     <section class="core-card">
         <div class="planner-heading">
             <h2>Your progress at a glance</h2>
             {% if links.get('adventure') %}<a href="{{ links.adventure }}">Open My Garden →</a>{% else %}<span>Open My Garden →</span>{% endif %}
         </div>
-        <p>6 of 10 activities completed this month · 60%</p>
-        <progress class="goal-meter" aria-label="Monthly goal progress" max="10" value="6">60%</progress>
+        <p data-progress-summary>Loading activity progress...</p>
+        <progress class="goal-meter" data-progress-meter aria-label="Activity completion" max="1" value="0">0%</progress>
     </section>
 
-    {# Pair the compact month grid with agenda and adventure panels. #}
     <div class="overview-main">
         <section class="core-card">
             <div class="planner-heading">
-                <div><h2>My calendar</h2><p>{{ sample.month_label }}</p></div>
+                <div><h2>My calendar</h2><p data-calendar-month-label>{{ calendar_month_label }}</p></div>
                 {% if links.get('calendar') %}
                 <a class="button button--secondary" href="{{ links.calendar }}">Open Calendar</a>
                 {% else %}
@@ -57,13 +60,15 @@
                 {% endif %}
             </div>
             {{ legend() }}
-            {{ grid(sample.today, preview=true) }}
+            {{ grid(calendar_weeks, calendar_month_label, calendar_today, calendar_today, preview=true) }}
+            <p data-calendar-month-empty hidden>No activities scheduled this month.</p>
         </section>
         <div class="overview-aside">
             <section class="core-card">
                 <h2>Today’s agenda</h2>
-                <p>Thursday, December 3</p>
-                {{ agenda(sample.entries[sample.today]) }}
+                <p data-overview-today-label>{{ calendar_today.strftime('%A, %B') }} {{ calendar_today.day }}</p>
+                <ul class="calendar-entries" data-overview-today-list></ul>
+                <p data-overview-today-empty hidden>No activities scheduled for today.</p>
                 {% if links.get('activities') %}
                 <a class="button button--secondary" href="{{ links.activities }}">View all activities</a>
                 {% else %}
@@ -79,31 +84,16 @@
         </div>
     </div>
 
-<section class="core-card">
+    <section class="core-card">
         <h2>Coming up next</h2>
-        <ul class="calendar-entries">
-            {% set activities_href = links.get('activities') %}
-            {% for day in (4, 5, 6) %}
-            {% for title, category, time, status in sample.entries[day] %}
-            <li>
-                {% if activities_href %}
-                <a class="calendar-entry-link" href="{{ activities_href }}">
-                    <span class="category-chip category-{{ category }}">{{ sample.categories[category] }}</span>
-                    <div><strong>{{ title }}</strong><small>Dec {{ day }}, 2026</small></div>
-                </a>
-                {% else %}
-                <span class="category-chip category-{{ category }}">{{ sample.categories[category] }}</span>
-                <div><strong>{{ title }}</strong><small>Dec {{ day }}, 2026</small></div>
-                {% endif %}
-            </li>
-            {% endfor %}
-            {% endfor %}
-        </ul>
+        <ul class="calendar-entries" data-upcoming-list></ul>
+        <p data-upcoming-empty hidden>No upcoming activities.</p>
     </section>
 
 {# Member 2: Create Activity Modal #}
 <dialog id="create-activity-modal" class="sq-modal" aria-labelledby="create-modal-title">
     <form id="create-activity-form" class="sq-modal-card" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="sq-modal-header">
             <div class="sq-modal-heading">
                 <h2 id="create-modal-title">Create activity</h2>
@@ -123,9 +113,9 @@
                 <label for="create-category">Category <span class="sq-req">*</span></label>
                 <select class="field-control" id="create-category" name="category" required>
                     <option value="">Select category</option>
-                    {% for key, label in sample.categories.items() %}
-                    <option value="{{ key }}">{{ label }}</option>
-                    {% endfor %}
+                    <option value="academics">Academics</option>
+                    <option value="extracurriculars">Extracurriculars</option>
+                    <option value="sidequests">Sidequests</option>
                 </select>
                 <span class="sq-error" data-error-for="category"></span>
             </div>
@@ -140,11 +130,9 @@
                 <label for="create-difficulty">Difficulty <span class="sq-req">*</span></label>
                 <select class="field-control" id="create-difficulty" name="difficulty" required>
                     <option value="">Select difficulty</option>
-                    <option value="1">Very easy · 1 / 5</option>
-                    <option value="2">Easy · 2 / 5</option>
-                    <option value="3">Moderate · 3 / 5</option>
-                    <option value="4">Hard · 4 / 5</option>
-                    <option value="5">Very hard · 5 / 5</option>
+                    {% for difficulty in difficulties %}
+                    <option value="{{ difficulty }}">{{ difficulty | capitalize }}</option>
+                    {% endfor %}
                 </select>
                 <span class="sq-error" data-error-for="difficulty"></span>
             </div>

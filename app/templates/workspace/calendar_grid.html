@@ -1,69 +1,39 @@
-{% import "workspace/calendar_sample.html" as sample %}
-
 {% macro legend() %}
+{% set categories = {'academics': 'Academics', 'extracurriculars': 'Extracurriculars', 'sidequests': 'Sidequests'} %}
 <ul class="category-legend" aria-label="Activity categories">
-    {% for key, label in sample.categories.items() %}
+    {% for key, label in categories.items() %}
     <li><span class="category-chip category-{{ key }}">{{ label }}</span></li>
     {% endfor %}
 </ul>
 {% endmacro %}
 
-{# Reuse the month table at full size and in the Overview preview. #}
-{% macro grid(selected, preview=false) %}
-<table class="month-grid{% if preview %} month-grid--preview{% endif %}" aria-label="{{ sample.month_label }}">
+{% macro grid(weeks, month_label, today, selected_date, preview=false) %}
+<table class="month-grid{% if preview %} month-grid--preview{% endif %}"
+    aria-label="{{ month_label }}"
+    data-calendar-grid
+    data-preview="{{ 'true' if preview else 'false' }}">
     <thead><tr>
         {% for label in ('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat') %}
         <th scope="col">{{ label }}</th>
         {% endfor %}
     </tr></thead>
     <tbody>
-        {% for week in sample.weeks %}
+        {% for week in weeks %}
         <tr>
-            {% for day, adjacent in week %}
-            {% set is_selected = not adjacent and day == selected %}
-            <td class="month-cell{% if adjacent %} outside{% endif %}{% if is_selected %} selected-day{% endif %}">
-                <span class="day-number"{% if not adjacent and day == sample.today %} aria-current="date"{% endif %}>
-                    {{ day }}{% if is_selected %}<span class="visually-hidden">, selected</span>{% endif %}
+            {% for day in week %}
+            {% set is_selected = day == selected_date %}
+            <td class="month-cell{% if day.month != today.month %} outside{% endif %}{% if is_selected %} selected-day{% endif %}"
+                data-calendar-cell
+                data-date="{{ day.isoformat() }}"
+                aria-selected="{{ 'true' if is_selected else 'false' }}"
+                tabindex="{{ '0' if not preview else '-1' }}">
+                <span class="day-number"{% if day == today %} aria-current="date"{% endif %}>
+                    {{ day.day }}
                 </span>
-                {% for title, category, time, status in ([] if adjacent else sample.entries.get(day, [])) %}
-                    {% if not preview or loop.first %}
-                    <span class="calendar-event category-{{ category }}" title="{{ title }}">{{ title }}</span>
-                    {% endif %}
-                    {% if preview and loop.last and loop.length > 1 %}
-                    <span class="calendar-overflow">+{{ loop.length - 1 }} more</span>
-                    {% endif %}
-                {% endfor %}
             </td>
             {% endfor %}
         </tr>
         {% endfor %}
     </tbody>
 </table>
-{% endmacro %}
-
-{# Member 3 connects agenda completion. Member 2 connects View details and checklist toggles. #}
-{% macro agenda(entries, show_details=false) %}
-<ul class="calendar-entries">
-    {% for title, category, time, status in entries %}
-    <li class="{% if status == 'completed' %}is-completed{% endif %}"
-        data-agenda-item
-        data-activity-title="{{ title }}"
-        data-activity-category="{{ category }}"
-        data-activity-category-label="{{ sample.categories[category] }}"
-        data-activity-time="{{ time }}"
-        data-activity-status="{{ status }}">
-        <label class="checkbox">
-            <input type="checkbox" data-agenda-checkbox aria-label="Mark {{ title }} complete"{% if status == 'completed' %} checked{% endif %}>
-        </label>
-        <div>
-            <strong>{{ title }}</strong>
-            <small>{{ time }} · {{ sample.categories[category] }}</small>
-            <span class="status status-{{ status }}">{{ status | replace('_', ' ') | capitalize }}</span>
-        </div>
-        {% if show_details %}
-        <button type="button" class="button button--secondary" data-agenda-view>View details</button>
-        {% endif %}
-    </li>
-    {% endfor %}
-</ul>
 {% endmacro %}

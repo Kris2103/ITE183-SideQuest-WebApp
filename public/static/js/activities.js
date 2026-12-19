@@ -2,7 +2,7 @@
 (() => {
     "use strict";
 
-    // Prevent double-binding when loaded in both workspace/layout.html and child templates
+    // Bind modal listeners once per page.
     if (window.__sqActivityModalsInitialized) return;
     window.__sqActivityModalsInitialized = true;
 
@@ -22,12 +22,15 @@
     let lastTrigger = null;
     let activeNotifFilter = "all";
 
-    const DIFFICULTY_LABELS = {
-        "1": "Very easy · 1 / 5",
-        "2": "Easy · 2 / 5",
-        "3": "Moderate · 3 / 5",
-        "4": "Hard · 4 / 5",
-        "5": "Very hard · 5 / 5",
+    const API_DIFFICULTY_LABELS = {
+        easy: "Easy",
+        medium: "Medium",
+        hard: "Hard",
+    };
+    const CATEGORY_LABELS = {
+        academics: "Academics",
+        extracurriculars: "Extracurriculars",
+        sidequests: "Sidequests",
     };
 
     // Member 3 & Member 5 integration hooks
@@ -77,6 +80,449 @@
 
     function closeAllDialogs() {
         Object.values(modals).forEach((dialog) => closeDialog(dialog));
+    }
+
+    function clearCreateApiError() {
+        const error = createForm && createForm.querySelector("[data-create-api-error]");
+        if (error) {
+            error.textContent = "";
+            error.hidden = true;
+        }
+    }
+
+    function showCreateApiError(message) {
+        if (!createForm) return;
+        let error = createForm.querySelector("[data-create-api-error]");
+        if (!error) {
+            error = document.createElement("p");
+            error.className = "sq-form-summary-error";
+            error.setAttribute("role", "alert");
+            error.dataset.createApiError = "";
+            const body = createForm.querySelector(".sq-modal-body");
+            if (body) body.prepend(error);
+            else createForm.prepend(error);
+        }
+        error.textContent = message;
+        error.hidden = false;
+    }
+
+    function showModalApiError(form, key, message) {
+        if (!form) return;
+        const attribute = `data-${key}-api-error`;
+        let error = form.querySelector(`[${attribute}]`);
+        if (!error) {
+            error = document.createElement("p");
+            error.className = "sq-form-summary-error";
+            error.setAttribute("role", "alert");
+            error.setAttribute(attribute, "");
+            const body = form.querySelector(".sq-modal-body");
+            if (body) body.prepend(error);
+            else form.prepend(error);
+        }
+        error.textContent = message;
+        error.hidden = false;
+    }
+
+    function clearModalApiError(form, key) {
+        const error = form && form.querySelector(`[data-${key}-api-error]`);
+        if (error) {
+            error.textContent = "";
+            error.hidden = true;
+        }
+    }
+
+    function showSyncWarning(message) {
+        if (window.SideQuestUI && typeof window.SideQuestUI.showToast === "function") {
+            window.SideQuestUI.showToast({
+                type: "warning",
+                title: "Activity saved",
+                message,
+            });
+        }
+    }
+
+    function csrfTokenValue() {
+        return document.querySelector('#create-activity-form [name="csrf_token"]')?.value || "";
+    }
+
+    async function sendActivityRequest(url, method, payload) {
+        const csrfToken = csrfTokenValue();
+        if (!csrfToken) {
+            throw new Error("Your security token is missing. Reload the page and try again.");
+        }
+        const options = {
+            method,
+            headers: { "X-CSRF-Token": csrfToken },
+        };
+        if (payload) {
+            options.headers["Content-Type"] = "application/json";
+            options.body = JSON.stringify(payload);
+        }
+
+        const response = await fetch(url, options);
+        if (response.redirected) {
+            throw new Error("Your session may have expired. Sign in again and retry.");
+        }
+        const responseText = await response.text();
+        let responseBody = {};
+        try {
+            const parsed = JSON.parse(responseText);
+            if (parsed && typeof parsed === "object") responseBody = parsed;
+        } catch (_) {
+            // Non-JSON responses use the standard message below.
+        }
+        if (!response.ok) {
+            throw new Error(
+                responseBody.error || (response.status === 400
+                    ? "The request was rejected. Reload the page and try again."
+                    : "The activity request failed.")
+            );
+        }
+        if (!responseBody.activity || !responseBody.activity.id) {
+            throw new Error("The server did not return the saved activity.");
+        }
+        return responseBody.activity;
+    }
+
+    function activityFromApi(activity) {
+        return {
+            ...activity,
+            date: activity.scheduled_date,
+            categoryLabel: CATEGORY_LABELS[activity.category] || activity.category,
+            difficultyLabel: formatDifficultyLabel(activity.difficulty),
+            statusLabel:
+                activity.status === "in_progress"
+                    ? "In progress"
+                    : activity.status === "completed"
+                      ? "Completed"
+                      : "Scheduled",
+        };
+    }
+
+    function formatActivityDate(isoDate) {
+        const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!match) return String(isoDate || "");
+        const localDate = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        return localDate.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+        });
+    }
+
+    function createdActivitiesCacheKey() {
+        const token = createForm && createForm.querySelector('[name="csrf_token"]')?.value;
+        return token ? `sidequest-created-activities:${token}` : null;
+    }
+
+    function readCreatedActivities() {
+        const key = createdActivitiesCacheKey();
+        if (!key) return [];
+        try {
+            const value = sessionStorage.getItem(key);
+            if (!value) return [];
+            const activities = JSON.parse(value);
+            if (!Array.isArray(activities)) throw new Error("Invalid activity cache.");
+            return activities.filter((activity) => activity && activity.id);
+        } catch (error) {
+            if (window.SideQuestUI && typeof window.SideQuestUI.showToast === "function") {
+                window.SideQuestUI.showToast({
+                    type: "error",
+                    title: "Activity sync unavailable",
+                    message: "Created activities could not be restored on this page.",
+                });
+            }
+            return [];
+        }
+    }
+
+    function cacheCreatedActivity(activity) {
+        const key = createdActivitiesCacheKey();
+        if (!key) return false;
+        try {
+            const activities = readCreatedActivities();
+            const updated = activities.filter((item) => item.id !== activity.id);
+            updated.push(activity);
+            sessionStorage.setItem(key, JSON.stringify(updated));
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    function updateCachedActivity(activity) {
+        const key = createdActivitiesCacheKey();
+        if (!key) return false;
+        try {
+            const activities = readCreatedActivities();
+            if (!activities.some((item) => item.id === activity.id)) return false;
+            sessionStorage.setItem(
+                key,
+                JSON.stringify(activities.map((item) => (item.id === activity.id ? activity : item)))
+            );
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function removeCachedActivity(activityId) {
+        const key = createdActivitiesCacheKey();
+        if (!key) return false;
+        try {
+            const activities = readCreatedActivities();
+            sessionStorage.setItem(
+                key,
+                JSON.stringify(activities.filter((item) => item.id !== String(activityId)))
+            );
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function cacheActivityCollection(activities) {
+        const key = createdActivitiesCacheKey();
+        if (!key) return false;
+        try {
+            sessionStorage.setItem(key, JSON.stringify(activities));
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function appendTextElement(parent, tagName, className, text) {
+        const element = document.createElement(tagName);
+        if (className) element.className = className;
+        element.textContent = text;
+        parent.appendChild(element);
+        return element;
+    }
+
+    function createActivityRow(activity, difficultyLabel) {
+        const row = document.createElement("article");
+        row.className = "activities-row";
+        row.dataset.activityId = activity.id;
+        row.dataset.activityCategory = activity.category;
+        row.dataset.activityStatus = activity.status;
+        row.dataset.previousStatus = activity.previous_status || "";
+        row.dataset.activityDifficulty = activity.difficulty;
+        row.dataset.activityNotes = activity.notes || "";
+        row.setAttribute("aria-labelledby", `activity-title-${activity.id}`);
+
+        const name = document.createElement("div");
+        name.className = "activities-name";
+        const checkboxLabel = document.createElement("label");
+        checkboxLabel.className = "checkbox";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.disabled = true;
+        checkbox.setAttribute("aria-label", `Mark ${activity.title} complete`);
+        checkboxLabel.appendChild(checkbox);
+        const titleContainer = document.createElement("div");
+        appendTextElement(titleContainer, "h3", "", activity.title).id = `activity-title-${activity.id}`;
+        appendTextElement(titleContainer, "p", "", activity.description || "");
+        name.append(checkboxLabel, titleContainer);
+
+        const categoryContainer = document.createElement("div");
+        appendTextElement(
+            categoryContainer,
+            "span",
+            `category-chip category-${activity.category}`,
+            CATEGORY_LABELS[activity.category] || activity.category
+        );
+
+        const dueDate = document.createElement("div");
+        const time = appendTextElement(dueDate, "time", "", formatActivityDate(activity.scheduled_date));
+        time.dateTime = activity.scheduled_date;
+        appendTextElement(dueDate, "small", "", `${difficultyLabel} difficulty`);
+
+        const statusContainer = document.createElement("div");
+        const statusLabel = activity.status.replace("_", " ");
+        appendTextElement(
+            statusContainer,
+            "span",
+            `status status-${activity.status}`,
+            statusLabel.replace(/^\w/, (letter) => letter.toUpperCase())
+        );
+
+        const actions = document.createElement("div");
+        actions.className = "activities-actions";
+        const menuTrigger = appendTextElement(actions, "button", "button button--secondary", "Actions ");
+        menuTrigger.type = "button";
+        menuTrigger.dataset.activityMenuTrigger = "";
+        menuTrigger.setAttribute("aria-label", `Actions for ${activity.title}`);
+        menuTrigger.setAttribute("aria-haspopup", "menu");
+        menuTrigger.setAttribute("aria-controls", `activity-action-menu-${activity.id}`);
+        menuTrigger.setAttribute("aria-expanded", "false");
+        appendTextElement(menuTrigger, "span", "", "▾").setAttribute("aria-hidden", "true");
+
+        const menu = document.createElement("div");
+        menu.id = `activity-action-menu-${activity.id}`;
+        menu.className = "activity-action-menu";
+        menu.setAttribute("role", "menu");
+        menu.setAttribute("aria-label", `Actions for ${activity.title}`);
+        menu.hidden = true;
+        for (const [action, label] of [
+            ["view", "View Details"],
+            ["edit", "Edit"],
+            ["delete", "Delete"],
+        ]) {
+            const item = appendTextElement(menu, "button", "", label);
+            item.type = "button";
+            item.setAttribute("role", "menuitem");
+            item.tabIndex = -1;
+            item.dataset.activityAction = action;
+        }
+        actions.appendChild(menu);
+
+        row.append(name, categoryContainer, dueDate, statusContainer, actions);
+        return row;
+    }
+
+    function synchronizeCreatedActivity(activity, difficultyLabel) {
+        const list = document.querySelector(".activities-list");
+        if (list && !list.querySelector(`[data-activity-id="${CSS.escape(activity.id)}"]`)) {
+            const row = createActivityRow(activity, difficultyLabel);
+            list.appendChild(row);
+            const heading = list.querySelector(".activities-column-head");
+            if (heading) heading.hidden = false;
+            const empty = document.querySelector("[data-category-empty]");
+            if (empty) empty.hidden = true;
+            const total = document.querySelector(`[data-status-total="${activity.status}"]`);
+            if (total) total.textContent = String(Number(total.textContent || 0) + 1);
+        }
+    }
+
+    function removeRenderedActivity(activityId) {
+        const escapedId = CSS.escape(String(activityId));
+        const row = document.querySelector(`.activities-list [data-activity-id="${escapedId}"]`);
+        if (row) {
+            const status = row.dataset.activityStatus;
+            const total = document.querySelector(`[data-status-total="${status}"]`);
+            if (total) total.textContent = String(Math.max(0, Number(total.textContent || 0) - 1));
+            row.remove();
+        }
+        const heading = document.querySelector(".activities-column-head");
+        const list = document.querySelector(".activities-list");
+        const hasRows = Boolean(list && list.querySelector(".activities-row:not(.activities-column-head)"));
+        if (heading) heading.hidden = !hasRows;
+        const empty = document.querySelector("[data-category-empty]");
+        if (empty) empty.hidden = hasRows;
+    }
+
+    function renderActivities(activities = []) {
+        const list = document.querySelector(".activities-list");
+        if (!list) return;
+        list.querySelectorAll(".activities-row:not(.activities-column-head)").forEach((row) => row.remove());
+
+        const rendered = [];
+        for (const rawActivity of activities) {
+            if (!rawActivity || !rawActivity.id) continue;
+            const activity = activityFromApi(rawActivity);
+            const row = createActivityRow(activity, formatDifficultyLabel(activity.difficulty));
+            list.appendChild(row);
+            rendered.push(rawActivity);
+        }
+
+        const heading = list.querySelector(".activities-column-head");
+        if (heading) heading.hidden = rendered.length === 0;
+        const empty = document.querySelector("[data-category-empty]");
+        if (empty) empty.hidden = true;
+        document.dispatchEvent(
+            new CustomEvent("sidequest:activities-loaded", {
+                detail: { activities: rendered },
+            })
+        );
+    }
+
+    function updateRenderedActivityStatus(activity) {
+        if (!activity || !activity.id) return;
+        const selector = `[data-activity-id="${CSS.escape(String(activity.id))}"]`;
+        document.querySelectorAll(selector).forEach((element) => {
+            if (element.classList.contains("calendar-event")) {
+                element.classList.toggle("is-completed", activity.status === "completed");
+                return;
+            }
+            const isRow = element.classList.contains("activities-row");
+            const isAgendaItem = element.hasAttribute("data-agenda-item");
+            if (!isRow && !isAgendaItem) return;
+
+            if (isRow) {
+                element.dataset.activityStatus = activity.status;
+                element.dataset.previousStatus = activity.previous_status || "";
+            } else {
+                element.dataset.activityStatus = activity.status;
+                element.dataset.prevStatus = activity.previous_status || "";
+            }
+            element.classList.toggle("is-completed", activity.status === "completed");
+            const badge = element.querySelector(".status");
+            if (badge) {
+                badge.className = `status status-${activity.status}`;
+                badge.textContent = activity.statusLabel;
+            }
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            if (checkbox) {
+                checkbox.checked = activity.status === "completed";
+                const title =
+                    element.dataset.activityTitle ||
+                    element.querySelector(".activities-name h3")?.textContent.trim() ||
+                    "activity";
+                checkbox.setAttribute(
+                    "aria-label",
+                    activity.status === "completed"
+                        ? `Undo completion for ${title}`
+                        : `Mark ${title} as completed`
+                );
+            }
+        });
+    }
+
+    function rollbackActivityToggle(detail, error) {
+        const rollbackStatus =
+            detail.rollbackStatus ||
+            (detail.status === "completed" ? detail.previousStatus || "scheduled" : "completed");
+        const activity = detail.activity || {};
+        const rollbackActivity = {
+            id: String(detail.id || ""),
+            category: detail.category || activity.category,
+            status: rollbackStatus,
+            previous_status:
+                rollbackStatus === "completed"
+                    ? detail.previousStatus || activity.previousStatus || "scheduled"
+                    : null,
+            statusLabel:
+                rollbackStatus === "in_progress"
+                    ? "In progress"
+                    : rollbackStatus === "completed"
+                      ? "Completed"
+                      : "Scheduled",
+        };
+        if (!rollbackActivity.id && activity.agendaElement) {
+            setAgendaItemCompleted(
+                activity.agendaElement,
+                rollbackStatus === "completed",
+                false
+            );
+        }
+        updateRenderedActivityStatus(rollbackActivity);
+        document.dispatchEvent(
+            new CustomEvent("sidequest:activity-toggle-rollback", {
+                detail: {
+                    id: rollbackActivity.id,
+                    status: rollbackStatus,
+                    previousStatus: rollbackActivity.previous_status,
+                },
+            })
+        );
+        if (window.SideQuestUI && typeof window.SideQuestUI.showToast === "function") {
+            window.SideQuestUI.showToast({
+                type: "error",
+                title: "Could not update activity",
+                message: error instanceof Error ? error.message : "Try again.",
+            });
+        }
     }
 
     // Notifications state helpers
@@ -189,22 +635,8 @@
         });
     });
 
-    function normalizeDifficulty(raw) {
-        const val = String(raw || "").trim().toLowerCase();
-        const numMatch = val.match(/\b([1-5])(?:\s*\/\s*5)?\b/);
-        if (numMatch) return numMatch[1];
-        if (val.includes("very easy")) return "1";
-        if (val.includes("very hard")) return "5";
-        if (val.includes("easy")) return "2";
-        if (val.includes("moderate") || val.includes("medium")) return "3";
-        if (val.includes("hard")) return "4";
-        return "";
-    }
-
-    function formatDifficultyLabel(raw) {
-        const key = normalizeDifficulty(raw);
-        if (key && DIFFICULTY_LABELS[key]) return DIFFICULTY_LABELS[key];
-        return String(raw || "").trim() || "—";
+    function formatDifficultyLabel(value) {
+        return API_DIFFICULTY_LABELS[value] || value;
     }
 
     function parseAgendaDate(dayHeadingText, monthHeadingText) {
@@ -251,16 +683,17 @@
             categoryLabel: categoryChip ? categoryChip.textContent.trim() : "",
             date: timeEl ? timeEl.getAttribute("datetime") || "" : "",
             dateLabel: timeEl ? timeEl.textContent.trim() : "",
-            difficulty: normalizeDifficulty(rawDiff) || rawDiff,
+            difficulty: rawDiff,
             difficultyLabel: formatDifficultyLabel(rawDiff),
             status: row.dataset.activityStatus || "scheduled",
+            previousStatus: row.dataset.previousStatus || "",
             statusLabel: statusEl ? statusEl.textContent.trim() : "",
             notes: row.dataset.activityNotes || "",
             rowElement: row,
         };
     }
 
-    // Extract activity details from an agenda item in workspace/calendar_grid.html
+    // Read the agenda item rendered by workspace-activities.js.
     function readAgendaItemData(item) {
         const titleEl = item.querySelector("strong");
         const statusEl = item.querySelector(".status");
@@ -278,9 +711,10 @@
             categoryLabel: item.dataset.activityCategoryLabel || "",
             date: item.dataset.activityDate || parseAgendaDate(dayLabel, monthLabel),
             dateLabel: dayLabel,
-            difficulty: normalizeDifficulty(rawDiff) || rawDiff,
+            difficulty: rawDiff,
             difficultyLabel: formatDifficultyLabel(rawDiff),
             status: item.dataset.activityStatus || "scheduled",
+            previousStatus: item.dataset.prevStatus || "",
             statusLabel: statusEl ? statusEl.textContent.trim() : "",
             notes: item.dataset.activityNotes || "",
             agendaElement: item,
@@ -315,47 +749,9 @@
                 id: data.id,
                 previousStatus,
                 status: nextStatus,
+                rollbackStatus: previousStatus,
                 activity: data,
             });
-        }
-    }
-
-    // Update agenda list item in DOM after saving Edit Activity on Calendar
-    function updateAgendaItemFromEdit(item, payload) {
-        if (!item) return;
-        const categorySelect = document.getElementById("edit-category");
-        const categoryLabel =
-            categorySelect && categorySelect.selectedIndex > 0
-                ? categorySelect.options[categorySelect.selectedIndex].text.trim()
-                : item.dataset.activityCategoryLabel || payload.category;
-
-        const statusLabel = payload.status.replace("_", " ").replace(/^\w/, (c) => c.toUpperCase());
-
-        item.dataset.activityTitle = payload.title;
-        item.dataset.activityCategory = payload.category;
-        item.dataset.activityCategoryLabel = categoryLabel;
-        item.dataset.activityDifficulty = payload.difficulty;
-        item.dataset.activityDate = payload.date;
-        item.dataset.activityStatus = payload.status;
-        item.dataset.activityNotes = payload.notes;
-        item.classList.remove("is-completed");
-
-        const checkbox = item.querySelector("[data-agenda-checkbox]");
-        if (checkbox) checkbox.checked = false;
-
-        const titleEl = item.querySelector("strong");
-        if (titleEl) titleEl.textContent = payload.title;
-
-        const subEl = item.querySelector("small");
-        if (subEl) {
-            const existingTime = item.dataset.activityTime || "";
-            subEl.textContent = existingTime ? `${existingTime} · ${categoryLabel}` : categoryLabel;
-        }
-
-        const statusBadge = item.querySelector(".status");
-        if (statusBadge) {
-            statusBadge.className = `status status-${payload.status}`;
-            statusBadge.textContent = statusLabel;
         }
     }
 
@@ -364,6 +760,7 @@
         if (!modals.create || !createForm) return;
         createForm.reset();
         clearErrors(createForm);
+        clearCreateApiError();
         openDialog(modals.create, trigger);
         const titleInput = document.getElementById("create-title");
         if (titleInput) titleInput.focus();
@@ -406,14 +803,16 @@
         if (!modals.edit || !editForm || !activityData) return;
         activeActivity = activityData;
         clearErrors(editForm);
+        clearModalApiError(editForm, "edit");
 
         document.getElementById("edit-id").value = activityData.id || "";
         document.getElementById("edit-title").value = activityData.title || "";
         document.getElementById("edit-category").value = activityData.category || "";
         document.getElementById("edit-date").value = activityData.date || "";
-        document.getElementById("edit-difficulty").value = normalizeDifficulty(activityData.difficulty);
-        document.getElementById("edit-status").value =
-            activityData.status === "in_progress" ? "in_progress" : "scheduled";
+        document.getElementById("edit-difficulty").value = activityData.difficulty;
+        window.SideQuestActivityInteractions.setEditStatus(
+            document.getElementById("edit-status"), activityData.status
+        );
         document.getElementById("edit-notes").value = activityData.notes || "";
 
         openDialog(modals.edit, trigger);
@@ -425,6 +824,7 @@
     function openDeleteModal(row, trigger) {
         if (!modals.delete || !row) return;
         activeActivity = readRowData(row);
+        clearModalApiError(modals.delete, "delete");
         document.getElementById("delete-activity-title").textContent = activeActivity.title;
         openDialog(modals.delete, trigger);
     }
@@ -438,7 +838,19 @@
         setAgendaItemCompleted(item, checkbox.checked, true);
     });
 
-    // Global click delegation for Notifications, Create, Row Actions, Agenda View Details, and Modal Close buttons
+    if (window.SideQuestActivityInteractions) {
+        window.SideQuestActivityInteractions.createActionMenuController(document, (action, row, trigger) => {
+            if (!row) return;
+            window.SideQuestActivityInteractions.dispatchActivityAction(action, row, trigger, {
+                view: openViewModal,
+                edit: (activityRow, actionTrigger) =>
+                    openEditModal(readRowData(activityRow), actionTrigger),
+                delete: openDeleteModal,
+            });
+        });
+    }
+
+    // Global click delegation for Notifications, Create, Agenda View Details, and Modal Close buttons
     document.addEventListener("click", (event) => {
         const notificationsBtn = event.target.closest("[data-notifications-trigger]");
         if (notificationsBtn) {
@@ -484,17 +896,6 @@
         if (agendaViewBtn) {
             const item = agendaViewBtn.closest("[data-agenda-item]");
             if (item) openViewModal(item, agendaViewBtn);
-            return;
-        }
-
-        const actionBtn = event.target.closest("[data-activity-action]");
-        if (actionBtn) {
-            const row = actionBtn.closest(".activities-row");
-            if (!row) return;
-            const action = actionBtn.dataset.activityAction;
-            if (action === "view") openViewModal(row, actionBtn);
-            if (action === "edit") openEditModal(readRowData(row), actionBtn);
-            if (action === "delete") openDeleteModal(row, actionBtn);
             return;
         }
 
@@ -555,14 +956,20 @@
     if (viewToggleBtn) {
         viewToggleBtn.addEventListener("click", () => {
             if (!activeActivity) return;
-            const nextStatus = activeActivity.status === "completed" ? "scheduled" : "completed";
+            const rollbackStatus = activeActivity.status;
+            const previousStatus =
+                activeActivity.status === "completed"
+                    ? activeActivity.previousStatus || "scheduled"
+                    : activeActivity.status;
+            const nextStatus = activeActivity.status === "completed" ? previousStatus : "completed";
             if (activeActivity.agendaElement) {
                 setAgendaItemCompleted(activeActivity.agendaElement, nextStatus === "completed", false);
             }
             emit("onToggleComplete", "sidequest:activity-toggle-complete", {
                 id: activeActivity.id,
-                previousStatus: activeActivity.status,
+                previousStatus,
                 status: nextStatus,
+                rollbackStatus,
                 activity: activeActivity,
             });
             closeDialog(modals.view);
@@ -571,63 +978,164 @@
 
     // Create Form Submit
     if (createForm) {
-        createForm.addEventListener("submit", (event) => {
+        createForm.addEventListener("submit", async (event) => {
             event.preventDefault();
             if (!validateForm(createForm, ["title", "category", "date", "difficulty"])) return;
+            clearCreateApiError();
 
-            const difficulty = document.getElementById("create-difficulty").value;
+            const difficultyValue = document.getElementById("create-difficulty").value;
             const payload = {
                 title: document.getElementById("create-title").value.trim(),
                 category: document.getElementById("create-category").value,
-                date: document.getElementById("create-date").value,
-                difficulty,
-                difficultyLabel: formatDifficultyLabel(difficulty),
+                scheduled_date: document.getElementById("create-date").value,
+                difficulty: difficultyValue,
                 notes: document.getElementById("create-notes").value.trim(),
                 status: "scheduled",
             };
 
-            emit("onCreate", "sidequest:activity-create", payload);
-            closeDialog(modals.create);
+            const submitButton = createForm.querySelector('button[type="submit"]');
+            if (submitButton) submitButton.disabled = true;
+            try {
+                const created = await sendActivityRequest("/api/activities", "POST", payload);
+                const activity = activityFromApi(created);
+                const cached = cacheCreatedActivity(created);
+                synchronizeCreatedActivity(activity, formatDifficultyLabel(difficultyValue));
+                emit("onCreate", "sidequest:activity-create", activity);
+                closeDialog(modals.create);
+                if (window.SideQuestUI && typeof window.SideQuestUI.showToast === "function") {
+                    window.SideQuestUI.showToast({
+                        type: "success",
+                        title: "Activity created",
+                        message: cached
+                            ? `${created.title} was added to your activities.`
+                            : `${created.title} was created, but may not appear after navigating to another page.`,
+                    });
+                }
+            } catch (error) {
+                showCreateApiError(
+                    error instanceof Error ? error.message : "Could not create the activity. Try again."
+                );
+            } finally {
+                if (submitButton) submitButton.disabled = false;
+            }
         });
     }
 
     // Edit Form Submit
     if (editForm) {
-        editForm.addEventListener("submit", (event) => {
+        editForm.addEventListener("submit", async (event) => {
             event.preventDefault();
             if (!validateForm(editForm, ["title", "category", "date", "difficulty", "status"])) return;
+            clearModalApiError(editForm, "edit");
 
-            const difficulty = document.getElementById("edit-difficulty").value;
+            const difficultyValue = document.getElementById("edit-difficulty").value;
+            const activityId = document.getElementById("edit-id").value;
             const payload = {
-                id: document.getElementById("edit-id").value,
                 title: document.getElementById("edit-title").value.trim(),
                 category: document.getElementById("edit-category").value,
-                date: document.getElementById("edit-date").value,
-                difficulty,
-                difficultyLabel: formatDifficultyLabel(difficulty),
-                status: document.getElementById("edit-status").value,
+                scheduled_date: document.getElementById("edit-date").value,
+                difficulty: difficultyValue,
                 notes: document.getElementById("edit-notes").value.trim(),
             };
-
-            if (activeActivity && activeActivity.agendaElement) {
-                updateAgendaItemFromEdit(activeActivity.agendaElement, payload);
+            if (activeActivity.status !== "completed") {
+                payload.status = document.getElementById("edit-status").value;
             }
 
-            emit("onUpdate", "sidequest:activity-update", payload);
-            closeDialog(modals.edit);
+            const submitButton = editForm.querySelector('button[type="submit"]');
+            if (submitButton) submitButton.disabled = true;
+            try {
+                const updatedRaw = await sendActivityRequest(
+                    `/api/activities/${encodeURIComponent(activityId)}`,
+                    "PATCH",
+                    payload
+                );
+                const updated = activityFromApi(updatedRaw);
+                const cached = updateCachedActivity(updatedRaw);
+                removeRenderedActivity(activityId);
+                synchronizeCreatedActivity(updated, formatDifficultyLabel(difficultyValue));
+                emit("onUpdate", "sidequest:activity-update", updated);
+                closeDialog(modals.edit);
+                if (!cached) {
+                    showSyncWarning(
+                        "The activity was updated, but this page could not synchronize it across navigation."
+                    );
+                }
+            } catch (error) {
+                showModalApiError(
+                    editForm,
+                    "edit",
+                    error instanceof Error ? error.message : "Could not save the activity. Try again."
+                );
+            } finally {
+                if (submitButton) submitButton.disabled = false;
+            }
         });
     }
 
     // Delete Confirmation Submit
     const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
     if (confirmDeleteBtn) {
-        confirmDeleteBtn.addEventListener("click", () => {
+        confirmDeleteBtn.addEventListener("click", async () => {
             if (!activeActivity) return;
-            emit("onDelete", "sidequest:activity-delete", {
-                id: activeActivity.id,
-                activity: activeActivity,
-            });
-            closeDialog(modals.delete);
+            clearModalApiError(modals.delete, "delete");
+            confirmDeleteBtn.disabled = true;
+            try {
+                const deleted = await sendActivityRequest(
+                    `/api/activities/${encodeURIComponent(activeActivity.id)}`,
+                    "DELETE"
+                );
+                const cached = removeCachedActivity(deleted.id);
+                removeRenderedActivity(deleted.id);
+                emit("onDelete", "sidequest:activity-delete", {
+                    id: deleted.id,
+                    activity: deleted,
+                });
+                closeDialog(modals.delete);
+                if (!cached) {
+                    showSyncWarning(
+                        "The activity was deleted, but this page could not clear its saved navigation cache."
+                    );
+                }
+            } catch (error) {
+                showModalApiError(
+                    modals.delete,
+                    "delete",
+                    error instanceof Error ? error.message : "Could not delete the activity. Try again."
+                );
+            } finally {
+                confirmDeleteBtn.disabled = false;
+            }
+        });
+    }
+
+    if (window.SideQuestActivityInteractions) {
+        const handleActivityCompletion = window.SideQuestActivityInteractions.createCompletionHandler({
+            request: (activityId, _completed, detail) =>
+                window.SideQuestActivityInteractions.saveCompletion(
+                    sendActivityRequest, activityId, detail.status, detail.rollbackStatus
+                ),
+            onSuccess(saved) {
+                const activity = activityFromApi(saved);
+                updateCachedActivity(saved);
+                updateRenderedActivityStatus(activity);
+                if (typeof hooks.onUpdate === "function") hooks.onUpdate(activity);
+                document.dispatchEvent(
+                    new CustomEvent("sidequest:activity-update", {
+                        detail: { ...activity, completionChange: true },
+                    })
+                );
+                document.dispatchEvent(
+                    new CustomEvent("sidequest:activity-toggle-saved", {
+                        detail: { id: activity.id, status: activity.status, activity },
+                    })
+                );
+            },
+            onError(detail, error) {
+                rollbackActivityToggle(detail, error);
+            },
+        });
+        document.addEventListener("sidequest:activity-toggle-complete", (event) => {
+            handleActivityCompletion(event.detail || {});
         });
     }
 
@@ -647,6 +1155,9 @@
         },
         openDelete: openDeleteModal,
         openNotifications: openNotificationsModal,
+        renderActivities,
+        readCachedActivities: readCreatedActivities,
+        cacheActivityCollection,
         setNotifications(items = []) {
             const list = document.getElementById("notifications-list");
             if (!list) return;

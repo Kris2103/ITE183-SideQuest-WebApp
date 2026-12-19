@@ -2,20 +2,17 @@
 {% import "activities/sample.html" as sample %}
 {% set active_view = 'activities' %}
 {% set category = activity_category | default('') %}
-{# Member 3 replaces the sample rows and status totals with activity data. #}
-{% set rows = [] if empty_preview | default(false) else sample.activities %}
-{% set visible_rows = rows | selectattr('2', 'equalto', category) | list if category else rows %}
+{% set rows = [] %}
+{% set visible_rows = [] %}
 
 {% block title %}My Activities · SideQuest{% endblock %}
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/activities.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
-    <script src="{{ url_for('static', filename='js/activity-tabs.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/activities.js') }}" defer></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar-checklist.css') }}">
     <script src="{{ url_for('static', filename='js/calendar-checklist.js') }}" defer></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-filters.css') }}">
+    <script src="{{ url_for('static', filename='js/activity-request.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/activity-filters.js') }}" defer></script>
 {% endblock %}
 {% block workspace %}
@@ -25,7 +22,7 @@
         <p>Everything you need to do, in one place.</p>
     </header>
 
-    {# Category links support direct visits. The tab script handles clicks on this page. #}
+    {# Category links support direct visits; the filter script handles their requests. #}
     <div class="activities-toolbar workspace-create-toolbar">
         <nav class="activities-tabs" aria-label="Activity categories">
             {% for key, label in [('', 'All Activities')] + (sample.categories.items() | list) %}
@@ -47,19 +44,18 @@
         </dl>
     </section>
 
-    <section class="core-card" aria-labelledby="activity-list-title">
+    <section class="core-card" aria-labelledby="activity-list-title" data-activities-region aria-busy="true">
         <header class="core-heading">
             <h2 id="activity-list-title">Your activities</h2>
             <p>Review deadlines, categories and progress at a glance.</p>
         </header>
 
-        {# Member 3 connects these controls to search and filtering. #}
         <div class="activities-filters">
             <div class="field activities-search">
                 <label for="activity-search">Search activities</label>
                 <div class="activities-search-box">
                     <img class="ui-icon" src="{{ url_for('static', filename='images/search.svg') }}" alt="">
-                    <input class="field-control" id="activity-search" type="search" placeholder="Title or description" maxlength="100">
+                    <input class="field-control" id="activity-search" type="search" placeholder="Search by title" maxlength="100">
                 </div>
             </div>
             <div class="field">
@@ -75,11 +71,15 @@
             </div>
             <div class="field"><label for="activity-from">Due from</label><input class="field-control" id="activity-from" type="date"></div>
             <div class="field"><label for="activity-to">Due to</label><input class="field-control" id="activity-to" type="date"></div>
-            <button type="button" class="button button--secondary" aria-disabled="true">Apply filters</button>
+            <button type="button" class="button button--secondary">Apply filters</button>
         </div>
 
+        <div class="empty-state" data-activities-loading role="status" aria-live="polite">
+            <h3>Loading activities</h3>
+            <p>Fetching your activities…</p>
+        </div>
         {% include "activities/rows.html" %}
-        <div class="empty-state" data-category-empty{% if visible_rows %} hidden{% endif %}><h3>No activities to show</h3><p>Activities will appear here when you add them to this view.</p></div>
+        <div class="empty-state" data-category-empty hidden><h3>No activities to show</h3><p>Activities will appear here when you add them to this view.</p></div>
         <p class="visually-hidden" role="status" data-category-announcement></p>
     </section>
 </div>
@@ -88,6 +88,7 @@
 
 <dialog id="create-activity-modal" class="sq-modal" aria-labelledby="create-modal-title">
     <form id="create-activity-form" class="sq-modal-card" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="sq-modal-header">
             <div class="sq-modal-heading">
                 <h2 id="create-modal-title">Create activity</h2>
@@ -124,11 +125,9 @@
                 <label for="create-difficulty">Difficulty <span class="sq-req">*</span></label>
                 <select class="field-control" id="create-difficulty" name="difficulty" required>
                     <option value="">Select difficulty</option>
-                    <option value="1">Very easy · 1 / 5</option>
-                    <option value="2">Easy · 2 / 5</option>
-                    <option value="3">Moderate · 3 / 5</option>
-                    <option value="4">Hard · 4 / 5</option>
-                    <option value="5">Very hard · 5 / 5</option>
+                    {% for difficulty in difficulties %}
+                    <option value="{{ difficulty }}">{{ difficulty | capitalize }}</option>
+                    {% endfor %}
                 </select>
                 <span class="sq-error" data-error-for="difficulty"></span>
             </div>
@@ -186,19 +185,17 @@
                 <label for="edit-difficulty">Difficulty <span class="sq-req">*</span></label>
                 <select class="field-control" id="edit-difficulty" name="difficulty" required>
                     <option value="">Select difficulty</option>
-                    <option value="1">Very easy · 1 / 5</option>
-                    <option value="2">Easy · 2 / 5</option>
-                    <option value="3">Moderate · 3 / 5</option>
-                    <option value="4">Hard · 4 / 5</option>
-                    <option value="5">Very hard · 5 / 5</option>
+                    {% for difficulty in difficulties %}
+                    <option value="{{ difficulty }}">{{ difficulty | capitalize }}</option>
+                    {% endfor %}
                 </select>
                 <span class="sq-error" data-error-for="difficulty"></span>
             </div>
 
-            {# Completed is intentionally excluded from the editable status dropdown #}
             <div class="field">
                 <label for="edit-status">Status <span class="sq-req">*</span></label>
                 <select class="field-control" id="edit-status" name="status" required>
+                    <option value="completed" hidden disabled>Completed</option>
                     <option value="scheduled">Scheduled</option>
                     <option value="in_progress">In progress</option>
                 </select>

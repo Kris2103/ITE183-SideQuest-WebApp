@@ -1,45 +1,51 @@
 {% extends "workspace/layout.html" %}
 {% set active_view = 'calendar' %}
-{% import "workspace/calendar_sample.html" as sample %}
-{% from "workspace/calendar_grid.html" import agenda, grid, legend %}
+{% from "workspace/calendar_grid.html" import grid, legend %}
 
 {% block title %}Calendar · SideQuest{% endblock %}
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
-    <script src="{{ url_for('static', filename='js/activities.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/workspace-activities.js') }}" defer></script>
 {% endblock %}
 {% block workspace %}
-<div class="planner-page">
+<div class="planner-page"
+    data-workspace-activity-view="calendar"
+    data-today="{{ calendar_today.isoformat() }}"
+    data-timezone="{{ calendar_timezone }}"
+    data-calendar-year="{{ calendar_year }}"
+    data-calendar-month="{{ calendar_month }}">
     <header>
         <h1>Calendar</h1>
         <p>Plan your classes, commitments and personal adventures.</p>
     </header>
+    <p data-workspace-activity-status role="status" aria-live="polite">Loading activities...</p>
+    <p data-workspace-activity-error role="alert" hidden></p>
     <section class="core-card">
         <div class="planner-heading">
-            <h2>{{ sample.month_label }}</h2>
-            {# Member 3 connects month and day navigation. Member 2 opens the Create activity dialog. #}
+            <h2 data-calendar-month-label>{{ calendar_month_label }}</h2>
             <div class="calendar-actions" aria-label="Calendar controls" role="group">
-                <button type="button" class="button button--secondary" aria-label="Previous month" disabled>‹</button>
-                <button type="button" class="button button--secondary" aria-label="Next month" disabled>›</button>
-                <button type="button" class="button button--secondary" disabled>Today</button>
+                <button type="button" class="button button--secondary" aria-label="Previous month" data-calendar-month-step="-1">‹</button>
+                <button type="button" class="button button--secondary" aria-label="Next month" data-calendar-month-step="1">›</button>
+                <button type="button" class="button button--secondary" data-calendar-today>Today</button>
                 <button type="button" class="button workspace-create-action"><span aria-hidden="true">+</span> Create activity</button>
             </div>
         </div>
         {{ legend() }}
-        {{ grid(sample.selected) }}
+        {{ grid(calendar_weeks, calendar_month_label, calendar_today, calendar_today) }}
+        <p data-calendar-month-empty hidden>No activities scheduled this month.</p>
     </section>
-    {# Show the fictional agenda for the selected date. #}
     <section class="core-card" id="selected-day">
-        <h2>Friday, December 4</h2>
-        {{ agenda(sample.entries[sample.selected], show_details=true) }}
+        <h2 data-calendar-agenda-heading>{{ calendar_today.strftime('%A, %B') }} {{ calendar_today.day }}</h2>
+        <ul class="calendar-entries" data-calendar-agenda-list></ul>
+        <p data-calendar-agenda-empty hidden>No activities scheduled for this day.</p>
     </section>
 </div>
 
 {# Member 2: Create Activity, View Details, and Edit Activity Modals #}
 <dialog id="create-activity-modal" class="sq-modal" aria-labelledby="create-modal-title">
     <form id="create-activity-form" class="sq-modal-card" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="sq-modal-header">
             <div class="sq-modal-heading">
                 <h2 id="create-modal-title">Create activity</h2>
@@ -59,9 +65,9 @@
                 <label for="create-category">Category <span class="sq-req">*</span></label>
                 <select class="field-control" id="create-category" name="category" required>
                     <option value="">Select category</option>
-                    {% for key, label in sample.categories.items() %}
-                    <option value="{{ key }}">{{ label }}</option>
-                    {% endfor %}
+                    <option value="academics">Academics</option>
+                    <option value="extracurriculars">Extracurriculars</option>
+                    <option value="sidequests">Sidequests</option>
                 </select>
                 <span class="sq-error" data-error-for="category"></span>
             </div>
@@ -76,11 +82,9 @@
                 <label for="create-difficulty">Difficulty <span class="sq-req">*</span></label>
                 <select class="field-control" id="create-difficulty" name="difficulty" required>
                     <option value="">Select difficulty</option>
-                    <option value="1">Very easy · 1 / 5</option>
-                    <option value="2">Easy · 2 / 5</option>
-                    <option value="3">Moderate · 3 / 5</option>
-                    <option value="4">Hard · 4 / 5</option>
-                    <option value="5">Very hard · 5 / 5</option>
+                    {% for difficulty in difficulties %}
+                    <option value="{{ difficulty }}">{{ difficulty | capitalize }}</option>
+                    {% endfor %}
                 </select>
                 <span class="sq-error" data-error-for="difficulty"></span>
             </div>
@@ -167,9 +171,9 @@
                 <label for="edit-category">Category <span class="sq-req">*</span></label>
                 <select class="field-control" id="edit-category" name="category" required>
                     <option value="">Select category</option>
-                    {% for key, label in sample.categories.items() %}
-                    <option value="{{ key }}">{{ label }}</option>
-                    {% endfor %}
+                    <option value="academics">Academics</option>
+                    <option value="extracurriculars">Extracurriculars</option>
+                    <option value="sidequests">Sidequests</option>
                 </select>
                 <span class="sq-error" data-error-for="category"></span>
             </div>
@@ -184,19 +188,17 @@
                 <label for="edit-difficulty">Difficulty <span class="sq-req">*</span></label>
                 <select class="field-control" id="edit-difficulty" name="difficulty" required>
                     <option value="">Select difficulty</option>
-                    <option value="1">Very easy · 1 / 5</option>
-                    <option value="2">Easy · 2 / 5</option>
-                    <option value="3">Moderate · 3 / 5</option>
-                    <option value="4">Hard · 4 / 5</option>
-                    <option value="5">Very hard · 5 / 5</option>
+                    {% for difficulty in difficulties %}
+                    <option value="{{ difficulty }}">{{ difficulty | capitalize }}</option>
+                    {% endfor %}
                 </select>
                 <span class="sq-error" data-error-for="difficulty"></span>
             </div>
 
-            {# Completed is intentionally excluded from the editable status dropdown #}
             <div class="field">
                 <label for="edit-status">Status <span class="sq-req">*</span></label>
                 <select class="field-control" id="edit-status" name="status" required>
+                    <option value="completed" hidden disabled>Completed</option>
                     <option value="scheduled">Scheduled</option>
                     <option value="in_progress">In progress</option>
                 </select>
