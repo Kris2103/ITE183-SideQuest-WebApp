@@ -10,7 +10,7 @@ from app import create_app, db
 
 SUPABASE_SETTINGS = {
     "TESTING": True,
-    "SUPABASE_URL": "https://zsupabase.co",
+    "SUPABASE_URL": "https://sidequest.example.invalid",
     "SUPABASE_KEY": "sb_publishable",
 }
 
@@ -29,16 +29,16 @@ class DatabaseConfigurationTests(unittest.TestCase):
         with patch.dict(
             os.environ,
             {
-                "SUPABASE_URL": "https://supabase.co",
-                "SUPABASE_KEY": "sb_publishableL",
-                "SESSION_DATABASE_URL": "postgresql.com",
+                "SUPABASE_URL": "https://sidequest.example.invalid",
+                "SUPABASE_KEY": "sb_publishable",
+                "SESSION_DATABASE_URL": "postgresql://localhost/sidequest_test",
             },
         ):
             app = create_app({"TESTING": True})
 
-        self.assertEqual(app.config["SUPABASE_URL"], "https://supabase.co")
+        self.assertEqual(app.config["SUPABASE_URL"], "https://sidequest.example.invalid")
         self.assertEqual(app.config["SUPABASE_KEY"], "sb_publishable")
-        self.assertEqual(app.config["SESSION_DATABASE_URL"], "postgresql://postgres.com")
+        self.assertEqual(app.config["SESSION_DATABASE_URL"], "postgresql://localhost/sidequest_test")
         self.assertTrue(app.extensions["sidequest_db"]["configured"])
 
     def test_app_starts_without_supabase_settings(self):
@@ -83,7 +83,7 @@ class DatabaseClientTests(unittest.TestCase):
         self.create_client.assert_called_once()
         url, key = self.create_client.call_args.args
         options = self.create_client.call_args.kwargs["options"]
-        self.assertEqual(url, "https://supabase.co")
+        self.assertEqual(url, "https://sidequest.example.invalid")
         self.assertEqual(key, "sb_publishable")
         self.assertEqual(options.headers["Authorization"], "Bearer user-token")
         self.assertFalse(options.persist_session)
