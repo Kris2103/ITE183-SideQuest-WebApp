@@ -62,6 +62,15 @@
     --card-padding: var(--space-4);
 }
 
+:root[data-theme="cozy"] {
+    --bg: #f6efe6;
+    --surface: #fffbf6;
+    --border: #e5d8c8;
+    --text: #3a2b20;
+    --muted: #7b6656;
+    --accent: #7a5234;
+}
+
 /* Give desktop layouts more room and keep mobile form text larger. */
 @media (min-width: 51.25rem) {
     :root {

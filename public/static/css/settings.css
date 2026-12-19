@@ -1,15 +1,6 @@
 /* Profile & Settings Page Layout + Theme Picker, Decorations, Preferences & Avatar Fix */
 
-/* Cozy & Dark Theme Surface Tokens */
-:root[data-theme="cozy"] {
-    --bg: #f6efe6;
-    --surface: #fffbf6;
-    --border: #e5d8c8;
-    --text: #3a2b20;
-    --muted: #7b6656;
-    --accent: #7a5234;
-}
-
+/* Dark Theme Surface Tokens */
 :root[data-theme="dark"] {
     --bg: #101814;
     --surface: #17211c;
