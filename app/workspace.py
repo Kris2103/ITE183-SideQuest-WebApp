@@ -12,6 +12,7 @@ Implementation status: Signed-in page routes ready (#15). Pages still render lay
 
 from flask import Blueprint, render_template, url_for
 
+from app import dates
 from app.sessions import login_required
 
 
@@ -36,16 +37,31 @@ def _render(key, **context):
     return render_template(PAGES[key][1], active_view=key, **context)
 
 
+def _calendar_context():
+    timezone = dates.get_profile_timezone()
+    today = dates.current_date(timezone.key)
+    grid_dates = dates.calendar_grid_dates(today.year, today.month)
+    return {
+        "calendar_today": today,
+        "calendar_year": today.year,
+        "calendar_month": today.month,
+        "calendar_month_label": today.strftime("%B %Y"),
+        "calendar_weeks": tuple(
+            tuple(grid_dates[offset : offset + 7]) for offset in range(0, len(grid_dates), 7)
+        ),
+    }
+
+
 @bp.get("/overview")
 @login_required
 def overview():
-    return _render("overview")
+    return _render("overview", **_calendar_context())
 
 
 @bp.get("/calendar")
 @login_required
 def calendar():
-    return _render("calendar")
+    return _render("calendar", **_calendar_context())
 
 
 @bp.get("/activities")

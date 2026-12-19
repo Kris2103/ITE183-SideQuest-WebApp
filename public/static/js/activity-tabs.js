@@ -60,6 +60,14 @@
     document.addEventListener("sidequest:activity-create", (event) => {
         syncCreatedRow(event.detail && event.detail.id);
     });
+    document.addEventListener("sidequest:activities-loaded", () => {
+        rows.splice(
+            0,
+            rows.length,
+            ...document.querySelectorAll(".activities-list [data-activity-category]")
+        );
+        selectCategory(new URLSearchParams(location.search).get("category") || "");
+    });
     document.addEventListener("sidequest:activity-update", (event) => {
         syncCreatedRow(event.detail && event.detail.id);
     });

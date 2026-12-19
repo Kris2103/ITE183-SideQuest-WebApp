@@ -93,6 +93,15 @@
     }
 
     function detectNonTableLayout() {
+        const activityList = document.querySelector(".activities-list");
+        if (activityList) {
+            return {
+                table: null,
+                container: activityList,
+                rows: Array.from(activityList.querySelectorAll(".activities-row:not(.activities-column-head)")),
+            };
+        }
+
         // Find action buttons ("View details") to reliably trace the row elements & their parent list
         const actionTriggers = Array.from(document.querySelectorAll("button, a")).filter(
             (el) => (el.textContent || "").trim().toLowerCase() === "view details"
@@ -159,8 +168,6 @@
               }
               return true;
           });
-
-    if (!allRows.length) return;
 
     /* ---------- Locate Filter Controls ---------- */
     function findControlByLabel(keywords, tagSelector) {
@@ -392,6 +399,7 @@
     function syncRowVisualState(row, status) {
         const isDone = status === "completed";
         row.dataset.status = status;
+        row.dataset.activityStatus = status;
         row.classList.toggle("is-completed", isDone);
 
         const badge = findStatusBadgeEl(row);
@@ -503,6 +511,7 @@
     }
 
     function toggleRowCompletion(record, checked) {
+        const rollbackStatus = record.status;
         if (checked) {
             if (record.status !== "completed") {
                 record.previousStatus = record.status;
@@ -526,6 +535,7 @@
             status: record.status,
             previousStatus: record.previousStatus,
             completed: record.status === "completed",
+            rollbackStatus,
         };
 
         if (typeof hooks.onToggleComplete === "function") {
@@ -547,6 +557,13 @@
     errorEl.setAttribute("role", "alert");
     errorEl.hidden = true;
     (applyBtn.closest("div") || filterForm || applyBtn).insertAdjacentElement("afterend", errorEl);
+    const loadingEl = document.querySelector("[data-activities-loading]");
+    const activitiesRegion = document.querySelector("[data-activities-region]");
+
+    function setLoading(isLoading) {
+        if (loadingEl) loadingEl.hidden = !isLoading;
+        if (activitiesRegion) activitiesRegion.setAttribute("aria-busy", String(isLoading));
+    }
 
     const metaBar = document.createElement("div");
     metaBar.className = "sq-filter-meta-bar";
@@ -722,7 +739,7 @@
         return sorted;
     }
 
-    function applyFilters({ silent = false, updateUrlParams = true } = {}) {
+    function applyLocalFilters({ silent = false, updateUrlParams = true } = {}) {
         const filters = readFilterState();
         const fromKey = parseDateToKey(filters.dueFrom);
         const toKey = parseDateToKey(filters.dueTo);
@@ -744,6 +761,9 @@
         });
 
         const sortedMatches = sortRecords(matched, filters.sort);
+        const hasActiveFilter = Boolean(
+            filters.category || filters.q || filters.status || filters.dueFrom || filters.dueTo
+        );
         const matchedSet = new Set(sortedMatches.map((rec) => rec.row));
 
         rowRecords.forEach((rec) => {
@@ -760,18 +780,19 @@
         });
         rowsContainer.appendChild(emptyNode);
 
-        if (sortedMatches.length === 0) {
+        const defaultEmptyState = document.querySelector("[data-category-empty]");
+        if (sortedMatches.length === 0 && (rowRecords.length > 0 || hasActiveFilter)) {
             renderNoResultsState();
             emptyNode.hidden = false;
         } else {
             emptyNode.hidden = true;
         }
+        if (defaultEmptyState) {
+            defaultEmptyState.hidden =
+                sortedMatches.length > 0 || rowRecords.length > 0 || hasActiveFilter;
+        }
 
         updateSummaryCounts(sortedMatches);
-
-        const hasActiveFilter = Boolean(
-            filters.category || filters.q || filters.status || filters.dueFrom || filters.dueTo
-        );
 
         clearBtn.hidden = !hasActiveFilter;
         metaBar.hidden = !hasActiveFilter && sortedMatches.length === rowRecords.length;
@@ -804,7 +825,77 @@
         }
     }
 
-    function clearFilters() {
+    const activityRequests = window.SideQuestActivityRequests.createController(window.fetch.bind(window));
+
+    async function applyFilters({ silent = false, updateUrlParams = true } = {}) {
+        const filters = readFilterState();
+        const fromKey = parseDateToKey(filters.dueFrom);
+        const toKey = parseDateToKey(filters.dueTo);
+        if (fromKey !== null && toKey !== null && fromKey > toKey) {
+            activityRequests.invalidate();
+            setLoading(false);
+            showDateError('"Due from" date cannot be later than "Due to" date.');
+            return false;
+        }
+        clearDateError();
+        errorEl.hidden = true;
+
+        const params = new URLSearchParams();
+        if (filters.q) params.set("q", filters.q);
+        if (filters.category) params.set("category", filters.category);
+        if (filters.status) params.set("status", filters.status);
+        if (filters.dueFrom) params.set("date_from", filters.dueFrom);
+        if (filters.dueTo) params.set("date_to", filters.dueTo);
+
+        const query = params.toString();
+        const result = await activityRequests.load(
+            `/api/activities${query ? `?${query}` : ""}`,
+            {
+                onLoading: setLoading,
+                onSuccess(activities) {
+                    if (!window.ActivityModals || typeof window.ActivityModals.renderActivities !== "function") {
+                        throw new Error("Activity display is not available on this page.");
+                    }
+
+                    if (
+                        !filters.q &&
+                        !filters.category &&
+                        !filters.status &&
+                        !filters.dueFrom &&
+                        !filters.dueTo &&
+                        !window.ActivityModals.cacheActivityCollection(activities)
+                    ) {
+                        if (window.SideQuestUI && typeof window.SideQuestUI.showToast === "function") {
+                            window.SideQuestUI.showToast({
+                                type: "warning",
+                                title: "Activity sync limited",
+                                message: "Calendar and overview may not reflect all activities on navigation.",
+                            });
+                        }
+                    }
+                    window.ActivityModals.renderActivities(activities);
+                    rowRecords.splice(0, rowRecords.length);
+                    activities.forEach(registerActivityRow);
+                    applyLocalFilters({ silent, updateUrlParams });
+                },
+                onError(error) {
+                    errorEl.textContent =
+                        error instanceof Error ? error.message : "Could not load activities. Try again.";
+                    errorEl.hidden = false;
+                    if (window.SideQuestUI && typeof window.SideQuestUI.showToast === "function") {
+                        window.SideQuestUI.showToast({
+                            type: "error",
+                            title: "Activity search unavailable",
+                            message: errorEl.textContent,
+                        });
+                    }
+                },
+            }
+        );
+        return result.status === "success";
+    }
+
+    async function clearFilters() {
         activeCategory = "";
         syncActiveTabUI("");
         if (searchInput) searchInput.value = "";
@@ -814,10 +905,10 @@
         if (dueToInput) dueToInput.value = "";
         clearDateError();
 
-        applyFilters({ silent: true, updateUrlParams: true });
+        const applied = await applyFilters({ silent: true, updateUrlParams: true });
         if (typeof hooks.onClearFilters === "function") hooks.onClearFilters();
 
-        if (window.SideQuestUI && typeof window.SideQuestUI.showToast === "function") {
+        if (applied && window.SideQuestUI && typeof window.SideQuestUI.showToast === "function") {
             window.SideQuestUI.showToast({
                 type: "info",
                 title: "Filters cleared",
@@ -881,6 +972,11 @@
         const title = titleEl ? titleEl.textContent.trim() : activity.title;
         const description = row.querySelector(".activities-name p")?.textContent.trim() || "";
         const difficulty = String(activity.difficulty || "").toLowerCase();
+        const status = normalizeStatus(activity.status) || "scheduled";
+        const previousStatus =
+            status === "completed"
+                ? normalizeStatus(activity.previous_status) || "scheduled"
+                : status;
         const record = {
             row,
             id: String(activity.id),
@@ -889,13 +985,26 @@
             category: normalizeCategory(activity.category),
             dateKey: parseDateToKey(activity.scheduled_date),
             difficultyRank: DIFFICULTY_ORDER[difficulty] || 0,
-            status: normalizeStatus(activity.status) || "scheduled",
-            previousStatus: "scheduled",
+            status,
+            previousStatus,
             origIndex: rowRecords.length,
         };
         row.dataset.sqOrigIndex = String(record.origIndex);
         row.dataset.sqActivityRow = "true";
         row.dataset.sqTitleText = title;
+        row.dataset.previousStatus = previousStatus;
+        const checkbox = row.querySelector('input[type="checkbox"]');
+        if (checkbox) {
+            checkbox.disabled = false;
+            checkbox.checked = status === "completed";
+            checkbox.setAttribute(
+                "aria-label",
+                status === "completed"
+                    ? `Undo completion for ${title}`
+                    : `Mark ${title} as completed`
+            );
+            checkbox.addEventListener("change", () => toggleRowCompletion(record, checkbox.checked));
+        }
         rowRecords.push(record);
     }
 
@@ -921,17 +1030,25 @@
         }
         applyFilters({ silent: true, updateUrlParams: false });
     });
+    document.addEventListener("sidequest:activity-toggle-rollback", (event) => {
+        const detail = event.detail || {};
+        const record = rowRecords.find((item) => item.id === String(detail.id || ""));
+        if (!record) return;
+        record.status = normalizeStatus(detail.status) || "scheduled";
+        if (record.status !== "completed") record.previousStatus = record.status;
+        else if (detail.previousStatus) record.previousStatus = detail.previousStatus;
+        record.row.dataset.previousStatus = record.previousStatus;
+        syncRowVisualState(record.row, record.status);
+        updateSummaryCounts(getVisibleRecords());
+        applyLocalFilters({ silent: true, updateUrlParams: false });
+    });
 
     /* ---------- Initial Sync ---------- */
     syncControlsFromUrl();
     syncActiveTabUI(activeCategory);
 
-    const initParams = new URLSearchParams(window.location.search);
-    if (["category", "q", "status", "sort", "due_from", "due_to"].some((k) => initParams.has(k))) {
-        applyFilters({ silent: true, updateUrlParams: false });
-    } else {
-        updateSummaryCounts(rowRecords);
-    }
+    updateSummaryCounts(rowRecords);
+    applyFilters({ silent: true, updateUrlParams: false });
 
     // Public API for Member 4 backend integration
     window.ActivityFilters = {

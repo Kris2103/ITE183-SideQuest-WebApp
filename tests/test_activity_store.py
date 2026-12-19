@@ -1,15 +1,20 @@
 import unittest
+from datetime import datetime
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from zoneinfo import ZoneInfo
+from unittest.mock import MagicMock, call, patch
 
 from app.activity_store import (
     ActivityDatabaseError,
+    ActivityConflictError,
     ActivityNotFoundError,
     ActivityValidationError,
+    complete_activity,
     create_activity,
     delete_activity,
     get_activity,
     list_activities,
+    undo_activity_completion,
     update_activity,
 )
 
@@ -29,6 +34,9 @@ class SupabaseChain:
         self.table.return_value = self.query
         self.query.select.return_value = self.query
         self.query.order.return_value = self.query
+        self.query.ilike.return_value = self.query
+        self.query.gte.return_value = self.query
+        self.query.lte.return_value = self.query
         self.query.limit.return_value = self.query
         self.query.eq.return_value = self.query
         self.query.insert.return_value = self.query
@@ -67,6 +75,49 @@ class ActivityStoreTests(unittest.TestCase):
 
         with self.assertRaises(ActivityDatabaseError):
             list_activities(chain.client)
+
+    def test_list_activities_applies_combined_filters(self):
+        chain = SupabaseChain([])
+
+        list_activities(
+            chain.client,
+            search="  chapter ",
+            category="academics",
+            status="in_progress",
+            date_from="2026-12-01",
+            date_to="2026-12-31",
+        )
+
+        chain.query.ilike.assert_called_once_with("title", "%chapter%")
+        chain.query.eq.assert_any_call("category", "academics")
+        chain.query.eq.assert_any_call("status", "in_progress")
+        chain.query.gte.assert_called_once_with("scheduled_date", "2026-12-01")
+        chain.query.lte.assert_called_once_with("scheduled_date", "2026-12-31")
+
+    def test_list_activities_escapes_search_wildcards(self):
+        chain = SupabaseChain([])
+
+        list_activities(chain.client, search=r"100%_done")
+
+        chain.query.ilike.assert_called_once_with("title", r"%100\%\_done%")
+
+    def test_list_activities_rejects_invalid_filters(self):
+        invalid_filters = (
+            lambda: list_activities(MagicMock(), category="chores"),
+            lambda: list_activities(MagicMock(), status="deleted"),
+            lambda: list_activities(MagicMock(), date_from="2026-02-30"),
+            lambda: list_activities(MagicMock(), date_to="12/31/2026"),
+            lambda: list_activities(
+                MagicMock(),
+                date_from="2026-12-20",
+                date_to="2026-12-19",
+            ),
+            lambda: list_activities(MagicMock(), search="x" * 101),
+        )
+        for invalid_filter in invalid_filters:
+            with self.subTest(invalid_filter=invalid_filter):
+                with self.assertRaises(ActivityValidationError):
+                    invalid_filter()
 
     def test_get_activity_returns_owned_activity(self):
         chain = SupabaseChain([{"id": ACTIVITY_ID, "title": "Review"}])
@@ -124,7 +175,10 @@ class ActivityStoreTests(unittest.TestCase):
         chain.query.update.assert_called_once_with(
             {"title": "Changed", "status": "in_progress"}
         )
-        chain.query.eq.assert_called_once_with("id", ACTIVITY_ID)
+        self.assertEqual(
+            chain.query.eq.call_args_list,
+            [call("id", ACTIVITY_ID), call("id", ACTIVITY_ID)],
+        )
         self.assertEqual(row["title"], "Changed")
 
     def test_update_activity_replace_requires_full_editable_payload(self):
@@ -225,6 +279,33 @@ class ActivityStoreTests(unittest.TestCase):
                         MagicMock(),
                     )
 
+    def test_completion_metadata_and_completed_status_cannot_be_set_by_crud(self):
+        for field, value in (
+            ("completed_at", "2026-12-19T15:00:00+08:00"),
+            ("previous_status", "scheduled"),
+        ):
+            with self.subTest(field=field):
+                with self.assertRaises(ActivityValidationError):
+                    update_activity(ACTIVITY_ID, {field: value}, MagicMock())
+        with self.assertRaises(ActivityValidationError):
+            update_activity(ACTIVITY_ID, {"status": "completed"}, MagicMock())
+
+    def test_crud_cannot_change_completed_status_without_undo(self):
+        chain = SupabaseChain(
+            [
+                {
+                    "id": ACTIVITY_ID,
+                    "status": "completed",
+                    "previous_status": "scheduled",
+                    "completed_at": "2026-12-19T15:00:00+08:00",
+                }
+            ]
+        )
+
+        with self.assertRaises(ActivityConflictError):
+            update_activity(ACTIVITY_ID, {"status": "scheduled"}, chain.client)
+        chain.query.update.assert_not_called()
+
     def test_update_rejects_empty_payload(self):
         with self.assertRaises(ActivityValidationError):
             update_activity(ACTIVITY_ID, {}, MagicMock())
@@ -244,6 +325,132 @@ class ActivityStoreTests(unittest.TestCase):
             with self.subTest(operation=operation):
                 with self.assertRaises(ActivityDatabaseError):
                     operation()
+
+    def test_completion_preserves_each_active_status_and_uses_profile_timezone(self):
+        for status in ("scheduled", "in_progress"):
+            with self.subTest(previous_status=status):
+                active = {"id": ACTIVITY_ID, "status": status}
+                completed = {
+                    "id": ACTIVITY_ID,
+                    "status": "completed",
+                    "previous_status": status,
+                    "completed_at": "2026-12-19T15:00:00+08:00",
+                }
+                chain = SupabaseChain([active])
+                chain.query.execute.side_effect = [
+                    response([active]),
+                    response([completed]),
+                ]
+
+                with patch(
+                    "app.activity_store.dates.get_profile_timezone",
+                    return_value=ZoneInfo("Asia/Manila"),
+                ) as get_timezone:
+                    row = complete_activity(ACTIVITY_ID, chain.client)
+
+                update_payload = chain.query.update.call_args.args[0]
+                self.assertEqual(update_payload["status"], "completed")
+                self.assertEqual(update_payload["previous_status"], status)
+                self.assertEqual(
+                    datetime.fromisoformat(update_payload["completed_at"]).utcoffset().total_seconds(),
+                    8 * 60 * 60,
+                )
+                chain.query.eq.assert_any_call("status", status)
+                get_timezone.assert_called_once_with(chain.client)
+                self.assertEqual(row, completed)
+
+    def test_undo_completion_restores_each_active_status_and_clears_metadata(self):
+        for previous_status in ("scheduled", "in_progress"):
+            with self.subTest(previous_status=previous_status):
+                completed = {
+                    "id": ACTIVITY_ID,
+                    "status": "completed",
+                    "previous_status": previous_status,
+                    "completed_at": "2026-12-19T15:00:00+08:00",
+                }
+                restored = {
+                    "id": ACTIVITY_ID,
+                    "status": previous_status,
+                    "previous_status": None,
+                    "completed_at": None,
+                }
+                chain = SupabaseChain([completed])
+                chain.query.execute.side_effect = [
+                    response([completed]),
+                    response([restored]),
+                ]
+
+                row = undo_activity_completion(ACTIVITY_ID, chain.client)
+
+                chain.query.update.assert_called_once_with(
+                    {
+                        "status": previous_status,
+                        "previous_status": None,
+                        "completed_at": None,
+                    }
+                )
+                chain.query.eq.assert_any_call("previous_status", previous_status)
+                self.assertEqual(row, restored)
+
+    def test_completion_and_undo_reject_invalid_ids(self):
+        for operation in (complete_activity, undo_activity_completion):
+            with self.subTest(operation=operation):
+                with self.assertRaises(ActivityValidationError):
+                    operation("not-a-uuid", MagicMock())
+
+    def test_completion_and_undo_return_not_found(self):
+        for operation in (complete_activity, undo_activity_completion):
+            with self.subTest(operation=operation):
+                with self.assertRaises(ActivityNotFoundError):
+                    operation(ACTIVITY_ID, SupabaseChain([]).client)
+
+    def test_completion_and_undo_wrap_database_errors(self):
+        for operation in (complete_activity, undo_activity_completion):
+            with self.subTest(operation=operation):
+                chain = SupabaseChain([])
+                chain.query.execute.side_effect = RuntimeError("database unavailable")
+                with self.assertRaises(ActivityDatabaseError):
+                    operation(ACTIVITY_ID, chain.client)
+
+    def test_completion_is_idempotent_for_completed_activity(self):
+        already_completed = {
+            "id": ACTIVITY_ID,
+            "status": "completed",
+            "previous_status": "in_progress",
+            "completed_at": "2026-12-19T15:00:00+08:00",
+        }
+        chain = SupabaseChain([already_completed])
+
+        row = complete_activity(ACTIVITY_ID, chain.client)
+
+        chain.query.update.assert_not_called()
+        self.assertEqual(row, already_completed)
+
+    def test_undo_is_idempotent_for_active_activity(self):
+        active = {"id": ACTIVITY_ID, "status": "in_progress"}
+        chain = SupabaseChain([active])
+
+        row = undo_activity_completion(ACTIVITY_ID, chain.client)
+
+        chain.query.update.assert_not_called()
+        self.assertEqual(row, active)
+
+    def test_completion_conflict_does_not_overwrite_newer_status(self):
+        active = {"id": ACTIVITY_ID, "status": "scheduled"}
+        changed = {"id": ACTIVITY_ID, "status": "in_progress"}
+        chain = SupabaseChain([active])
+        chain.query.execute.side_effect = [
+            response([active]),
+            response([]),
+            response([changed]),
+        ]
+
+        with patch(
+            "app.activity_store.dates.get_profile_timezone",
+            return_value=ZoneInfo("Asia/Manila"),
+        ):
+            with self.assertRaises(ActivityConflictError):
+                complete_activity(ACTIVITY_ID, chain.client)
 
 
 if __name__ == "__main__":

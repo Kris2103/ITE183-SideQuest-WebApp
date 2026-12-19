@@ -138,6 +138,7 @@
         const activity = activities.find((item) => item.id === String(activityId));
         if (!activity) return;
 
+        const rollbackStatus = activity.status;
         if (checked) {
             if (activity.status !== "completed") {
                 activity.previousStatus = activity.status;
@@ -160,6 +161,7 @@
             date: activity.date,
             status: activity.status,
             previousStatus: activity.previousStatus,
+            rollbackStatus,
             completed: activity.status === "completed",
             activity: { ...activity },
         });
@@ -330,6 +332,19 @@
         const targetId = event.detail?.id || event.detail?.activity?.id;
         if (!targetId) return;
         activities = activities.filter((item) => item.id !== String(targetId));
+        renderSelectedDayPanel();
+    });
+
+    document.addEventListener("sidequest:activity-toggle-rollback", (event) => {
+        const detail = event.detail || {};
+        const activity = activities.find((item) => item.id === String(detail.id || ""));
+        if (!activity) return;
+        activity.status = normalizeStatus(detail.status);
+        activity.previousStatus =
+            activity.status === "completed"
+                ? normalizeStatus(detail.previousStatus) || "scheduled"
+                : activity.status;
+        syncGridPill(activity);
         renderSelectedDayPanel();
     });
 

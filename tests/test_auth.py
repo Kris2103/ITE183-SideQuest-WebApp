@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import time
 import unittest
 from unittest.mock import MagicMock, patch
+from zoneinfo import ZoneInfo
 
 import httpx
 from supabase_auth.errors import AuthApiError, AuthWeakPasswordError
@@ -48,6 +49,12 @@ class AuthTestCase(unittest.TestCase):
         self.store = self.app.extensions["sidequest_sessions"]
         self.supabase = MagicMock()
         self.enterContext(patch("app.db.get_anon_client", return_value=self.supabase))
+        self.enterContext(
+            patch(
+                "app.workspace.dates.get_profile_timezone",
+                return_value=ZoneInfo("Asia/Manila"),
+            )
+        )
 
     def csrf(self):
         """Return the browser session's CSRF token, as a rendered form would."""

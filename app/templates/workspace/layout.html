@@ -26,10 +26,10 @@
         <div class="sq-notif-top">
             <div class="sq-notif-title-group">
                 <h2 id="notifications-modal-title">Notifications</h2>
-                <span class="sq-notif-pill" data-notif-count>2 new</span>
+                <span class="sq-notif-pill" data-notif-count>All read</span>
             </div>
             <div class="sq-notif-top-actions">
-                <button type="button" id="mark-all-notifications-read" class="sq-notif-text-btn">Mark all read</button>
+                <button type="button" id="mark-all-notifications-read" class="sq-notif-text-btn" disabled>Mark all read</button>
                 <button type="button" class="sq-notif-close-btn" data-close-modal aria-label="Close notifications">&times;</button>
             </div>
         </div>
@@ -40,58 +40,7 @@
         </div>
 
         <div class="sq-notif-scroll">
-            <ul class="sq-notif-list" id="notifications-list">
-                <li class="sq-notif-item is-unread" data-notif-id="notif-1">
-                    <button type="button" class="sq-notif-item-btn" data-notif-item-btn>
-                        <span class="sq-notif-icon sq-notif-icon--extracurriculars" aria-hidden="true">
-                            <img class="ui-icon" src="{{ url_for('static', filename='images/calendar.svg') }}" alt="">
-                        </span>
-                        <span class="sq-notif-body">
-                            <span class="sq-notif-row-head">
-                                <strong>Prepare volunteer booth</strong>
-                                <span class="sq-notif-time">Today · 2:00 PM</span>
-                            </span>
-                            <span class="sq-notif-desc">Upcoming scheduled commitment in Extracurriculars.</span>
-                            <span class="category-chip category-extracurriculars">Extracurriculars</span>
-                        </span>
-                        <span class="sq-notif-unread-dot" aria-label="Unread"></span>
-                    </button>
-                </li>
-
-                <li class="sq-notif-item is-unread" data-notif-id="notif-2">
-                    <button type="button" class="sq-notif-item-btn" data-notif-item-btn>
-                        <span class="sq-notif-icon sq-notif-icon--academics" aria-hidden="true">
-                            <img class="ui-icon" src="{{ url_for('static', filename='images/activities.svg') }}" alt="">
-                        </span>
-                        <span class="sq-notif-body">
-                            <span class="sq-notif-row-head">
-                                <strong>Review algebra notes</strong>
-                                <span class="sq-notif-time">Today · 5:30 PM</span>
-                            </span>
-                            <span class="sq-notif-desc">In progress study session due later today.</span>
-                            <span class="category-chip category-academics">Academics</span>
-                        </span>
-                        <span class="sq-notif-unread-dot" aria-label="Unread"></span>
-                    </button>
-                </li>
-
-                <li class="sq-notif-item" data-notif-id="notif-3">
-                    <button type="button" class="sq-notif-item-btn" data-notif-item-btn>
-                        <span class="sq-notif-icon sq-notif-icon--sidequests" aria-hidden="true">
-                            <img class="ui-icon" src="{{ url_for('static', filename='images/adventure.svg') }}" alt="">
-                        </span>
-                        <span class="sq-notif-body">
-                            <span class="sq-notif-row-head">
-                                <strong>Evening walk completed</strong>
-                                <span class="sq-notif-time">Yesterday</span>
-                            </span>
-                            <span class="sq-notif-desc">Logged toward your monthly garden progress (60%).</span>
-                            <span class="category-chip category-sidequests">Sidequests</span>
-                        </span>
-                        <span class="sq-notif-unread-dot" aria-hidden="true"></span>
-                    </button>
-                </li>
-            </ul>
+            <ul class="sq-notif-list" id="notifications-list"></ul>
 
             <div class="sq-notif-empty" id="notifications-empty" hidden>
                 <div class="sq-notif-empty-icon" aria-hidden="true">

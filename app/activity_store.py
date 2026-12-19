@@ -7,7 +7,7 @@ from typing import Iterable, Mapping
 from uuid import UUID
 
 from app import db
-from app.dates import is_valid_iso_date
+from app import dates
 
 
 ACTIVITY_TABLE = "activities"
@@ -47,6 +47,10 @@ class ActivityValidationError(ActivityStoreError, ValueError):
 
 class ActivityNotFoundError(ActivityStoreError):
     """Raised when no owned activity matches an operation."""
+
+
+class ActivityConflictError(ActivityStoreError):
+    """Raised when an activity changed during a state transition."""
 
 
 class ActivityDatabaseError(ActivityStoreError):
@@ -209,7 +213,7 @@ def _validate_payload(
             raise ActivityValidationError(
                 "Only scheduled or in_progress status can be set here."
             )
-    if scheduled_date is not None and not is_valid_iso_date(scheduled_date):
+    if scheduled_date is not None and not dates.is_valid_iso_date(scheduled_date):
         raise ActivityValidationError("scheduled_date must be a valid YYYY-MM-DD date.")
 
     description = (
@@ -267,15 +271,83 @@ def _response_data(response):
     return None
 
 
-def list_activities(db_client=None) -> list[dict]:
-    """List activities visible to the signed-in user through RLS."""
+def _validate_filters(
+    search: str | None,
+    category: str | None,
+    status: str | None,
+    date_from: str | None,
+    date_to: str | None,
+) -> tuple[str | None, str | None, str | None, str | None, str | None]:
+    if search is not None:
+        if not isinstance(search, str):
+            raise ActivityValidationError("q must be a string.")
+        search = search.strip()
+        if len(search) > 100:
+            raise ActivityValidationError("q must be 100 characters or fewer.")
+        search = search or None
+
+    if category is not None:
+        if not isinstance(category, str):
+            raise ActivityValidationError("category must be a string.")
+        category = category.strip() or None
+        if category is not None and category not in db.ACTIVITY_CATEGORIES:
+            raise ActivityValidationError("Invalid activity category filter.")
+
+    if status is not None:
+        if not isinstance(status, str):
+            raise ActivityValidationError("status must be a string.")
+        status = status.strip() or None
+        if status is not None and status not in db.ACTIVITY_STATUSES:
+            raise ActivityValidationError("Invalid activity status filter.")
+
+    if date_from is not None:
+        if not isinstance(date_from, str):
+            raise ActivityValidationError("date_from must be a valid YYYY-MM-DD date.")
+        date_from = date_from.strip() or None
+    if date_to is not None:
+        if not isinstance(date_to, str):
+            raise ActivityValidationError("date_to must be a valid YYYY-MM-DD date.")
+        date_to = date_to.strip() or None
+    for name, value in (("date_from", date_from), ("date_to", date_to)):
+        if value is not None and not dates.is_valid_iso_date(value):
+            raise ActivityValidationError(f"{name} must be a valid YYYY-MM-DD date.")
+
+    if date_from and date_to and dates.parse_iso_date(date_from) > dates.parse_iso_date(date_to):
+        raise ActivityValidationError("date_from cannot be later than date_to.")
+
+    return search, category, status, date_from, date_to
+
+
+def list_activities(
+    db_client=None,
+    *,
+    search: str | None = None,
+    category: str | None = None,
+    status: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+) -> list[dict]:
+    """List visible activities through RLS, applying any supplied filters."""
+    search, category, status, date_from, date_to = _validate_filters(
+        search, category, status, date_from, date_to
+    )
     client = _get_client(db_client)
 
     def query():
+        request = client.table(ACTIVITY_TABLE).select("*")
+        if search:
+            literal_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            request = request.ilike("title", f"%{literal_search}%")
+        if category:
+            request = request.eq("category", category)
+        if status:
+            request = request.eq("status", status)
+        if date_from:
+            request = request.gte("scheduled_date", date_from)
+        if date_to:
+            request = request.lte("scheduled_date", date_to)
         return (
-            client.table(ACTIVITY_TABLE)
-            .select("*")
-            .order("scheduled_date", desc=False)
+            request.order("scheduled_date", desc=False)
             .order("scheduled_time", desc=False)
             .execute()
         )
@@ -350,6 +422,8 @@ def update_activity(
     if not replace and not validated:
         raise ActivityValidationError("At least one activity field is required.")
     client = _get_client(db_client)
+    if "status" in validated and get_activity(activity_id, client).get("status") == "completed":
+        raise ActivityConflictError("Use the completion Undo operation to change a completed activity.")
 
     def query():
         return (
@@ -394,3 +468,96 @@ def delete_activity(activity_id: str, db_client=None) -> dict:
     if not isinstance(data[0], dict):
         raise ActivityDatabaseError("The deleted activity response returned invalid data.")
     return data[0]
+
+
+def complete_activity(activity_id: str, db_client=None) -> dict:
+    """Complete an owned activity, preserving its active status for Undo.
+
+    A conditional update applies status and completion metadata together. The
+    status predicate prevents a concurrent edit from overwriting a newer state.
+    """
+    activity_id = _validate_activity_id(activity_id)
+    client = _get_client(db_client)
+
+    def query():
+        current = get_activity(activity_id, client)
+        if current.get("status") == "completed":
+            return current
+        previous_status = current.get("status")
+        if previous_status not in db.ACTIVE_STATUSES:
+            raise ActivityDatabaseError("The activity has an invalid active status.")
+
+        profile_timezone = dates.get_profile_timezone(client)
+        completed_at = dates.current_datetime(profile_timezone.key).isoformat()
+        response = (
+            client.table(ACTIVITY_TABLE)
+            .update(
+                {
+                    "status": "completed",
+                    "previous_status": previous_status,
+                    "completed_at": completed_at,
+                }
+            )
+            .eq("id", activity_id)
+            .eq("status", previous_status)
+            .select("*")
+            .execute()
+        )
+        data = _response_data(response)
+        if not isinstance(data, list):
+            raise ActivityDatabaseError("The completed activity response returned invalid data.")
+        if data:
+            if not isinstance(data[0], dict):
+                raise ActivityDatabaseError("The completed activity response returned invalid data.")
+            return data[0]
+
+        latest = get_activity(activity_id, client)
+        if latest.get("status") == "completed":
+            return latest
+        raise ActivityConflictError("The activity changed before it could be completed.")
+
+    return _execute("complete", query)
+
+
+def undo_activity_completion(activity_id: str, db_client=None) -> dict:
+    """Restore the saved active status and clear completion metadata."""
+    activity_id = _validate_activity_id(activity_id)
+    client = _get_client(db_client)
+
+    def query():
+        current = get_activity(activity_id, client)
+        if current.get("status") != "completed":
+            return current
+        previous_status = current.get("previous_status")
+        if previous_status not in db.ACTIVE_STATUSES:
+            raise ActivityDatabaseError("The completed activity has no valid previous status.")
+
+        response = (
+            client.table(ACTIVITY_TABLE)
+            .update(
+                {
+                    "status": previous_status,
+                    "previous_status": None,
+                    "completed_at": None,
+                }
+            )
+            .eq("id", activity_id)
+            .eq("status", "completed")
+            .eq("previous_status", previous_status)
+            .select("*")
+            .execute()
+        )
+        data = _response_data(response)
+        if not isinstance(data, list):
+            raise ActivityDatabaseError("The restored activity response returned invalid data.")
+        if data:
+            if not isinstance(data[0], dict):
+                raise ActivityDatabaseError("The restored activity response returned invalid data.")
+            return data[0]
+
+        latest = get_activity(activity_id, client)
+        if latest.get("status") != "completed":
+            return latest
+        raise ActivityConflictError("The activity changed before completion could be undone.")
+
+    return _execute("undo completion", query)

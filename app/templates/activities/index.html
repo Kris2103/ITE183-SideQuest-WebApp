@@ -2,20 +2,19 @@
 {% import "activities/sample.html" as sample %}
 {% set active_view = 'activities' %}
 {% set category = activity_category | default('') %}
-{# Member 3 replaces the sample rows and status totals with activity data. #}
-{% set rows = [] if empty_preview | default(false) else sample.activities %}
-{% set visible_rows = rows | selectattr('2', 'equalto', category) | list if category else rows %}
+{% set rows = [] %}
+{% set visible_rows = [] %}
 
 {% block title %}My Activities · SideQuest{% endblock %}
 {% block assets %}
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/activities.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
-    <script src="{{ url_for('static', filename='js/activity-tabs.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/activities.js') }}" defer></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar-checklist.css') }}">
     <script src="{{ url_for('static', filename='js/calendar-checklist.js') }}" defer></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-filters.css') }}">
+    <script src="{{ url_for('static', filename='js/activity-request.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/activity-filters.js') }}" defer></script>
 {% endblock %}
 {% block workspace %}
@@ -25,7 +24,7 @@
         <p>Everything you need to do, in one place.</p>
     </header>
 
-    {# Category links support direct visits. The tab script handles clicks on this page. #}
+    {# Category links support direct visits; the filter script handles their requests. #}
     <div class="activities-toolbar workspace-create-toolbar">
         <nav class="activities-tabs" aria-label="Activity categories">
             {% for key, label in [('', 'All Activities')] + (sample.categories.items() | list) %}
@@ -47,7 +46,7 @@
         </dl>
     </section>
 
-    <section class="core-card" aria-labelledby="activity-list-title">
+    <section class="core-card" aria-labelledby="activity-list-title" data-activities-region aria-busy="true">
         <header class="core-heading">
             <h2 id="activity-list-title">Your activities</h2>
             <p>Review deadlines, categories and progress at a glance.</p>
@@ -59,7 +58,7 @@
                 <label for="activity-search">Search activities</label>
                 <div class="activities-search-box">
                     <img class="ui-icon" src="{{ url_for('static', filename='images/search.svg') }}" alt="">
-                    <input class="field-control" id="activity-search" type="search" placeholder="Title or description" maxlength="100">
+                    <input class="field-control" id="activity-search" type="search" placeholder="Search by title" maxlength="100">
                 </div>
             </div>
             <div class="field">
@@ -78,8 +77,12 @@
             <button type="button" class="button button--secondary" aria-disabled="true">Apply filters</button>
         </div>
 
+        <div class="empty-state" data-activities-loading role="status" aria-live="polite">
+            <h3>Loading activities</h3>
+            <p>Fetching your activities…</p>
+        </div>
         {% include "activities/rows.html" %}
-        <div class="empty-state" data-category-empty{% if visible_rows %} hidden{% endif %}><h3>No activities to show</h3><p>Activities will appear here when you add them to this view.</p></div>
+        <div class="empty-state" data-category-empty hidden><h3>No activities to show</h3><p>Activities will appear here when you add them to this view.</p></div>
         <p class="visually-hidden" role="status" data-category-announcement></p>
     </section>
 </div>
