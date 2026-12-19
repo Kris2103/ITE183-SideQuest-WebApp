@@ -7,12 +7,12 @@ Member 1 owns static page shells and shared rendering. Member 3 owns Overview su
 
 Use activity_store.py, dates.py, analytics.py, auth, and profile services. Coordinate overlapping route or context changes before editing. Keep activity mutations in activities.py and use one agreed handler per URL.
 
-Implementation status: Signed-in page routes ready (#15). Pages still render layout sample data.
+Implementation status: Signed-in page routes ready (#15). Activity views load records through the authenticated API.
 """
 
 from flask import Blueprint, render_template, url_for
 
-from app import dates
+from app import dates, db
 from app.sessions import login_required
 
 
@@ -34,15 +34,18 @@ def workspace_navigation():
 
 
 def _render(key, **context):
-    return render_template(PAGES[key][1], active_view=key, **context)
+    return render_template(
+        PAGES[key][1], active_view=key, difficulties=db.ACTIVITY_DIFFICULTIES, **context
+    )
 
 
 def _calendar_context():
-    timezone = dates.get_profile_timezone()
+    timezone = dates.activity_timezone()
     today = dates.current_date(timezone.key)
     grid_dates = dates.calendar_grid_dates(today.year, today.month)
     return {
         "calendar_today": today,
+        "calendar_timezone": timezone.key,
         "calendar_year": today.year,
         "calendar_month": today.month,
         "calendar_month_label": today.strftime("%B %Y"),

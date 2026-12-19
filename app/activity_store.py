@@ -414,7 +414,7 @@ def update_activity(
     db_client=None,
     replace: bool = False,
 ) -> dict:
-    """Partially update or fully replace an owned active activity."""
+    """Update editable fields without reopening completed activities."""
     activity_id = _validate_activity_id(activity_id)
     if not isinstance(payload, Mapping):
         raise ActivityValidationError("Activity data must be an object.")
@@ -487,7 +487,7 @@ def complete_activity(activity_id: str, db_client=None) -> dict:
         if previous_status not in db.ACTIVE_STATUSES:
             raise ActivityDatabaseError("The activity has an invalid active status.")
 
-        profile_timezone = dates.get_profile_timezone(client)
+        profile_timezone = dates.activity_timezone(client)
         completed_at = dates.current_datetime(profile_timezone.key).isoformat()
         response = (
             client.table(ACTIVITY_TABLE)

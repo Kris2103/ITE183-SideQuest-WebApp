@@ -7,9 +7,13 @@ values in PostgreSQL.
 
 from __future__ import annotations
 
+import logging
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Mapping
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from httpx import RequestError
+from postgrest.exceptions import APIError
 
 from app import db
 
@@ -56,6 +60,20 @@ def get_profile_timezone(db_client=None) -> ZoneInfo:
         return resolve_timezone()
     profile = rows[0] if isinstance(rows[0], Mapping) else None
     return resolve_profile_timezone(profile)
+
+
+def activity_timezone(db_client=None) -> ZoneInfo:
+    """Keep activity views and completion available during profile service outages."""
+    try:
+        return get_profile_timezone(db_client)
+    except (RequestError, TimeoutError, ConnectionError, APIError) as error:
+        # Only tolerate service failures. Authorization and query errors must propagate.
+        if isinstance(error, APIError) and not str(error.code).startswith(
+            ("PGRST00", "08", "53", "57", "500", "502", "503", "504")
+        ):
+            raise
+        logging.getLogger(__name__).warning("Profile timezone unavailable (%s)", type(error).__name__)
+        return resolve_timezone()
 
 
 def get_timezone(profile_timezone: str | None = None) -> ZoneInfo:

@@ -163,6 +163,17 @@ class ActivityStoreTests(unittest.TestCase):
         self.assertEqual(inserted["notes"], "")
         self.assertNotIn("scheduled_time", inserted)
 
+    def test_edit_difficulty_preserves_hidden_optional_fields(self):
+        for difficulty in ("easy", "medium", "hard"):
+            saved = {
+                "id": ACTIVITY_ID, "description": "Fiction", "scheduled_time": "09:15:00",
+                "difficulty": difficulty, "status": "completed",
+            }
+            chain = SupabaseChain([saved])
+            result = update_activity(ACTIVITY_ID, {"difficulty": difficulty}, chain.client)
+            chain.query.update.assert_called_once_with({"difficulty": difficulty})
+            self.assertEqual(result, saved)
+
     def test_update_activity_supports_partial_update(self):
         chain = SupabaseChain([{"id": ACTIVITY_ID, "title": "Changed"}])
 
@@ -358,6 +369,17 @@ class ActivityStoreTests(unittest.TestCase):
                 chain.query.eq.assert_any_call("status", status)
                 get_timezone.assert_called_once_with(chain.client)
                 self.assertEqual(row, completed)
+
+    def test_completion_uses_manila_when_profile_request_times_out(self):
+        active = {"id": ACTIVITY_ID, "status": "in_progress"}
+        completed = {**active, "status": "completed", "previous_status": "in_progress"}
+        chain = SupabaseChain([active])
+        chain.query.execute.side_effect = [response([active]), response([completed])]
+        with patch("app.dates.get_profile_timezone", side_effect=TimeoutError()):
+            with self.assertLogs("app.dates", level="WARNING"):
+                self.assertEqual(complete_activity(ACTIVITY_ID, chain.client), completed)
+        payload = chain.query.update.call_args.args[0]
+        self.assertTrue(payload["completed_at"].endswith("+08:00"))
 
     def test_undo_completion_restores_each_active_status_and_clears_metadata(self):
         for previous_status in ("scheduled", "in_progress"):
