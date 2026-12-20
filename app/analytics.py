@@ -122,7 +122,7 @@ def _collection(client):
     )
 
 
-def get_monthly_garden(month=None, db_client=None):
+def get_monthly_garden(month=None, db_client=None, *, summary=False):
     """Return one month's goal, completion progress, and earned plants."""
     client = _client(db_client)
     current_month, timezone = _local_month(client)
@@ -148,7 +148,7 @@ def get_monthly_garden(month=None, db_client=None):
     )
     target = goals[0].get("target", DEFAULT_MONTHLY_TARGET) if goals else DEFAULT_MONTHLY_TARGET
     target = _target(target)
-    if completed >= target:
+    if not summary and completed >= target:
         _rows(
             client.table("plant_collection").upsert(
                 {
@@ -163,10 +163,13 @@ def get_monthly_garden(month=None, db_client=None):
             "save monthly reward",
         )
 
-    plants = _collection(client)
+    # Overview needs progress only. Reading the preview must not award plants.
+    plants = [] if summary else _collection(client)
+    _, rollover = dates.month_bounds(current_month.year, current_month.month, timezone.key)
     percentage = completed * 100 / target
     return {
         "month": month_key[:7],
+        "rollover_at": rollover.isoformat(),
         "current_month": current_month.strftime("%Y-%m"),
         "label": selected_month.strftime("%B %Y"),
         "completed": completed,
@@ -210,6 +213,16 @@ def monthly_garden_route():
         return _error(error, 400)
     except GardenDatabaseError:
         return _error("The garden data could not be loaded.", 500)
+    return jsonify({"ok": True, "garden": garden})
+
+
+@bp.get("/summary")
+@login_required
+def monthly_summary_route():
+    try:
+        garden = get_monthly_garden(summary=True)
+    except GardenDatabaseError:
+        return _error("The monthly goal could not be loaded.", 500)
     return jsonify({"ok": True, "garden": garden})
 
 

@@ -17,7 +17,7 @@
         <p>Grow at your own pace. Every small step counts.</p>
     </header>
     <div class="garden-month" role="group" aria-label="Garden month">
-        <button type="button" class="button button--secondary" data-garden-prev aria-label="Previous month">‹</button>
+        <button type="button" class="button button--secondary" data-garden-prev disabled aria-label="Previous month">‹</button>
         <label class="visually-hidden" for="garden-month-select">Select month</label>
         <select id="garden-month-select" class="field-control garden-month-select" data-garden-month-select aria-label="Select month" disabled></select>
         <button type="button" class="button button--secondary" data-garden-next aria-label="Next month" disabled>›</button>
@@ -26,38 +26,44 @@
     <p data-garden-status role="status" aria-live="polite">Loading your garden…</p>
     <p data-garden-error role="alert" hidden></p>
 
-    <div class="garden-grid">
-        <section class="core-card garden-plant">
-            <div>
-                <h2>A month of growth</h2>
-                <p><strong data-garden-stage-summary>Seed · 0%</strong></p>
-                <progress class="goal-meter" data-garden-progress max="20" value="0" aria-label="Monthly goal progress">0%</progress>
-                <p data-garden-completed-text>0 of 20 activities completed.</p>
-                <p data-garden-remaining-text>20 more to reach this month’s goal.</p>
-            </div>
-            <img class="garden-art" src="{{ plant_image }}" width="180" height="210" alt="">
-        </section>
-        <section class="core-card garden-goal">
-            <h2>Monthly goal</h2>
-            <p>Completed activities target</p>
-            <strong data-garden-goal-target>20 activities</strong>
-            {# Member 2 connects this button to the edit goal dialog. #}
-            <button type="button" class="button" data-open-goal-modal disabled>Edit monthly goal</button>
-        </section>
+    <div data-garden-retry hidden>
+        <button type="button" class="button button--secondary">Retry</button>
     </div>
 
-    <section class="core-card garden-milestones">
-        <h2>Growth milestones</h2>
-        <ol data-garden-milestones>
-            {% for name, threshold in [('Seed', 0), ('Sprout', 25), ('Growing', 50), ('Budding', 75), ('Bloom', 100)] %}
-            <li data-milestone-name="{{ name }}" data-milestone-threshold="{{ threshold }}">
-                <strong>{{ name }}</strong><span>{{ threshold }}%</span>
-            </li>
-            {% endfor %}
-        </ol>
-    </section>
+    <div data-garden-content hidden>
+        <div class="garden-grid">
+            <section class="core-card garden-plant">
+                <div>
+                    <h2>A month of growth</h2>
+                    <p><strong data-garden-stage-summary>Seed · 0%</strong></p>
+                    <progress class="goal-meter" data-garden-progress max="20" value="0" aria-label="Monthly goal progress">0%</progress>
+                    <p data-garden-completed-text>0 of 20 activities completed.</p>
+                    <p data-garden-remaining-text>20 more to reach this month’s goal.</p>
+                </div>
+                <img class="garden-art" src="{{ plant_image }}" width="180" height="210" alt="">
+            </section>
+            <section class="core-card garden-goal">
+                <h2>Monthly goal</h2>
+                <p>Completed activities target</p>
+                <strong data-garden-goal-target>20 activities</strong>
+                {# Member 2 connects this button to the edit goal dialog. #}
+                <button type="button" class="button" data-open-goal-modal disabled>Edit monthly goal</button>
+            </section>
+        </div>
 
-    {% include "workspace/plant_collection.html" %}
+        <section class="core-card garden-milestones">
+            <h2>Growth milestones</h2>
+            <ol data-garden-milestones>
+                {% for name, threshold in [('Seed', 0), ('Sprout', 25), ('Growing', 50), ('Budding', 75), ('Bloom', 100)] %}
+                <li data-milestone-name="{{ name }}" data-milestone-threshold="{{ threshold }}">
+                    <strong>{{ name }}</strong><span>{{ threshold }}%</span>
+                </li>
+                {% endfor %}
+            </ol>
+        </section>
+
+        {% include "workspace/plant_collection.html" %}
+    </div>
     {% include "workspace/garden_insights.html" %}
 </div>
 

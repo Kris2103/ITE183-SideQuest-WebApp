@@ -5,7 +5,8 @@
     if (window.__sqGardenModalsInitialized) return;
     window.__sqGardenModalsInitialized = true;
 
-    const root = document.querySelector("[data-garden-root]");
+    const preview = document.querySelector("[data-garden-preview]");
+    const root = preview || document.querySelector("[data-garden-root]");
     if (!root) return;
 
     const defaultPlantImage = root.dataset.plantImage || "/static/images/growing-plant.svg";
@@ -30,6 +31,8 @@
     const goalPreview = document.querySelector("[data-goal-preview]");
     const statusMessage = root.querySelector("[data-garden-status]");
     const errorMessage = root.querySelector("[data-garden-error]");
+    const retry = root.querySelector("[data-garden-retry]");
+    const content = root.querySelector("[data-garden-content]");
     const goalButton = root.querySelector("[data-open-goal-modal]");
 
     // Member 4 backend hooks
@@ -80,7 +83,8 @@
     function computeStage(completed, target) {
         const safeTarget = Math.max(1, Number(target) || 1);
         const safeCompleted = Math.max(0, Number(completed) || 0);
-        const pct = Math.min(100, Math.round((safeCompleted / safeTarget) * 100));
+        // Truncate after scaling so the text cannot round up into the next stage.
+        const pct = Math.min(100, Math.floor(safeCompleted * 1000 / safeTarget) / 10);
 
         let stage = "Seed";
         if (safeCompleted >= safeTarget) stage = "Bloom";
@@ -121,6 +125,11 @@
         }
         if (!response.ok || !body?.garden) {
             throw new Error(body?.error || "The garden request failed.");
+        }
+        const { target, completed, month, current_month } = body.garden;
+        if (!Number.isInteger(target) || target < 1 || !Number.isInteger(completed) ||
+            completed < 0 || !month || !current_month) {
+            throw new Error("The garden service returned incomplete progress.");
         }
         return body.garden;
     }
@@ -187,23 +196,93 @@
         return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, "0")}`;
     }
 
+    let refreshTimer;
+    let rolloverTimer;
+    let loading = false;
+    let pendingRefresh = false;
+    let failedRequest = null;
+
+    // Use the profile's next month boundary from the server, even on devices
+    // in another timezone. A month can exceed the browser timer limit.
+    function scheduleRollover(data) {
+        window.clearTimeout(rolloverTimer);
+        const boundary = Date.parse(data.rollover_at);
+        if (!Number.isFinite(boundary)) return;
+        // A fast device clock must not cause a tight loop of requests.
+        if (boundary <= Date.now()) {
+            rolloverTimer = window.setTimeout(queueRefresh, 60000);
+            return;
+        }
+        function check() {
+            const delay = boundary - Date.now();
+            if (delay <= 0) queueRefresh();
+            else rolloverTimer = window.setTimeout(check, Math.min(delay, 2147483647));
+        }
+        check();
+    }
+
+    function queueRefresh() {
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => {
+            if (loading || modals.goal?.open) {
+                pendingRefresh = true;
+                return;
+            }
+            // Let the server choose today unless the user selected history.
+            loadGardenMonth(activeMonthKey === currentMonthKey ? null : activeMonthKey);
+        }, 80);
+    }
+
+    function flushRefresh() {
+        if (!pendingRefresh) return;
+        pendingRefresh = false;
+        queueRefresh();
+    }
+
     async function loadGardenMonth(monthKey = null, shouldEmit = false) {
         const requestId = ++latestRequest;
-        if (statusMessage) statusMessage.textContent = "Loading your garden…";
+        window.clearTimeout(refreshTimer);
+        loading = true;
+        retry.hidden = true;
+        if (statusMessage) statusMessage.textContent = preview ? "Loading monthly goal…" : "Loading your garden…";
         if (errorMessage) errorMessage.hidden = true;
         if (goalButton) goalButton.disabled = true;
-        const url = monthKey ? `/api/garden?month=${encodeURIComponent(monthKey)}` : "/api/garden";
+        let url = preview ? "/api/garden/summary" : "/api/garden";
+        if (monthKey) url += "?month=" + encodeURIComponent(monthKey);
 
         try {
             const data = await sendGardenRequest(url);
             if (requestId !== latestRequest) return;
+            failedRequest = null;
+            scheduleRollover(data);
+            if (preview) {
+                const { stage, pct } = computeStage(data.completed, data.target);
+                statusMessage.textContent = `${stage} · ${pct}% — ${data.completed} of ${data.target} toward this month’s goal`;
+                return;
+            }
             currentMonthKey = data.current_month;
             const selectedMonth = data.month;
             monthsStore[selectedMonth] = data;
             monthOrder = Object.keys(monthsStore).sort().reverse();
+            content.hidden = false;
             renderGardenMonth(selectedMonth, shouldEmit);
         } catch (error) {
-            if (requestId === latestRequest) showGardenError(error.message);
+            if (requestId !== latestRequest) return;
+            failedRequest = { monthKey, shouldEmit };
+            retry.hidden = false;
+            showGardenError(error.message);
+            if (activeMonthKey) {
+                monthSelect.value = activeMonthKey;
+                goalButton.disabled = false;
+                statusMessage.textContent = `Showing last saved data for ${monthsStore[activeMonthKey].label}.`;
+            } else {
+                statusMessage.textContent = "Monthly progress unavailable.";
+            }
+        } finally {
+            if (requestId === latestRequest) {
+                loading = false;
+                flushRefresh();
+            }
         }
     }
 
@@ -240,6 +319,7 @@
         if (progressEl) {
             progressEl.max = safeTarget;
             progressEl.value = Math.min(safeCompleted, safeTarget);
+            progressEl.setAttribute("aria-valuetext", `${pct}%`);
             progressEl.textContent = `${pct}%`;
             progressEl.setAttribute(
                 "aria-label",
@@ -393,6 +473,20 @@
         });
     }
 
+    retry.querySelector("button").addEventListener("click", () => {
+        if (failedRequest) loadGardenMonth(failedRequest.monthKey, failedRequest.shouldEmit);
+    });
+    document.addEventListener("sidequest:garden-refresh", queueRefresh);
+    window.addEventListener("focus", () => {
+        if (!loading) queueRefresh();
+    });
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) queueRefresh();
+    });
+    loadGardenMonth();
+    if (preview) return;
+
+    modals.goal?.addEventListener("close", flushRefresh);
     if (prevBtn) {
         prevBtn.addEventListener("click", () => {
             if (activeMonthKey) loadGardenMonth(shiftMonth(activeMonthKey, -1), true);
@@ -409,7 +503,7 @@
 
     if (todayBtn) {
         todayBtn.addEventListener("click", () => {
-            if (currentMonthKey) loadGardenMonth(currentMonthKey, true);
+            if (currentMonthKey) loadGardenMonth(null, true);
         });
     }
 
@@ -452,6 +546,10 @@
                     { month: activeMonthKey, target: parsed }
                 );
                 const previousTarget = data.target;
+                scheduleRollover(saved);
+                retry.hidden = true;
+                errorMessage.hidden = true;
+                failedRequest = null;
                 currentMonthKey = saved.current_month;
                 monthsStore[saved.month] = saved;
                 monthOrder = Object.keys(monthsStore).sort().reverse();
@@ -503,11 +601,6 @@
             event.preventDefault();
             closeDialog(dialog);
         });
-    });
-
-    loadGardenMonth();
-    window.addEventListener("focus", () => {
-        loadGardenMonth(activeMonthKey);
     });
 
     // Public API for Member 4 backend integration

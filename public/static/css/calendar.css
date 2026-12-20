@@ -70,6 +70,7 @@ a.overview-category:hover { border-color: var(--link); }
 .calendar-entries li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .calendar-entries li > div { flex: 1 1 8rem; min-width: 0; }
 .calendar-entries small { display: block; margin-bottom: 2px; }
+.adventure-preview > div { flex: 1; min-width: 0; }
 .adventure-preview img { box-sizing: content-box; padding: var(--space-2); background: var(--selected); border-radius: 50%; }
 
 /* Stack the overview panels and shrink calendar cells on narrow screens. */

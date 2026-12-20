@@ -54,6 +54,19 @@ class MonthlyGardenServiceTests(unittest.TestCase):
             "completed_at", "2026-12-31T16:00:00+00:00"
         )
 
+    def test_preview_uses_manila_rollover_without_reading_or_writing_rewards(self):
+        with patch("app.analytics._count", return_value=20), patch(
+            "app.analytics._rows", return_value=[]
+        ):
+            result = analytics.get_monthly_garden(db_client=self.client, summary=True)
+
+        self.assertEqual(result["stage"], "Bloom")
+        self.assertEqual(result["rollover_at"], "2026-12-31T16:00:00+00:00")
+        self.assertEqual(
+            [call.args[0] for call in self.client.table.call_args_list],
+            ["activities", "monthly_goals"],
+        )
+
     def test_stage_boundaries_are_not_rounded(self):
         cases = (
             (0, "Seed"),
