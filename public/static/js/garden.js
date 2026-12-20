@@ -310,6 +310,8 @@
         const targetEl = document.getElementById("plant-detail-target");
         const completedEl = document.getElementById("plant-detail-completed");
         const infoEl = document.getElementById("plant-detail-info");
+        const earnedAtEl = document.getElementById("plant-detail-earned-at");
+        const earnedAt = card.dataset.plantEarnedAt || "";
 
         if (imgEl) imgEl.src = image;
         if (nameEl) nameEl.textContent = name;
@@ -317,6 +319,12 @@
         if (targetEl) targetEl.textContent = `${target} ${target === 1 ? "activity" : "activities"}`;
         if (completedEl) completedEl.textContent = `${completed} ${completed === 1 ? "activity" : "activities"}`;
         if (infoEl) infoEl.textContent = info;
+        if (earnedAtEl) {
+            const earnedDate = new Date(earnedAt);
+            earnedAtEl.textContent = earnedAt && !Number.isNaN(earnedDate.valueOf())
+                ? earnedDate.toLocaleString()
+                : "Unavailable";
+        }
 
         openDialog(modals.plant, trigger);
         const closeBtn = modals.plant.querySelector("[data-close-modal]");
@@ -326,6 +334,7 @@
             name,
             month,
             date,
+            earnedAt,
             target,
             completed,
             info,

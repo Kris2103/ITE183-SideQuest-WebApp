@@ -1,40 +1,20 @@
-{# Member 4 supplies earned plants. Member 2 connects the details buttons. #}
-
-{% set plants = [] if empty_collection | default(false) else [
-    ('Monthly Bloom', 'October 2026', '2026-10', 20, 20, 'Reached your monthly goal of 20 completed activities in October 2026 to collect a Monthly Bloom.'),
-    ('Monthly Bloom', 'September 2026', '2026-09', 15, 15, 'Reached your monthly goal of 15 completed activities in September 2026 to collect a Monthly Bloom.')
-] %}
 <section class="core-card garden-collection" aria-labelledby="plant-collection-heading">
     <header class="adventure-heading">
         <h2 id="plant-collection-heading">Plant Collection</h2>
-        <span data-plant-count>{{ plants | length }} collected</span>
+        <span data-plant-count>Loading…</span>
     </header>
     <details class="insight-definitions">
         <summary>How to collect plants</summary>
         <p>Reach your monthly goal to collect a Monthly Bloom. A new plant starts each month.</p>
     </details>
-    {% if plants %}
-    <div class="plant-cards" data-plant-cards>
-        {% for name, month, date, target, completed, info in plants %}
-        <article class="plant-card"
-                 data-plant-card
-                 data-plant-name="{{ name }}"
-                 data-plant-month="{{ month }}"
-                 data-plant-date="{{ date }}"
-                 data-plant-target="{{ target }}"
-                 data-plant-completed="{{ completed }}"
-                 data-plant-info="{{ info }}"
-                 data-plant-image="{{ plant_image }}">
-            <img src="{{ plant_image }}" width="48" height="56" alt="">
-            <div>
-                <h3>{{ name }}</h3>
-                <time datetime="{{ date }}">{{ month }}</time>
-                <button type="button" class="button button--ghost" data-plant-view aria-label="View {{ month }} plant details">View details</button>
-            </div>
-        </article>
-        {% endfor %}
+    <p data-plant-status role="status">Loading your collection…</p>
+    <div class="plant-cards" data-plant-cards hidden></div>
+    <div class="empty-state" data-plant-empty hidden>
+        <h3>No plants collected yet</h3>
+        <p>Reach your monthly goal to collect your first Monthly Bloom.</p>
     </div>
-    {% else %}
-    <div class="empty-state"><h3>No plants collected yet</h3><p>Reach your monthly goal to collect your first Monthly Bloom.</p></div>
-    {% endif %}
+    <div class="empty-state" data-plant-error role="alert" hidden>
+        <p>Your plant collection could not be loaded.</p>
+        <button type="button" class="button button--secondary" data-plant-retry>Try again</button>
+    </div>
 </section>
