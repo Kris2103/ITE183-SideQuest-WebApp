@@ -6,6 +6,7 @@
     {{ super() }}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/calendar.css') }}">
     <script src="{{ url_for('static', filename='js/overview.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/garden.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/workspace-activities.js') }}" defer></script>
 {% endblock %}
 {% block workspace %}
@@ -75,8 +76,13 @@
                 <button type="button" class="button button--secondary" disabled>View all activities</button>
                 {% endif %}
             </section>
-            <section class="core-card adventure-preview">
-                <div><h2>Your adventure</h2><p>Sprout · 60%</p>
+            <section class="core-card adventure-preview" data-garden-preview>
+                <div><h2>Your adventure</h2>
+                    <p data-garden-status role="status">Loading monthly goal…</p>
+                    <p data-garden-error role="alert" hidden></p>
+                    <div data-garden-retry hidden>
+                        <button type="button" class="button button--secondary">Retry</button>
+                    </div>
                     {% if links.get('adventure') %}<a href="{{ links.adventure }}">View your plant →</a>{% else %}<span>View your plant →</span>{% endif %}
                 </div>
                 <img class="ui-icon" src="{{ url_for('static', filename='images/adventure.svg') }}" alt="">
