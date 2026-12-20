@@ -74,7 +74,8 @@
 .garden-collection .empty-state { margin-top: var(--space-3); }
 
 .insight-metrics, .insight-categories { display: grid; gap: var(--space-3); }
-.insight-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.insight-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; }
+.insight-monthly-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .insight-metrics dt, .insight-metrics small { font-size: var(--text-label); }
 .insight-metrics dd {
     margin: var(--space-1) 0 0;
