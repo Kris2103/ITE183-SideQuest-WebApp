@@ -1,5 +1,5 @@
 /* Arrange the Garden, Plant Collection, and Insights panels. */
-.adventure-page, [data-garden-content]:not([hidden]), .garden-insights { display: grid; gap: var(--space-3); }
+.adventure-page, [data-garden-content]:not([hidden]), .garden-insights, [data-insights-content]:not([hidden]) { display: grid; gap: var(--space-3); }
 .adventure-page p, .adventure-heading > span, .adventure-page small, .insight-metrics dt, .plant-card time {
     color: var(--muted);
 }
@@ -74,7 +74,8 @@
 .garden-collection .empty-state { margin-top: var(--space-3); }
 
 .insight-metrics, .insight-categories { display: grid; gap: var(--space-3); }
-.insight-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.insight-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; }
+.insight-monthly-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .insight-metrics dt, .insight-metrics small { font-size: var(--text-label); }
 .insight-metrics dd {
     margin: var(--space-1) 0 0;
@@ -82,6 +83,13 @@
     font-size: var(--text-section);
     font-weight: var(--weight-semibold);
 }
+.garden-insights h3 { margin-bottom: var(--space-2); }
+.garden-insights h3 small, .insight-metrics .insight-previous {
+    color: var(--muted);
+    font-size: var(--text-label);
+    font-weight: normal;
+}
+.garden-insights h3 small { display: block; }
 .insight-weeks { display: grid; gap: var(--space-2); }
 .insight-weeks li {
     display: grid;
