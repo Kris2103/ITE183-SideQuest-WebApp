@@ -266,6 +266,9 @@
             monthOrder = Object.keys(monthsStore).sort().reverse();
             content.hidden = false;
             renderGardenMonth(selectedMonth, shouldEmit);
+            document.dispatchEvent(new CustomEvent("sidequest:garden-loaded", {
+                detail: { month: selectedMonth },
+            }));
         } catch (error) {
             if (requestId !== latestRequest) return;
             failedRequest = { monthKey, shouldEmit };

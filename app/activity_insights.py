@@ -43,21 +43,33 @@ def _client(db_client=None):
         raise InsightsDatabaseError("Unable to access the insights database.") from error
 
 
-def _count(client, *, status=None, category=None):
-    query = client.table("activities").select("id", count="exact", head=True)
-    if status is not None:
-        query = query.eq("status", status)
-    if category is not None:
-        query = query.eq("category", category)
+def _activity_counts(client, previous_start, previous_end):
+    """Embed filtered counts through the authenticated profile's activities FK."""
+    filters = {status: {"status": status} for status in ("completed", "scheduled", "in_progress")}
+    for category in CATEGORY_LABELS:
+        filters[category] = {"category": category}
+        filters[f"{category}_done"] = {"category": category, "status": "completed"}
+    filters["previous"] = {"status": "completed"}
+
+    # Each alias returns only [{count: n}], including for empty categories.
+    columns = ",".join(f"{alias}:activities(count)" for alias in filters)
     try:
-        response = query.execute()
+        query = client.table("profiles").select(columns)
+        for alias, conditions in filters.items():
+            for field, value in conditions.items():
+                query = query.eq(f"{alias}.{field}", value)
+        rows = (
+            query.gte("previous.completed_at", previous_start.isoformat())
+            .lt("previous.completed_at", previous_end.isoformat())
+            .limit(1)
+            .execute().data
+        )
+        counts = {alias: rows[0][alias][0]["count"] for alias in filters}
     except Exception as error:
         raise InsightsDatabaseError("Unable to count activities for insights.") from error
-
-    count = getattr(response, "count", None)
-    if not isinstance(count, int) or isinstance(count, bool) or count < 0:
-        raise InsightsDatabaseError("The activity count returned invalid data.")
-    return count
+    if any(type(value) is not int or value < 0 for value in counts.values()):
+        raise InsightsDatabaseError("The activity counts returned invalid data.")
+    return counts
 
 
 def _completed_timestamps(client, start, end):
@@ -71,6 +83,7 @@ def _completed_timestamps(client, start, end):
             .gte("completed_at", start.isoformat())
             .lt("completed_at", end.isoformat())
             .order("completed_at")
+            .order("id")
             .range(offset, offset + PAGE_SIZE - 1)
         )
         try:
@@ -109,24 +122,6 @@ def _completed_timestamps(client, start, end):
     return timestamps
 
 
-def _count_monthly_completions(client, start, end):
-    query = (
-        client.table("activities")
-        .select("id", count="exact", head=True)
-        .eq("status", "completed")
-        .gte("completed_at", start.isoformat())
-        .lt("completed_at", end.isoformat())
-    )
-    try:
-        response = query.execute()
-    except Exception as error:
-        raise InsightsDatabaseError("Unable to count monthly completions.") from error
-    count = getattr(response, "count", None)
-    if not isinstance(count, int) or isinstance(count, bool) or count < 0:
-        raise InsightsDatabaseError("The monthly completion count is invalid.")
-    return count
-
-
 def _parse_month(value, current_month):
     if value is None:
         return current_month
@@ -146,7 +141,11 @@ def _parse_month(value, current_month):
 
 
 def _percentage(numerator, denominator):
-    return round(numerator * 100 / denominator, 1) if denominator else 0
+    if not denominator:
+        return 0
+    if numerator == denominator:
+        return 100
+    return min(99.9, round(numerator * 100 / denominator, 1))
 
 
 def _monthly_series(timestamps, selected_month, timezone):
@@ -200,16 +199,21 @@ def get_activity_insights(month=None, db_client=None):
 
     current_month = date(today.year, today.month, 1)
     selected_month = _parse_month(month, current_month)
-    statuses = {
-        status: _count(client, status=status)
-        for status in ("completed", "scheduled", "in_progress")
-    }
+    previous_year, previous_number = dates.shift_month(
+        selected_month.year, selected_month.month, -1
+    )
+    previous_month = date(previous_year, previous_number, 1)
+    previous_start, previous_end = dates.month_bounds(
+        previous_month.year, previous_month.month, timezone.key
+    )
+    counts = _activity_counts(client, previous_start, previous_end)
+    statuses = {key: counts[key] for key in ("completed", "scheduled", "in_progress")}
     total = sum(statuses.values())
 
     categories = []
     for key, label in CATEGORY_LABELS.items():
-        category_total = _count(client, category=key)
-        category_completed = _count(client, status="completed", category=key)
+        category_total = counts[key]
+        category_completed = counts[f"{key}_done"]
         categories.append(
             {
                 "key": key,
@@ -224,16 +228,7 @@ def get_activity_insights(month=None, db_client=None):
         selected_month.year, selected_month.month, timezone.key
     )
     timestamps = _completed_timestamps(client, start, end)
-    previous_year, previous_number = dates.shift_month(
-        selected_month.year, selected_month.month, -1
-    )
-    previous_month = date(previous_year, previous_number, 1)
-    previous_start, previous_end = dates.month_bounds(
-        previous_month.year, previous_month.month, timezone.key
-    )
-    previous_count = _count_monthly_completions(
-        client, previous_start, previous_end
-    )
+    previous_count = counts["previous"]
     series = _monthly_series(timestamps, selected_month, timezone)
     completed_this_month = len(timestamps)
     if previous_count:
@@ -269,6 +264,7 @@ def get_activity_insights(month=None, db_client=None):
         "monthly": {
             "completed": completed_this_month,
             "previous_completed": previous_count,
+            "previous_label": previous_month.strftime("%B %Y"),
             "change_percent": change_percent,
             "change_label": change_label,
             "active_days": series["active_days"],

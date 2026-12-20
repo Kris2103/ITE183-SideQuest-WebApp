@@ -59,11 +59,50 @@ class InsightsQuery:
         return SimpleNamespace(data=rows[start : end + 1])
 
 
+class ProfileCountsQuery:
+    """Model filtered PostgREST activity counts embedded in the owner profile."""
+
+    def __init__(self, client):
+        self.client = client
+
+    def select(self, columns):
+        self.queries = {
+            field.split(":")[0]: InsightsQuery(self.client).select("id", head=True)
+            for field in columns.split(",") if field.endswith(":activities(count)")
+        }
+        return self
+
+    def _filter(self, method, key, value):
+        alias, field = key.split(".")
+        getattr(self.queries[alias], method)(field, value)
+        return self
+
+    def eq(self, key, value):
+        return self._filter("eq", key, value)
+
+    def gte(self, key, value):
+        return self._filter("gte", key, value)
+
+    def lt(self, key, value):
+        return self._filter("lt", key, value)
+
+    def limit(self, size):
+        return self
+
+    def execute(self):
+        return SimpleNamespace(data=[{
+            alias: [{"count": query.execute().count}]
+            for alias, query in self.queries.items()
+        }])
+
+
 class InsightsClient:
     def __init__(self, activities):
         self.activities = activities
 
     def table(self, name):
+        if name == "profiles":
+            return ProfileCountsQuery(self)
         if name != "activities":
             raise AssertionError(f"Unexpected table: {name}")
         return InsightsQuery(self)
@@ -86,6 +125,14 @@ class MonthlySeriesTests(unittest.TestCase):
         self.assertEqual(result["weekdays"][1], {"label": "Tue", "count": 3})
         self.assertEqual(result["weekdays"][0], {"label": "Mon", "count": 0})
         self.assertEqual(result["active_days"], 2)
+
+    def test_completion_percentage_boundaries(self):
+        for done, total, expected in [
+            (0, 0, 0), (3, 5, 60), (2, 3, 66.7), (8, 13, 61.5),
+            (1999, 2000, 99.9), (2499, 2500, 99.9), (2500, 2500, 100),
+        ]:
+            with self.subTest(done=done, total=total):
+                self.assertEqual(insights._percentage(done, total), expected)
 
     def test_rates_are_zero_when_there_are_no_activities(self):
         self.assertEqual(insights._percentage(0, 0), 0)
@@ -179,6 +226,20 @@ class ActivityInsightsServiceTests(unittest.TestCase):
         self.assertEqual(result["monthly"]["change_percent"], 100)
         self.assertEqual(result["monthly"]["active_days"], 2)
         self.assertEqual(result["weekly"][0]["count"], 1)
+
+    def test_large_pages_keep_growth_uncapped_and_completion_below_100(self):
+        self.client.activities = [self.activities[0]] + [self.activities[2]] * 2498 + [self.activities[3]]
+        result = insights.get_activity_insights("2026-12", self.client)
+        self.assertEqual(result["totals"]["completion_rate"], 99.9)
+        self.assertEqual(result["categories"][0]["rate"], 99.9)
+        self.assertEqual(result["monthly"]["completed"], 2498)
+        self.assertEqual(result["monthly"]["change_percent"], 249700)
+        self.assertEqual(result["monthly"]["previous_label"], "November 2026")
+
+    def test_missing_embedded_counts_fail_instead_of_reporting_zero(self):
+        with patch.object(ProfileCountsQuery, "execute", return_value=SimpleNamespace(data=[{}])):
+            with self.assertRaises(insights.InsightsDatabaseError):
+                insights.get_activity_insights("2026-12", self.client)
 
     def test_empty_activity_set_returns_zero_rates_and_monthly_counts(self):
         self.client.activities = []

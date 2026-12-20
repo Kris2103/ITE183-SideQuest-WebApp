@@ -4,49 +4,57 @@
         <h2 id="garden-insights-title">Activity insights</h2>
         <span data-insights-month></span>
     </header>
-    <p data-insights-status role="status" aria-live="polite">Loading activity insights…</p>
+    <p data-insights-status role="status" aria-live="polite">Waiting for the Garden month…</p>
     <p data-insights-error role="alert" hidden></p>
 
-    <dl class="core-card insight-metrics">
-        <div><dt>Total activities</dt><dd data-insight-total>—</dd></div>
-        <div><dt>Completed</dt><dd data-insight-completed>—</dd></div>
-        <div><dt>Scheduled</dt><dd data-insight-scheduled>—</dd></div>
-        <div><dt>In progress</dt><dd data-insight-in-progress>—</dd></div>
-        <div><dt>Overall completion rate</dt><dd data-insight-completion-rate>—</dd></div>
-    </dl>
-
-    <div class="insight-grid">
-        <section class="core-card" aria-labelledby="insight-weekly-title">
-            <h3 id="insight-weekly-title">Weekly completion trend</h3>
-            <ul class="insight-weeks" data-insight-weekly></ul>
+    <div data-insights-retry hidden>
+        <button type="button" class="button button--secondary">Retry insights</button>
+    </div>
+    <div data-insights-content hidden>
+        <section class="core-card">
+            <h3>Overall activity summary <small>All current activities</small></h3>
+            <dl class="insight-metrics">
+                <div><dt>Total activities</dt><dd data-insight-total>—</dd></div>
+                <div><dt>Completed</dt><dd data-insight-completed>—</dd></div>
+                <div><dt>Scheduled</dt><dd data-insight-scheduled>—</dd></div>
+                <div><dt>In progress</dt><dd data-insight-in-progress>—</dd></div>
+                <div><dt>Overall completion rate</dt><dd data-insight-completion-rate>—</dd></div>
+            </dl>
         </section>
-        <section class="core-card" aria-labelledby="insight-weekday-title">
-            <h3 id="insight-weekday-title">Completions by weekday</h3>
-            <ul class="insight-weekdays" data-insight-weekdays></ul>
+
+        <div class="insight-grid">
+            <section class="core-card" aria-labelledby="insight-weekly-title">
+                <h3 id="insight-weekly-title">Weekly completion trend <small data-insight-period></small></h3>
+                <ul class="insight-weeks" data-insight-weekly></ul>
+            </section>
+            <section class="core-card" aria-labelledby="insight-weekday-title">
+                <h3 id="insight-weekday-title">Completions by weekday <small data-insight-period></small></h3>
+                <ul class="insight-weekdays" data-insight-weekdays></ul>
+            </section>
+        </div>
+
+        <section class="core-card" aria-labelledby="insight-category-title">
+            <h3 id="insight-category-title">Category completion rates <small>All current activities</small></h3>
+            <ul class="insight-categories" data-insight-categories></ul>
+        </section>
+
+        <section class="core-card" aria-labelledby="insight-monthly-title">
+            <h3 id="insight-monthly-title">Monthly statistics <small data-insight-period></small></h3>
+            <dl class="insight-metrics insight-monthly-metrics">
+                <div><dt>Completions in selected month</dt><dd data-insight-monthly-completed>—</dd></div>
+                <div><dt>Change from previous month</dt><dd data-insight-monthly-change>—</dd><dd class="insight-previous" data-insight-previous></dd></div>
+                <div><dt>Days with a completion</dt><dd data-insight-active-days>—</dd></div>
+            </dl>
+            <details class="insight-definitions">
+                <summary>How it's calculated</summary>
+                <ul>
+                    <li>Overall and category rates use all current activities, regardless of month. Divide completed activities by the total in that group and multiply by 100. Empty groups show 0%.</li>
+                    <li>Monthly charts use completion times in your profile timezone, regardless of due date. Weeks start on Monday and include only dates in the selected month.</li>
+                    <li>Each local date with one or more completions counts as one active day. Reopening or deleting an activity removes its completion from history.</li>
+                    <li>Change is the difference in completions divided by the previous month's count, multiplied by 100. The current month so far is compared with the full previous month.</li>
+                    <li>If the previous count was zero, we show new completions or no change instead of a percentage.</li>
+                </ul>
+            </details>
         </section>
     </div>
-
-    <section class="core-card" aria-labelledby="insight-category-title">
-        <h3 id="insight-category-title">Category breakdown</h3>
-        <ul class="insight-categories" data-insight-categories></ul>
-    </section>
-
-    <section class="core-card" aria-labelledby="insight-monthly-title">
-        <h3 id="insight-monthly-title">Monthly statistics</h3>
-        <dl class="insight-metrics insight-monthly-metrics">
-            <div><dt>Completions this month</dt><dd data-insight-monthly-completed>—</dd></div>
-            <div><dt>Change from previous month</dt><dd data-insight-monthly-change>—</dd></div>
-            <div><dt>Days with a completion</dt><dd data-insight-active-days>—</dd></div>
-        </dl>
-        <details class="insight-definitions">
-            <summary>How it's calculated</summary>
-            <ul>
-                <li><strong>Overall completion rate</strong> is completed activities divided by all activities.</li>
-                <li><strong>Category completion rate</strong> is completed activities in a category divided by all activities in that category.</li>
-                <li><strong>Monthly completions</strong> are grouped by their recorded completion timestamp in your profile timezone.</li>
-                <li><strong>Weekly trends</strong> group completion timestamps into Monday-starting weeks.</li>
-                <li><strong>Days with a completion</strong> counts distinct local calendar days with at least one completion.</li>
-            </ul>
-        </details>
-    </section>
 </section>

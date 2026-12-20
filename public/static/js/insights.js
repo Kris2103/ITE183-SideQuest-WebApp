@@ -6,9 +6,11 @@
 
     const status = root.querySelector("[data-insights-status]");
     const error = root.querySelector("[data-insights-error]");
-    let activeMonth = null;
+    const content = root.querySelector("[data-insights-content]");
+    const retry = root.querySelector("[data-insights-retry]");
+    let failedMonth = null;
+    let renderedMonth = null;
     let requestNumber = 0;
-    let refreshTimer = null;
 
     function percentage(value) {
         return `${Number(value) || 0}%`;
@@ -29,6 +31,33 @@
         return meter;
     }
 
+    function completionLabel(item) {
+        return `${item.label}, ${item.count} ${item.count === 1 ? "completion" : "completions"}`;
+    }
+
+    function validInsights(data, month) {
+        const count = n => Number.isSafeInteger(n) && n >= 0;
+        const label = value => typeof value === "string" && value.trim() !== "";
+        const rate = n => Number.isFinite(n) && n >= 0 && n <= 100;
+        const { totals, categories, monthly, weekly, weekdays } = data || {};
+        if (data?.month !== month || !label(data.month_label) || !label(data.timezone) ||
+            !totals || !monthly || !Array.isArray(categories) || categories.length !== 3 ||
+            !Array.isArray(weekly) || weekly.length < 4 || weekly.length > 6 ||
+            !Array.isArray(weekdays) || weekdays.length !== 7) return false;
+
+        const keys = ["academics", "extracurriculars", "sidequests"];
+        return [totals.total, totals.completed, totals.scheduled, totals.in_progress,
+            monthly.completed, monthly.active_days, monthly.previous_completed].every(count) &&
+            totals.total === totals.completed + totals.scheduled + totals.in_progress &&
+            rate(totals.completion_rate) && label(monthly.previous_label) &&
+            (monthly.previous_completed ? Number.isFinite(monthly.change_percent)
+                : monthly.change_percent === null || monthly.change_percent === 0) &&
+            keys.every(key => categories.some(c => c?.key === key && label(c.label) &&
+                count(c.completed) && count(c.total) && c.completed <= c.total && rate(c.rate))) &&
+            [weekly, weekdays].every(series => series.every(item => label(item?.label) && count(item.count)) &&
+                series.reduce((sum, item) => sum + item.count, 0) === monthly.completed);
+    }
+
     function renderWeekly(weekly) {
         const list = root.querySelector("[data-insight-weekly]");
         if (!list) return;
@@ -40,7 +69,7 @@
             label.textContent = item.label;
             const count = document.createElement("strong");
             count.textContent = String(item.count);
-            row.append(label, createMeter(item.count, max, `${item.count} completions`), count);
+            row.append(label, createMeter(item.count, max, completionLabel(item)), count);
             list.append(row);
         });
     }
@@ -56,7 +85,7 @@
             count.textContent = String(item.count);
             const label = document.createElement("span");
             label.textContent = item.label;
-            row.append(count, createMeter(item.count, max, `${item.count} completions`), label);
+            row.append(count, createMeter(item.count, max, completionLabel(item)), label);
             list.append(row);
         });
     }
@@ -88,9 +117,7 @@
                 category.total,
                 `${category.label}: ${category.completed} of ${category.total} completed`
             );
-            const detail = document.createElement("small");
-            detail.textContent = `${category.completed} of ${category.total} activities completed · ${percentage(category.rate)}`;
-            row.append(chip, summary, meter, detail);
+            row.append(chip, summary, meter);
             list.append(row);
         });
     }
@@ -103,64 +130,62 @@
         setText("[data-insight-in-progress]", data.totals.in_progress);
         setText("[data-insight-completion-rate]", percentage(data.totals.completion_rate));
         setText("[data-insight-monthly-completed]", data.monthly.completed);
-        setText("[data-insight-monthly-change]", data.monthly.change_label);
+        const { change_percent: change, previous_completed: previous, previous_label: label } = data.monthly;
+        const comparison = previous ? `${change > 0 ? "+" : ""}${change}%`
+            : data.monthly.completed ? "New completions" : "No change";
+        setText("[data-insight-monthly-change]", comparison);
+        setText("[data-insight-previous]", `${previous} completed in ${label}`);
+        for (const node of root.querySelectorAll("[data-insight-period]")) {
+            node.textContent = data.month_label;
+        }
         setText("[data-insight-active-days]", data.monthly.active_days);
         renderWeekly(data.weekly);
         renderWeekdays(data.weekdays);
         renderCategories(data.categories);
     }
 
-    async function loadInsights(month = activeMonth) {
+    async function loadInsights(month) {
         const currentRequest = ++requestNumber;
-        activeMonth = month;
-        if (status) status.textContent = "Loading activity insights…";
-        if (error) error.hidden = true;
+        failedMonth = null;
+        retry.hidden = true;
+        error.hidden = true;
+        // Keep the page height stable during a same-month refresh.
+        if (month !== renderedMonth) {
+            content.hidden = true;
+            setText("[data-insights-month]", "");
+        }
+        status.textContent = "Loading activity insights…";
 
-        const query = month ? `?month=${encodeURIComponent(month)}` : "";
         try {
-            const response = await fetch(`/api/insights${query}`, {
+            const response = await fetch(`/api/insights?month=${encodeURIComponent(month)}`, {
                 headers: { Accept: "application/json" },
             });
-            let body;
-            try {
-                body = await response.json();
-            } catch (_) {
-                throw new Error("The insights service returned an invalid response.");
-            }
-            if (!response.ok || !body?.insights) {
-                throw new Error(body?.error || "Activity insights could not be loaded.");
-            }
+            const body = await response.json().catch(() => null);
             if (currentRequest !== requestNumber) return;
+            if (!response.ok || !body?.ok || !validInsights(body.insights, month)) {
+                throw new Error("Invalid insights response");
+            }
             render(body.insights);
-            if (status) status.textContent = `Insights updated for ${body.insights.month_label}.`;
-        } catch (requestError) {
+            renderedMonth = month;
+            content.hidden = false;
+            status.textContent = `Insights updated for ${body.insights.month_label}.`;
+        } catch {
             if (currentRequest !== requestNumber) return;
-            if (status) status.textContent = "";
-            if (error) {
-                error.textContent = requestError.message;
-                error.hidden = false;
-            }
+            content.hidden = true;
+            failedMonth = month;
+            status.textContent = "";
+            error.textContent = `Activity insights for ${month} could not be loaded.`;
+            error.hidden = false;
+            retry.hidden = false;
         }
     }
 
-    function refreshSoon() {
-        window.clearTimeout(refreshTimer);
-        refreshTimer = window.setTimeout(() => loadInsights(), 80);
-    }
-
-    document.addEventListener("sidequest:garden-month-change", (event) => {
-        const month = event.detail?.month;
-        if (typeof month === "string") loadInsights(month);
+    retry.querySelector("button").addEventListener("click", () => {
+        if (failedMonth) loadInsights(failedMonth);
     });
 
-    [
-        "sidequest:activity-create",
-        "sidequest:activity-update",
-        "sidequest:activity-delete",
-        "sidequest:activity-toggle-saved",
-    ].forEach((eventName) => {
-        document.addEventListener(eventName, refreshSoon);
+    // Garden already coalesces mutations, cross-tab messages, focus and rollover.
+    document.addEventListener("sidequest:garden-loaded", event => {
+        loadInsights(event.detail.month);
     });
-
-    loadInsights();
 })();
