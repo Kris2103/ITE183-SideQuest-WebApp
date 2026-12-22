@@ -78,12 +78,17 @@
         return card;
     }
 
+    let latestRequest = 0;
+    let shown = null;
+
     async function loadCollection() {
-        cards.hidden = true;
-        empty.hidden = true;
-        error.hidden = true;
-        status.hidden = false;
-        status.textContent = "Loading your collection…";
+        const requestId = ++latestRequest;
+        // Keep earned plants visible while checking for new ones.
+        if (shown === null) {
+            error.hidden = true;
+            status.hidden = false;
+            status.textContent = "Loading your collection…";
+        }
 
         try {
             const response = await fetch("/api/plant-collection", {
@@ -94,19 +99,30 @@
             if (!response.ok || !payload.ok || !Array.isArray(payload.plants)) {
                 throw new Error("Unable to load the plant collection.");
             }
+            if (requestId !== latestRequest) return;
 
-            const plantCards = payload.plants.map(createPlantCard);
-            cards.replaceChildren(...plantCards);
-            cards.hidden = plantCards.length === 0;
-            empty.hidden = plantCards.length !== 0;
-            count.textContent = `${plantCards.length} collected`;
+            // Leave unchanged cards in place so keyboard focus is not lost.
+            const received = JSON.stringify(payload.plants);
+            if (received !== shown) {
+                const plantCards = payload.plants.map(createPlantCard);
+                cards.replaceChildren(...plantCards);
+                cards.hidden = plantCards.length === 0;
+                empty.hidden = plantCards.length !== 0;
+                count.textContent = `${plantCards.length} collected`;
+                shown = received;
+            }
             status.hidden = true;
+            error.hidden = true;
         } catch (_error) {
+            if (requestId !== latestRequest || shown !== null) return;
             status.hidden = true;
             error.hidden = false;
+            count.textContent = "Unavailable";
         }
     }
 
     retry.addEventListener("click", loadCollection);
+    // The garden reloads after activity and goal changes, which can earn a plant.
+    document.addEventListener("sidequest:garden-loaded", loadCollection);
     loadCollection();
 })();
