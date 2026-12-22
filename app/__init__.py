@@ -22,6 +22,7 @@ from app import (
     analytics,
     auth,
     db,
+    plant_collection,
     sessions,
     workspace,
 )
@@ -74,5 +75,6 @@ def create_app(test_config=None):
     app.register_blueprint(activities.bp)
     app.register_blueprint(analytics.bp)
     app.register_blueprint(activity_insights.bp)
+    app.register_blueprint(plant_collection.bp)
     app.register_blueprint(workspace.bp)
     return app

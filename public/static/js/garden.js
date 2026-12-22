@@ -134,62 +134,6 @@
         return body.garden;
     }
 
-    function renderPlantCollection(plants) {
-        const cards = root.querySelector("[data-plant-cards]");
-        const empty = root.querySelector("[data-plant-empty]");
-        const count = root.querySelector("[data-plant-count]");
-        if (!cards || !empty) return;
-
-        cards.replaceChildren();
-        plants.forEach((plant) => {
-            const monthKey = String(plant.month || "").slice(0, 7);
-            const [year, month] = monthKey.split("-").map(Number);
-            const monthLabel = new Date(year, month - 1, 1).toLocaleDateString(undefined, {
-                month: "long",
-                year: "numeric",
-            });
-            const name = "Monthly Bloom";
-            const info = `Reached your monthly goal of ${plant.target} completed activities in ${monthLabel} to collect a ${name}.`;
-            const card = document.createElement("article");
-            card.className = "plant-card";
-            card.dataset.plantCard = "";
-            card.dataset.plantName = name;
-            card.dataset.plantMonth = monthLabel;
-            card.dataset.plantDate = plant.month;
-            card.dataset.plantTarget = String(plant.target);
-            card.dataset.plantCompleted = String(plant.completed_count);
-            card.dataset.plantInfo = info;
-            card.dataset.plantImage = defaultPlantImage;
-
-            const image = document.createElement("img");
-            image.src = defaultPlantImage;
-            image.width = 48;
-            image.height = 56;
-            image.alt = "";
-            const details = document.createElement("div");
-            const heading = document.createElement("h3");
-            heading.textContent = name;
-            const time = document.createElement("time");
-            time.dateTime = plant.month;
-            time.textContent = monthLabel;
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "button button--ghost";
-            button.dataset.plantView = "";
-            button.setAttribute("aria-label", `View ${monthLabel} plant details`);
-            button.textContent = "View details";
-            details.append(heading, time, button);
-            card.append(image, details);
-            cards.append(card);
-        });
-
-        cards.hidden = plants.length === 0;
-        empty.hidden = plants.length > 0;
-        if (count) {
-            count.textContent = `${plants.length} collected`;
-        }
-    }
-
     function shiftMonth(monthKey, offset) {
         const [year, month] = monthKey.split("-").map(Number);
         const shifted = new Date(year, month - 1 + offset, 1);
@@ -362,7 +306,6 @@
             }
         });
 
-        renderPlantCollection(data.plants || []);
         if (goalButton) goalButton.disabled = false;
         if (statusMessage) statusMessage.textContent = `Showing ${data.label}.`;
 
@@ -454,6 +397,8 @@
         const targetEl = document.getElementById("plant-detail-target");
         const completedEl = document.getElementById("plant-detail-completed");
         const infoEl = document.getElementById("plant-detail-info");
+        const earnedAtEl = document.getElementById("plant-detail-earned-at");
+        const earnedAt = card.dataset.plantEarnedAt || "";
 
         if (imgEl) imgEl.src = image;
         if (nameEl) nameEl.textContent = name;
@@ -461,6 +406,12 @@
         if (targetEl) targetEl.textContent = `${target} ${target === 1 ? "activity" : "activities"}`;
         if (completedEl) completedEl.textContent = `${completed} ${completed === 1 ? "activity" : "activities"}`;
         if (infoEl) infoEl.textContent = info;
+        if (earnedAtEl) {
+            const earnedDate = new Date(earnedAt);
+            earnedAtEl.textContent = earnedAt && !Number.isNaN(earnedDate.valueOf())
+                ? earnedDate.toLocaleString()
+                : "Unavailable";
+        }
 
         openDialog(modals.plant, trigger);
         const closeBtn = modals.plant.querySelector("[data-close-modal]");
@@ -470,6 +421,7 @@
             name,
             month,
             date,
+            earnedAt,
             target,
             completed,
             info,
