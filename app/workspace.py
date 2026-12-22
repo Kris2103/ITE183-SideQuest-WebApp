@@ -7,12 +7,12 @@ Member 1 owns static page shells and shared rendering. Member 3 owns Overview su
 
 Use activity_store.py, dates.py, analytics.py, auth, and profile services. Coordinate overlapping route or context changes before editing. Keep activity mutations in activities.py and use one agreed handler per URL.
 
-Implementation status: Signed-in page routes ready (#15). Activity views load records through the authenticated API.
+Implementation status: Signed-in page routes ready (#15). Activity views load records through the authenticated API. Pages render the saved profile and theme (#16).
 """
 
-from flask import Blueprint, render_template, url_for
+from flask import Blueprint, abort, current_app, g, render_template, url_for
 
-from app import dates, db
+from app import dates, db, profiles
 from app.sessions import login_required
 
 
@@ -33,9 +33,31 @@ def workspace_navigation():
     return {"workspace_links": {key: url_for(endpoint) for key, (endpoint, _) in PAGES.items()}}
 
 
+def _profile_context(required):
+    """Return the saved profile for the shared header, theme, and greeting."""
+    try:
+        profile = profiles.get_profile(g.user.id)
+    except profiles.ProfileDatabaseError as error:
+        current_app.logger.warning("Profile unavailable (%s)", type(error.__cause__).__name__)
+        # Settings must not offer placeholder values that could be saved back.
+        if required:
+            abort(503)
+        return {}
+    return {
+        **profiles.serialize(profile),
+        "email": g.user.email,
+        "theme": profile["appearance"],
+        "avatar_max_mb": db.AVATAR_MAX_BYTES // (1024 * 1024),
+    }
+
+
 def _render(key, **context):
     return render_template(
-        PAGES[key][1], active_view=key, difficulties=db.ACTIVITY_DIFFICULTIES, **context
+        PAGES[key][1],
+        active_view=key,
+        difficulties=db.ACTIVITY_DIFFICULTIES,
+        **_profile_context(required=key == "settings"),
+        **context,
     )
 
 

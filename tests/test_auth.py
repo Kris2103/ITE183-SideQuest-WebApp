@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from supabase_auth.errors import AuthApiError, AuthWeakPasswordError
 
-from app import create_app, sessions
+from app import create_app, profiles, sessions
 from app.auth import validate_login, validate_registration
 from app.sessions import AuthSession, utcnow
 
@@ -53,6 +53,12 @@ class AuthTestCase(unittest.TestCase):
             patch(
                 "app.workspace.dates.get_profile_timezone",
                 return_value=ZoneInfo("Asia/Manila"),
+            )
+        )
+        self.enterContext(
+            patch(
+                "app.workspace.profiles.get_profile",
+                return_value={**profiles.DEFAULTS, "display_name": "Ada Lovelace"},
             )
         )
 

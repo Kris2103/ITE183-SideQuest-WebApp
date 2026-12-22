@@ -17,10 +17,11 @@
     data-timezone="{{ calendar_timezone }}"
     data-calendar-year="{{ calendar_year }}"
     data-calendar-month="{{ calendar_month }}">
-    {# Member 5 supplies the display name. The greeting uses the browser clock. #}
+    {# The greeting uses the saved display name and the browser clock. #}
     <div class="planner-heading workspace-create-toolbar">
         <header>
-            <h1 data-overview-greeting>Welcome, Student.</h1>
+            {% set greeting_name = display_name | default('Student') %}
+            <h1 data-overview-greeting data-display-name="{{ greeting_name }}">Welcome, {{ greeting_name }}.</h1>
             <p>Plan your studies, commitments and little moments for yourself.</p>
         </header>
         {# Member 2 opens the Create activity dialog from this button. #}

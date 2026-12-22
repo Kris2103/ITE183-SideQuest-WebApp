@@ -29,6 +29,7 @@
      data-avatar-url="{{ avatar_url }}"
      data-avatar-preset="{{ avatar_preset }}"
      data-avatar-color="{{ avatar_color }}"
+     data-preferences="{{ preferences | default({}) | tojson | forceescape }}"
      data-theme="{{ current_theme }}">
 
     <header class="settings-header">
@@ -219,8 +220,8 @@
                 <div class="sq-upload-box-main">
                     <div>
                         <h3 class="sq-upload-box-title">Upload a photo</h3>
-                        <p class="sq-upload-box-hint">JPG, PNG or WebP · up to 5 MB</p>
-                        <input type="file" id="profile-photo-input" name="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+                        <p class="sq-upload-box-hint">JPG, PNG or WebP · up to {{ avatar_max_mb | default(2) }} MB</p>
+                        <input type="file" id="profile-photo-input" name="photo" accept="image/jpeg,image/png,image/webp" data-max-photo-mb="{{ avatar_max_mb | default(2) }}" class="visually-hidden">
                         <div class="sq-upload-box-actions">
                             <button type="button" class="button button--secondary sq-choose-photo-btn" id="choose-photo-trigger">Choose photo</button>
                             <button type="button" class="button button--ghost sq-remove-photo-btn" id="remove-profile-photo-btn" hidden>Remove</button>
@@ -332,7 +333,7 @@
             <div class="sq-stacked-fields">
                 <div class="field sq-card-field">
                     <label for="edit-profile-username">Username</label>
-                    <input type="text" id="edit-profile-username" name="display_name" maxlength="60" placeholder="Student adventurer" required>
+                    <input type="text" id="edit-profile-username" name="display_name" maxlength="50" placeholder="Student adventurer" required>
                     <span class="sq-error" data-error-for="display_name"></span>
                 </div>
 

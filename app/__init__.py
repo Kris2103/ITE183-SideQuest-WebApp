@@ -7,7 +7,7 @@ Member 1 defines app creation, shared template and static paths, and feature reg
 
 Agree on factory inputs and initialization order before overlap. Keep feature logic in its own module and supply secrets through the environment.
 
-Implementation status: Foundation, Supabase configuration, auth, sessions, and protected workspace routes ready.
+Implementation status: Foundation, Supabase configuration, auth, sessions, protected workspace routes, profiles, and notifications ready.
 """
 
 import os
@@ -22,6 +22,8 @@ from app import (
     analytics,
     auth,
     db,
+    notifications,
+    profiles,
     sessions,
     workspace,
 )
@@ -54,6 +56,8 @@ def create_app(test_config=None):
         SUPABASE_URL=setting("SUPABASE_URL"),
         SUPABASE_KEY=setting("SUPABASE_KEY"),
         SESSION_DATABASE_URL=setting("SESSION_DATABASE_URL"),
+        # Leaves room for form overhead around the largest profile photo.
+        MAX_CONTENT_LENGTH=db.AVATAR_MAX_BYTES + 1024 * 1024,
     )
     if test_config is not None:
         app.config.from_mapping(test_config)
@@ -74,5 +78,7 @@ def create_app(test_config=None):
     app.register_blueprint(activities.bp)
     app.register_blueprint(analytics.bp)
     app.register_blueprint(activity_insights.bp)
+    app.register_blueprint(profiles.bp)
+    app.register_blueprint(notifications.bp)
     app.register_blueprint(workspace.bp)
     return app

@@ -38,7 +38,9 @@ ACTIVITY_CATEGORIES = ("academics", "extracurriculars", "sidequests")
 ACTIVITY_STATUSES = ("scheduled", "in_progress", "completed")
 ACTIVE_STATUSES = ("scheduled", "in_progress")
 ACTIVITY_DIFFICULTIES = ("easy", "medium", "hard")
-APPEARANCES = ("light", "dark", "system")
+APPEARANCES = ("light", "dark", "cozy", "system")
+AVATAR_PRESETS = ("sprout", "flower", "moon", "star", "leaf", "sun")
+AVATAR_COLORS = ("forest", "blush", "lavender", "amber", "peach")
 
 DEFAULT_MONTHLY_TARGET = 20
 DEFAULT_TIMEZONE = "Asia/Manila"

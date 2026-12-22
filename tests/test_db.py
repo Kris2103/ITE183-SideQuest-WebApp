@@ -120,8 +120,8 @@ class DatabaseClientTests(unittest.TestCase):
 class SchemaConstantTests(unittest.TestCase):
     def test_constants_match_migration_constraints(self):
         root = Path(__file__).resolve().parent.parent
-        schema = root / "supabase" / "migrations" / "20261204000100_initial_schema.sql"
-        sql = schema.read_text(encoding="utf-8")
+        migrations = sorted((root / "supabase" / "migrations").glob("*.sql"))
+        sql = "\n".join(path.read_text(encoding="utf-8") for path in migrations)
 
         for values in (
             db.ACTIVITY_CATEGORIES,
@@ -129,6 +129,8 @@ class SchemaConstantTests(unittest.TestCase):
             db.ACTIVE_STATUSES,
             db.ACTIVITY_DIFFICULTIES,
             db.APPEARANCES,
+            db.AVATAR_PRESETS,
+            db.AVATAR_COLORS,
         ):
             quoted = ", ".join(f"'{value}'" for value in values)
             self.assertIn(f"in ({quoted})", sql)

@@ -7,7 +7,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(42);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as the database owner)
@@ -260,7 +260,79 @@ select throws_ok(
   'Ada cannot upload into Ben''s avatar folder'
 );
 
+-- Saved profile details and reminders (#16)
+
+select lives_ok(
+  $$update public.profiles
+    set bio = 'Curious', avatar_preset = 'moon', avatar_color = 'lavender',
+        appearance = 'cozy', deadline_reminders = false, reduce_motion = true
+    where id = '11111111-1111-4111-8111-111111111111'$$,
+  'Ada can save her profile details and preferences'
+);
+
+select throws_ok(
+  $$update public.profiles set avatar_preset = 'dragon'
+    where id = '11111111-1111-4111-8111-111111111111'$$,
+  '23514',
+  null,
+  'Unknown avatar presets are rejected'
+);
+
+select throws_ok(
+  $$update public.profiles
+    set avatar_path = '22222222-2222-4222-8222-222222222222/photo.png'
+    where id = '11111111-1111-4111-8111-111111111111'$$,
+  '23514',
+  null,
+  'Ada cannot point her profile at Ben''s photo'
+);
+
+select lives_ok(
+  $$update public.profiles set display_name = 'Changed by Ada'
+    where id = '22222222-2222-4222-8222-222222222222'$$,
+  'Updating Ben''s profile silently matches no rows'
+);
+
+select lives_ok(
+  $$update public.notifications set read_at = now()
+    where id = 'bbbbbbbb-0000-4000-8000-000000000002'$$,
+  'Marking Ben''s notification read silently matches no rows'
+);
+
+select lives_ok(
+  $$insert into public.notifications (activity_id, kind, due_date, message)
+    values ('aaaaaaaa-0000-4000-8000-000000000001', 'overdue', '2026-12-04', 'Overdue')$$,
+  'Ada can save a reminder for a due date'
+);
+
+select lives_ok(
+  $$insert into public.notifications (activity_id, kind, due_date, message)
+    values ('aaaaaaaa-0000-4000-8000-000000000001', 'overdue', '2026-12-04', 'Again')
+    on conflict (activity_id, kind, due_date) do nothing$$,
+  'Saving the same reminder again is ignored'
+);
+
+select is(
+  (select count(*)::int from public.notifications
+   where activity_id = 'aaaaaaaa-0000-4000-8000-000000000001' and kind = 'overdue'),
+  1,
+  'A reminder is stored once per due date'
+);
+
 reset role;
+
+select is(
+  (select display_name from public.profiles
+   where id = '22222222-2222-4222-8222-222222222222'),
+  'ben',
+  'Ben''s profile survived Ada''s update attempt'
+);
+
+select ok(
+  (select read_at is null from public.notifications
+   where id = 'bbbbbbbb-0000-4000-8000-000000000002'),
+  'Ben''s notification is still unread'
+);
 
 -- ---------------------------------------------------------------------------
 -- Ben's data is unchanged; deletes cascade

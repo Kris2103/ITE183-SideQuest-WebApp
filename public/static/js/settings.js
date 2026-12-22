@@ -9,33 +9,11 @@
     if (!root) return;
 
     const THEME_STORAGE_KEY = "sidequest-theme";
-    const PREFS_STORAGE_KEY = "sidequest-preferences";
-
-    const AVATAR_SVGS = {
-        sprout: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M12 13c-3.5 0-6-2.2-6-5.5 3.3 0 6 2 6 5.5Z"/><path d="M12 10c0-3.5 2.7-5.5 6-5.5 0 3.3-2.5 5.5-6 5.5Z"/></svg>`,
-        flower: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C10.5 7 11.2 4.5 13 4.5s2.2 2.5.5 5.3"/><path d="M14.1 11.2c2.8-1.4 5.2-.6 5.2 1.2s-2.4 2.3-5.2.8"/><path d="M13.3 13.8c1.5 2.8.8 5.2-1 5.2s-2.3-2.4-.7-5.2"/><path d="M10.7 13.8c-2.8 1.5-5.2.8-5.2-1s2.4-2.3 5.2-.7"/><path d="M9.9 11.2C7.1 9.7 7.8 7.3 9.6 7.3s2.3 2.4.8 5.2"/></svg>`,
-        moon: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>`,
-        star: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8L12 3.6Z"/></svg>`,
-        leaf: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-7 0-13 4-13 11 0 1.2.3 2.2.8 3 1 .5 2 .8 3.2.8 7 0 10-6 9-14.8Z"/><path d="M6.5 18.5 15 10"/></svg>`,
-        sun: `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>`,
-    };
-
-    const AVATAR_PRESET_COLORS = {
-        sprout: "forest",
-        flower: "blush",
-        moon: "lavender",
-        star: "amber",
-        leaf: "forest",
-        sun: "peach",
-    };
-
-    const AVATAR_COLOR_STYLES = {
-        forest: { bg: "#dce8dc", fg: "#235340" },
-        blush: { bg: "#f3dcd8", fg: "#235340" },
-        lavender: { bg: "#dcdff0", fg: "#235340" },
-        amber: { bg: "#f4e7c3", fg: "#235340" },
-        peach: { bg: "#f5dec4", fg: "#235340" },
-    };
+    const {
+        svgs: AVATAR_SVGS,
+        presetColors: AVATAR_PRESET_COLORS,
+        colors: AVATAR_COLOR_STYLES,
+    } = window.SideQuestAvatars;
 
     let savedTheme = "";
     try {
@@ -44,19 +22,15 @@
         savedTheme = "";
     }
 
-    let savedPrefs = {};
-    try {
-        savedPrefs = JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY) || "{}");
-    } catch (_) {
-        savedPrefs = {};
-    }
+    // The account supplies the saved preferences.
+    const savedPrefs = JSON.parse(root.dataset.preferences || "{}");
 
     const state = {
         displayName: (root.dataset.displayName || "Student adventurer").trim(),
         email: (root.dataset.email || "alex.rivera@example.com").trim(),
         favoriteBadge: (root.dataset.favoriteBadge || "Curious Explorer").trim(),
         tagline: (root.dataset.tagline || "Growing at my own pace").trim(),
-        bio: (root.dataset.bio || "Your personal space for learning, living and growing.").trim(),
+        bio: (root.dataset.bio || "").trim(),
         avatarUrl: (root.dataset.avatarUrl || "").trim(),
         avatarPreset: (root.dataset.avatarPreset || "").trim(),
         avatarColor: (root.dataset.avatarColor || "forest").trim() || "forest",
@@ -86,7 +60,7 @@
     const previewImg = document.getElementById("photo-preview-img");
     const avatarOptionBtns = Array.from(document.querySelectorAll("[data-avatar-option]"));
     const DEFAULT_ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-    const DEFAULT_MAX_PHOTO_MB = 5;
+    const DEFAULT_MAX_PHOTO_MB = 2;
 
     const allowedPhotoTypes = (photoInput?.dataset.allowedTypes || "")
         .split(",")
@@ -134,11 +108,29 @@
         onPreferencesChange: null,
     };
 
-    function emit(hookName, eventName, detail) {
-        if (typeof hooks[hookName] === "function") {
-            hooks[hookName](detail);
-        }
+    // Wait for the hook to save, then announce the change. Rejects if saving fails.
+    async function emit(hookName, eventName, detail) {
+        const saved = typeof hooks[hookName] === "function" ? await hooks[hookName](detail) : null;
         document.dispatchEvent(new CustomEvent(eventName, { detail }));
+        return saved;
+    }
+
+    function showSaveError(title, error) {
+        window.SideQuestUI?.showToast({ type: "error", title, message: error.message });
+    }
+
+    // Keep the dialog open with its message when a save fails.
+    async function submitForm(form, errorField, save) {
+        const button = form.querySelector('button[type="submit"]');
+        clearFieldError(form, errorField);
+        button.disabled = true;
+        try {
+            await save();
+        } catch (error) {
+            setFieldError(form, errorField, error.message);
+        } finally {
+            button.disabled = false;
+        }
     }
 
     /* ---------- Appearance Theme Picker ---------- */
@@ -176,7 +168,7 @@
             emit("onThemeChange", "sidequest:theme-change", {
                 theme: normalized,
                 effectiveTheme: effective,
-            });
+            }).catch((error) => showSaveError("Theme changed on this device only", error));
         }
     }
 
@@ -195,7 +187,7 @@
     }
 
     /* ---------- Preferences Toggles ---------- */
-    function applyPreferences(shouldEmit = false) {
+    function applyPreferences() {
         document.documentElement.setAttribute(
             "data-reduce-motion",
             state.preferences.reduce_motion ? "true" : "false"
@@ -207,24 +199,22 @@
                 input.checked = Boolean(state.preferences[key]);
             }
         });
-
-        try {
-            localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(state.preferences));
-        } catch (_) {
-            // ignore storage restrictions
-        }
-
-        if (shouldEmit) {
-            emit("onPreferencesChange", "sidequest:preferences-change", { ...state.preferences });
-        }
     }
 
     prefToggles.forEach((input) => {
         input.addEventListener("change", () => {
             const key = input.dataset.prefToggle;
             if (key) {
-                state.preferences[key] = input.checked;
-                applyPreferences(true);
+                const enabled = input.checked;
+                state.preferences[key] = enabled;
+                applyPreferences();
+                emit("onPreferencesChange", "sidequest:preferences-change", { [key]: enabled }).catch(
+                    (error) => {
+                        state.preferences[key] = !enabled;
+                        applyPreferences();
+                        showSaveError("Preference not saved", error);
+                    }
+                );
             }
         });
     });
@@ -415,12 +405,12 @@
         }
     }
 
-    function closeDialog(dialog, revertUnsavedPhoto = true) {
+    function closeDialog(dialog) {
         if (!dialog) return;
         if (dialog === modals.photo) {
             draftPhotoFile = null;
             revokeTempUrl();
-            if (revertUnsavedPhoto) syncProfileSummaryCard();
+            syncProfileSummaryCard();
         }
         if (typeof dialog.close === "function") {
             if (dialog.open) dialog.close();
@@ -476,9 +466,9 @@
                 setFieldError(photoForm, "photo", "Please select a JPG, PNG, or WebP image.");
                 return;
             }
-            if (file.size > 5 * 1024 * 1024) {
+            if (file.size > MAX_PHOTO_BYTES) {
                 photoInput.value = "";
-                setFieldError(photoForm, "photo", "Photo must be 5 MB or smaller.");
+                setFieldError(photoForm, "photo", `Photo must be ${MAX_PHOTO_MB} MB or smaller.`);
                 return;
             }
 
@@ -516,53 +506,34 @@
         });
     }
 
+    async function savePhotoDraft() {
+        if (draftPhotoFile) {
+            return emit("onUploadPhoto", "sidequest:profile-photo-upload", { file: draftPhotoFile });
+        }
+        if (draftPreset && draftPreset !== state.avatarPreset) {
+            return emit("onSelectAvatar", "sidequest:profile-avatar-select", {
+                avatar: draftPreset,
+                avatarColor: AVATAR_PRESET_COLORS[draftPreset],
+            });
+        }
+        if (!draftPreset && !draftPhotoUrl && (state.avatarUrl || state.avatarPreset)) {
+            return emit("onRemovePhoto", "sidequest:profile-photo-remove", {});
+        }
+        return null;
+    }
+
     if (photoForm) {
         photoForm.addEventListener("submit", (event) => {
             event.preventDefault();
-
-            const finalizeSave = (finalPhotoUrl) => {
-                const hadMedia = Boolean(state.avatarUrl || state.avatarPreset);
-                state.avatarUrl = finalPhotoUrl;
-                state.avatarPreset = finalPhotoUrl ? "" : draftPreset;
-                if (state.avatarPreset && AVATAR_PRESET_COLORS[state.avatarPreset]) {
-                    state.avatarColor = AVATAR_PRESET_COLORS[state.avatarPreset];
+            submitForm(photoForm, "photo", async () => {
+                const saved = await savePhotoDraft();
+                if (saved) {
+                    state.avatarUrl = saved.avatar_url;
+                    state.avatarPreset = saved.avatar_preset;
+                    state.avatarColor = saved.avatar_color;
                 }
-                syncProfileSummaryCard();
-                syncEditModalPreview();
-
-                if (draftPhotoFile && finalPhotoUrl) {
-                    emit("onUploadPhoto", "sidequest:profile-photo-upload", {
-                        file: draftPhotoFile,
-                        fileName: draftPhotoFile.name,
-                        fileType: draftPhotoFile.type,
-                        fileSize: draftPhotoFile.size,
-                        previewUrl: finalPhotoUrl,
-                    });
-                } else if (state.avatarPreset) {
-                    emit("onSelectAvatar", "sidequest:profile-avatar-select", {
-                        avatar: state.avatarPreset,
-                        avatarColor: state.avatarColor,
-                    });
-                } else if (hadMedia) {
-                    emit("onRemovePhoto", "sidequest:profile-photo-remove", {
-                        displayName: state.displayName,
-                        email: state.email,
-                    });
-                }
-
-                closeDialog(modals.photo, false);
-            };
-
-            if (draftPhotoFile) {
-                const reader = new FileReader();
-                reader.onload = () => {
-                    const dataUrl = typeof reader.result === "string" ? reader.result : draftPhotoUrl;
-                    finalizeSave(dataUrl);
-                };
-                reader.readAsDataURL(draftPhotoFile);
-            } else {
-                finalizeSave(draftPhotoUrl);
-            }
+                closeDialog(modals.photo);
+            });
         });
     }
 
@@ -603,20 +574,20 @@
                 return;
             }
 
-            state.displayName = nextName;
-            state.bio = bioInput ? bioInput.value.trim() : "";
-            state.avatarColor = colorSelect ? colorSelect.value : "forest";
-            syncProfileSummaryCard();
-
-            emit("onUpdateProfile", "sidequest:profile-update", {
-                displayName: state.displayName,
-                username: state.displayName,
-                bio: state.bio,
-                avatarColor: state.avatarColor,
-                email: state.email,
+            submitForm(profileForm, "display_name", async () => {
+                const saved = await emit("onUpdateProfile", "sidequest:profile-update", {
+                    displayName: nextName,
+                    bio: bioInput ? bioInput.value.trim() : "",
+                    avatarColor: colorSelect ? colorSelect.value : "forest",
+                });
+                if (saved) {
+                    state.displayName = saved.display_name;
+                    state.bio = saved.bio;
+                    state.avatarColor = saved.avatar_color;
+                }
+                syncProfileSummaryCard();
+                closeDialog(modals.profile);
             });
-
-            closeDialog(modals.profile, false);
         });
     }
 
@@ -637,24 +608,24 @@
 
         const closeBtn = event.target.closest("[data-close-modal]");
         if (closeBtn) {
-            closeDialog(closeBtn.closest("dialog"), true);
+            closeDialog(closeBtn.closest("dialog"));
         }
     });
 
     Object.values(modals).forEach((dialog) => {
         if (!dialog) return;
         dialog.addEventListener("click", (event) => {
-            if (event.target === dialog) closeDialog(dialog, true);
+            if (event.target === dialog) closeDialog(dialog);
         });
         dialog.addEventListener("cancel", (event) => {
             event.preventDefault();
-            closeDialog(dialog, true);
+            closeDialog(dialog);
         });
     });
 
     // Initial render
     applyTheme(state.theme, false);
-    applyPreferences(false);
+    applyPreferences();
     syncProfileSummaryCard();
 
     // Public API for Member 5 backend integration
@@ -694,7 +665,7 @@
         },
         setPreferences(prefs = {}) {
             Object.assign(state.preferences, prefs);
-            applyPreferences(false);
+            applyPreferences();
         },
         openEditProfile: openEditProfileModal,
         openProfilePhoto: openPhotoModal,
