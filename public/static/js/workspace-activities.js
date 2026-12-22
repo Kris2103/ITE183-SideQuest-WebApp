@@ -434,9 +434,9 @@
             const meter = rootElement.querySelector("[data-progress-meter]");
             if (summary) {
                 summary.textContent = total
-                    ? `${completed} of ${total} activities completed this month`
+                    ? `Completed ${completed} of ${total} scheduled this month`
                     : authoritative
-                      ? "No activities this month."
+                      ? "No activities scheduled this month."
                       : viewState === "error"
                         ? "Activity progress unavailable."
                         : "Loading activity progress...";
@@ -447,8 +447,8 @@
                 meter.setAttribute(
                     "aria-label",
                     total
-                        ? `${completed} of ${total} activities completed this month`
-                        : "No activities this month"
+                        ? `Completed ${completed} of ${total} scheduled this month`
+                        : "No activities scheduled this month"
                 );
             }
 
