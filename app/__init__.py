@@ -23,6 +23,7 @@ from app import (
     auth,
     db,
     notifications,
+    plant_collection,
     profiles,
     sessions,
     workspace,
@@ -80,5 +81,6 @@ def create_app(test_config=None):
     app.register_blueprint(activity_insights.bp)
     app.register_blueprint(profiles.bp)
     app.register_blueprint(notifications.bp)
+    app.register_blueprint(plant_collection.bp)
     app.register_blueprint(workspace.bp)
     return app

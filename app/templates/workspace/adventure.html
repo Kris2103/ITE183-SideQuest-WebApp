@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/activity-modals.css') }}">
     <script src="{{ url_for('static', filename='js/insights.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/garden.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/plant-collection.js') }}" defer></script>
 {% endblock %}
 
 {% block workspace %}
@@ -120,6 +121,10 @@
                 <div>
                     <dt>Achievement month</dt>
                     <dd id="plant-detail-month"></dd>
+                </div>
+                <div>
+                    <dt>Earned</dt>
+                    <dd id="plant-detail-earned-at"></dd>
                 </div>
                 <div>
                     <dt>Target</dt>
