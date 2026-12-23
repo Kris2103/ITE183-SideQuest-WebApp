@@ -7,14 +7,14 @@ Member 1 defines app creation, shared template and static paths, and feature reg
 
 Agree on factory inputs and initialization order before overlap. Keep feature logic in its own module and supply secrets through the environment.
 
-Implementation status: Foundation, Supabase configuration, auth, sessions, protected workspace routes, profiles, and notifications ready.
+Implementation status: Foundation, Supabase configuration, auth, sessions, protected workspace routes, profiles, notifications, and production checks ready.
 """
 
 import os
 from pathlib import Path
 
 from dotenv import dotenv_values
-from flask import Flask
+from flask import Flask, g, redirect, url_for
 
 from app import (
     activities,
@@ -31,6 +31,24 @@ from app import (
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+class ProductionConfigurationError(RuntimeError):
+    """Raised when a production setting is missing or unsafe."""
+
+
+def _check_production_settings(config):
+    """Stop a production deployment that could not work or would be insecure."""
+    if config.get("APP_ENV") != "production":
+        return
+    # Secure cookies and email links are derived from this address.
+    if not str(config.get("APP_ORIGIN") or "").startswith("https://"):
+        raise ProductionConfigurationError(
+            "Set APP_ORIGIN to the public https:// address in production."
+        )
+    for name in ("SUPABASE_URL", "SUPABASE_KEY"):
+        if not config.get(name):
+            raise ProductionConfigurationError(f"Set {name} in production.")
 
 
 def create_app(test_config=None):
@@ -50,8 +68,11 @@ def create_app(test_config=None):
         """Read a setting: process environment, then .env, then the default."""
         return os.environ.get(name) or settings.get(name) or default
 
+    # A Vercel deployment that forgets APP_ENV must not fall back to
+    # development, which would allow in-memory sessions and insecure cookies.
+    default_env = "production" if os.environ.get("VERCEL") else "development"
     app.config.from_mapping(
-        APP_ENV=setting("APP_ENV", "development"),
+        APP_ENV=setting("APP_ENV", default_env),
         APP_ORIGIN=setting("APP_ORIGIN", "http://127.0.0.1:5000"),
         SECRET_KEY=setting("FLASK_SECRET_KEY"),
         SUPABASE_URL=setting("SUPABASE_URL"),
@@ -63,14 +84,16 @@ def create_app(test_config=None):
     if test_config is not None:
         app.config.from_mapping(test_config)
 
+    _check_production_settings(app.config)
     db.init_app(app)
     sessions.init_app(app)
 
-    # These routes let tests check that Flask is running.
     @app.get("/")
     def index():
-        return "SideQuest is running."
+        """Send visitors to their Overview, or to sign-in."""
+        return redirect(url_for("workspace.overview" if g.user else "auth.login"))
 
+    # Reports only that Flask is running. It does not check the database.
     @app.get("/health")
     def health():
         return {"status": "ok"}

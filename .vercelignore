@@ -1,0 +1,6 @@
+# Files the deployed application never reads.
+tests
+supabase
+.env
+.env.*
+.venv
