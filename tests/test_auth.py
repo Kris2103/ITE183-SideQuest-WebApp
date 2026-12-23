@@ -409,6 +409,16 @@ class SessionExpiryTests(AuthTestCase):
         self.assertEqual(self.store.get(sessions._hash("session-id")).last_seen_at, first)
 
 
+PRODUCTION_SETTINGS = {
+    "APP_ENV": "production",
+    "APP_ORIGIN": "https://sidequest.example",
+    "SECRET_KEY": "x",
+    "SUPABASE_URL": "https://project.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_test",
+    "SESSION_DATABASE_URL": "postgresql://db",
+}
+
+
 class SessionConfigurationTests(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict(os.environ, {}, clear=True))
@@ -424,7 +434,7 @@ class SessionConfigurationTests(unittest.TestCase):
         self.assertTrue(app.config["SESSION_COOKIE_SECURE"])
 
     def test_production_requires_secret_key_and_session_database(self):
-        base = {"APP_ENV": "production", "SECRET_KEY": "x", "SESSION_DATABASE_URL": "postgresql://db"}
+        base = PRODUCTION_SETTINGS
         for missing in ("SECRET_KEY", "SESSION_DATABASE_URL"):
             with self.subTest(missing=missing), self.assertRaises(
                 sessions.SessionConfigurationError
@@ -432,9 +442,7 @@ class SessionConfigurationTests(unittest.TestCase):
                 create_app({**base, missing: None})
 
     def test_production_uses_postgres_store(self):
-        app = create_app(
-            {"APP_ENV": "production", "SECRET_KEY": "x", "SESSION_DATABASE_URL": "postgresql://db"}
-        )
+        app = create_app(PRODUCTION_SETTINGS)
         self.assertIsInstance(
             app.extensions["sidequest_sessions"], sessions.PostgresSessionStore
         )

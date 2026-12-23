@@ -6,7 +6,7 @@ SideQuest is a collaborative student project for organizing academic and persona
 
 ## Current status
 
-Commit 01 for Issue #1 established the project structure and documented ownership. Commit 02 adds the Flask foundation, local configuration, and smoke tests. Issue #14 adds the Supabase schema, row-level security, private photo storage, and the shared database client. Issue #15 adds registration, sign-in, sign-out, server-side sessions, and protected workspace pages. Issue #16 adds saved profiles, appearance, private profile photos, and activity reminders. The application exposes a plain-text root page and a JSON health endpoint. The planned features below are pending.
+Commit 01 for Issue #1 established the project structure and documented ownership. Commit 02 adds the Flask foundation, local configuration, and smoke tests. Issue #14 adds the Supabase schema, row-level security, private photo storage, and the shared database client. Issue #15 adds registration, sign-in, sign-out, server-side sessions, and protected workspace pages. Issue #16 adds saved profiles, appearance, private profile photos, and activity reminders. Issue #17 adds the production configuration for Vercel. The root page opens the Overview or the sign-in page, and `/health` is a JSON health endpoint.
 
 ## Planned features
 
@@ -66,6 +66,53 @@ Run the smoke tests and deactivate the environment when finished.
 deactivate
 ```
 
+## Deployment
+
+The application runs on Vercel as one Python function. Until the repository is connected in Vercel, deploy an up-to-date `main` with `npx vercel --prod`. After that, every push to `main` deploys automatically.
+
+**Live URL:** https://sidequest-ite183.vercel.app
+
+| File | Purpose |
+| --- | --- |
+| `wsgi.py` | Entry point. Vercel detects its `app` variable. |
+| `public/static/` | CSS, JavaScript, fonts, and images, served by Vercel's CDN at `/static/`. |
+| `vercel.json` | Selects the Flask preset and runs the function in Seoul (`icn1`), next to the Supabase project. |
+| `.vercelignore` | Leaves tests, migrations, and local files out of the deployment. |
+| `.python-version` | Selects Python 3.13. |
+
+### Environment variables
+
+Add these in Vercel under **Settings > Environment Variables**, for the **Production** environment only. Mark the last two as sensitive.
+
+| Name | Value |
+| --- | --- |
+| `APP_ENV` | `production` |
+| `APP_ORIGIN` | The live address, such as `https://<project>.vercel.app`, without a trailing slash |
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| `SUPABASE_KEY` | The publishable key. The app refuses secret keys. |
+| `FLASK_SECRET_KEY` | A new random value, different from any local one |
+| `SESSION_DATABASE_URL` | Supabase **Connect > Transaction pooler** (port 6543) |
+
+In production the app refuses to start when a setting is missing or `APP_ORIGIN` is not `https://`. The function log names the setting. Preview deployments have no settings, so they fail to start on purpose and cannot reach the group's data. Redeploy after changing a variable.
+
+### Supabase settings
+
+1. Apply every file in `supabase/migrations/` in order. See its README.
+2. Under **Authentication > URL Configuration**, set **Site URL** to the live address and add `https://<project>.vercel.app/login` and `http://127.0.0.1:5000/login` to **Redirect URLs**.
+
+### Release check
+
+After a deployment, use a test account to check:
+
+- `/health` returns `{"status":"ok"}`, and pages load with their styles and images.
+- Registration, sign-out, and sign-in work, and a session survives a redeploy.
+- Creating, editing, completing, undoing, and deleting an activity work.
+- Calendar, Today's Agenda, monthly goal, and Plant Collection show the right data.
+- A profile photo, the theme, and read notifications are still there after signing in again.
+- The pages work at desktop and phone widths.
+
+If a credential is ever committed, deleting it from the file is not enough because it stays in the Git history. Replace it in Supabase straight away, then update Vercel and each member's `.env`.
+
 ### Schema
 
 | Table | Purpose |
@@ -99,7 +146,9 @@ A completed activity must have `completed_at` and `previous_status` set. An acti
 ├── .gitignore
 ├── .python-version
 ├── README.md
+├── .vercelignore
 ├── requirements.txt
+├── vercel.json
 ├── wsgi.py
 ├── app/
 │   ├── __init__.py

@@ -12,3 +12,5 @@ Flask==3.1.3
 python-dotenv==1.2.2
 supabase==2.34.1
 psycopg[binary]==3.3.9
+# Timezone data for zoneinfo. Hosts without a system database need it.
+tzdata==2026.6
