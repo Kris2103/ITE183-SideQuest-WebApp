@@ -17,11 +17,19 @@ SideQuest is a student activity planner for academic work, extracurricular commi
 
 ## Screenshots
 
-Workspace screenshots use synthetic demo data. Sign-in and registration screenshots are captured locally.
+Workspace screenshots use synthetic demo data. Authentication screenshots are captured locally; password recovery screenshots use a preview state and contain no real reset token.
 
 | Sign in | Create account |
 | --- | --- |
 | <img src="docs/screenshots/sign-in.png" alt="SideQuest sign-in" width="420"> | <img src="docs/screenshots/register.png" alt="SideQuest registration" width="420"> |
+
+| Forgot password | Continue password reset |
+| --- | --- |
+| <img src="docs/screenshots/forgot-password.png" alt="Request a SideQuest password reset email" width="420"> | <img src="docs/screenshots/recovery-confirmation.png" alt="Confirm a SideQuest password reset link" width="420"> |
+
+| Choose a new password |
+| --- |
+| <img src="docs/screenshots/new-password.png" alt="Choose a new SideQuest password" width="420"> |
 
 | Overview | Calendar |
 | --- | --- |
