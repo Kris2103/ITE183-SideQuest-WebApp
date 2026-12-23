@@ -336,7 +336,7 @@
         const dueDate = document.createElement("div");
         const time = appendTextElement(dueDate, "time", "", formatActivityDate(activity.scheduled_date));
         time.dateTime = activity.scheduled_date;
-        appendTextElement(dueDate, "small", "", `${difficultyLabel} difficulty`);
+        appendTextElement(dueDate, "small", "", difficultyLabel);
 
         const statusContainer = document.createElement("div");
         const statusLabel = activity.status.replace("_", " ");

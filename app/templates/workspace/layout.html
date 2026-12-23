@@ -15,6 +15,15 @@
 
 {% block content %}
 {% set links = workspace_links | default({}) %}
+<script>
+    try {
+        if (localStorage.getItem("sidequest-sidebar") === "collapsed") {
+            document.documentElement.setAttribute("data-sidebar-collapsed", "");
+        }
+    } catch (_) {
+        // The deferred workspace script will keep the toggle usable without storage.
+    }
+</script>
 <a class="workspace-skip visually-hidden" href="#workspace-main">Skip to content</a>
 <div class="workspace" data-workspace>
     {% include "partials/workspace-header.html" %}
