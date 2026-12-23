@@ -1,13 +1,11 @@
 (() => {
     const root = document.documentElement;
     const key = "sidequest-theme";
-    const modes = ["light", "dark", "cozy", "system"];
+    const modes = ["light", "dark", "cozy"];
     const accountTheme = root.dataset.accountTheme;
     const fallback = modes.includes(accountTheme) ? accountTheme : "light";
-    const darkSystem = window.matchMedia("(prefers-color-scheme: dark)");
-
     function effectiveTheme(mode) {
-        return mode === "system" ? (darkSystem.matches ? "dark" : "light") : mode;
+        return mode;
     }
 
     // Read the saved theme before the stylesheets load.
@@ -34,7 +32,6 @@
         }
     }
     root.dataset.theme = effectiveTheme(fallback);
-    darkSystem.addEventListener?.("change", applySavedTheme);
     applySavedTheme();
     document.addEventListener("DOMContentLoaded", syncChoice);
     // Recheck the saved theme when browser history restores a page.

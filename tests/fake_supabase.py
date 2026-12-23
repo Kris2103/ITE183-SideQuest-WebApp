@@ -22,7 +22,7 @@ class FakeDatabase:
     def add_profile(self, user_id, display_name, **values):
         self.tables["profiles"].append(
             {"id": user_id, "display_name": display_name, "timezone": "Asia/Manila",
-             "avatar_path": None, "appearance": "system", **values}
+             "avatar_path": None, "appearance": "light", **values}
         )
 
     def add_activity(self, user_id, title, scheduled_date, **values):

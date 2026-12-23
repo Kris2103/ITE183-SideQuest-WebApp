@@ -34,7 +34,7 @@
         avatarUrl: (root.dataset.avatarUrl || "").trim(),
         avatarPreset: (root.dataset.avatarPreset || "").trim(),
         avatarColor: (root.dataset.avatarColor || "forest").trim() || "forest",
-        theme: ["light", "dark", "cozy", "system"].includes(savedTheme)
+        theme: ["light", "dark", "cozy"].includes(savedTheme)
             ? savedTheme
             : (root.dataset.theme || "light").trim(),
         preferences: {
@@ -90,8 +90,6 @@
     const colorSelect = document.getElementById("edit-profile-color");
     const editToPhotoBtn = document.getElementById("edit-to-photo-btn");
 
-    const systemDarkMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-
     let lastTrigger = null;
     let draftPhotoUrl = "";
     let draftPhotoFile = null;
@@ -135,14 +133,11 @@
 
     /* ---------- Appearance Theme Picker ---------- */
     function resolveEffectiveTheme(choice) {
-        if (choice === "system") {
-            return systemDarkMedia && systemDarkMedia.matches ? "dark" : "light";
-        }
         return ["light", "dark", "cozy"].includes(choice) ? choice : "light";
     }
 
     function applyTheme(choice, shouldEmit = false) {
-        const normalized = ["light", "dark", "cozy", "system"].includes(choice) ? choice : "light";
+        const normalized = ["light", "dark", "cozy"].includes(choice) ? choice : "light";
         const effective = resolveEffectiveTheme(normalized);
         state.theme = normalized;
 
@@ -178,13 +173,6 @@
         });
     });
 
-    if (systemDarkMedia && typeof systemDarkMedia.addEventListener === "function") {
-        systemDarkMedia.addEventListener("change", () => {
-            if (state.theme === "system") {
-                applyTheme("system", false);
-            }
-        });
-    }
 
     /* ---------- Preferences Toggles ---------- */
     function applyPreferences() {

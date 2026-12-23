@@ -38,7 +38,7 @@ ACTIVITY_CATEGORIES = ("academics", "extracurriculars", "sidequests")
 ACTIVITY_STATUSES = ("scheduled", "in_progress", "completed")
 ACTIVE_STATUSES = ("scheduled", "in_progress")
 ACTIVITY_DIFFICULTIES = ("easy", "medium", "hard")
-APPEARANCES = ("light", "dark", "cozy", "system")
+APPEARANCES = ("light", "dark", "cozy")
 AVATAR_PRESETS = ("sprout", "flower", "moon", "star", "leaf", "sun")
 AVATAR_COLORS = ("forest", "blush", "lavender", "amber", "peach")
 
