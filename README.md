@@ -68,15 +68,15 @@ deactivate
 
 ## Deployment
 
-The application runs on Vercel as one Python function. Pushing to `main` deploys it once the repository is connected.
+The application runs on Vercel as one Python function. Until the repository is connected in Vercel, deploy an up-to-date `main` with `npx vercel --prod`. After that, every push to `main` deploys automatically.
 
-**Live URL:** pending the first deployment.
+**Live URL:** https://sidequest-ite183.vercel.app
 
 | File | Purpose |
 | --- | --- |
 | `wsgi.py` | Entry point. Vercel detects its `app` variable. |
 | `public/static/` | CSS, JavaScript, fonts, and images, served by Vercel's CDN at `/static/`. |
-| `vercel.json` | Runs the function in Seoul (`icn1`), next to the Supabase project. |
+| `vercel.json` | Selects the Flask preset and runs the function in Seoul (`icn1`), next to the Supabase project. |
 | `.vercelignore` | Leaves tests, migrations, and local files out of the deployment. |
 | `.python-version` | Selects Python 3.13. |
 
