@@ -2,6 +2,7 @@
     const greeting = document.querySelector("[data-overview-greeting]");
     if (!greeting) return;
 
+    const name = greeting.dataset.displayName;
     let timer;
 
     // Read the local clock and update again at the next greeting boundary.
@@ -12,13 +13,13 @@
         const next = new Date(now);
 
         if (hour < 12) {
-            greeting.textContent = "Good morning, Student.";
+            greeting.textContent = `Good morning, ${name}.`;
             next.setHours(12, 0, 0, 0);
         } else if (hour < 18) {
-            greeting.textContent = "Good afternoon, Student.";
+            greeting.textContent = `Good afternoon, ${name}.`;
             next.setHours(18, 0, 0, 0);
         } else {
-            greeting.textContent = "Good evening, Student.";
+            greeting.textContent = `Good evening, ${name}.`;
             next.setHours(24, 0, 0, 0);
         }
 

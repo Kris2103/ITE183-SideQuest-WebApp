@@ -11,10 +11,12 @@
         <img class="ui-icon" src="{{ url_for('static', filename='images/bell.svg') }}" alt="">
         <span class="sq-notif-dot" data-notif-badge aria-hidden="true"></span>
     </button>
-    {# Member 5 replaces the initials with the signed-in profile and connects the account control. #}
+    {# avatars.js draws preset avatars and applies the saved color. #}
     {% if settings_href %}
-    <a class="button button--icon workspace-avatar" href="{{ settings_href }}" aria-label="Profile & Settings" title="Profile & Settings">
-        <span aria-hidden="true">SQ</span>
+    <a class="button button--icon workspace-avatar" href="{{ settings_href }}" aria-label="Profile & Settings" title="Profile & Settings"
+       data-header-avatar data-avatar-preset="{{ avatar_preset }}" data-avatar-color="{{ avatar_color }}">
+        {% if avatar_url %}<img src="{{ avatar_url }}" alt="">
+        {% elif not avatar_preset %}<span aria-hidden="true">{{ initials | default('SQ') }}</span>{% endif %}
     </a>
     {% else %}
     <button type="button" class="button button--icon workspace-placeholder workspace-avatar" aria-label="Profile" disabled>

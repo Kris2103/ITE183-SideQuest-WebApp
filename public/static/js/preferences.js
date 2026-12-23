@@ -2,7 +2,8 @@
     const root = document.documentElement;
     const key = "sidequest-theme";
     const modes = ["light", "dark", "cozy", "system"];
-    const fallback = modes.includes(root.dataset.theme) ? root.dataset.theme : "light";
+    const accountTheme = root.dataset.accountTheme;
+    const fallback = modes.includes(accountTheme) ? accountTheme : "light";
     const darkSystem = window.matchMedia("(prefers-color-scheme: dark)");
 
     function effectiveTheme(mode) {
@@ -24,6 +25,14 @@
         if (choice) choice.value = root.dataset.theme;
     }
 
+    // The signed-in account's theme replaces one left by another device or person.
+    if (modes.includes(accountTheme)) {
+        try {
+            localStorage.setItem(key, accountTheme);
+        } catch {
+            // The account theme still applies on this page.
+        }
+    }
     root.dataset.theme = effectiveTheme(fallback);
     darkSystem.addEventListener?.("change", applySavedTheme);
     applySavedTheme();
@@ -34,7 +43,6 @@
         syncChoice();
     });
 
-    // Member 5 should supply the saved account theme on load and save changes from this handler.
     document.addEventListener("change", event => {
         if (!event.target.matches("[data-theme-choice]")) return;
         const theme = event.target.value;

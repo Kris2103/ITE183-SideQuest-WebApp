@@ -670,21 +670,21 @@
     });
 
     document.addEventListener("sidequest:profile-update", () => {
-        showToast({ type: "info", title: "Profile preview updated", message: "These changes are not saved yet." });
+        showToast({ type: "success", title: "Profile saved", message: "Your profile has been updated." });
     });
 
     document.addEventListener("sidequest:profile-photo-upload", () => {
-        showToast({ type: "info", title: "Photo preview updated", message: "This change is not saved yet." });
+        showToast({ type: "success", title: "Photo saved", message: "Your profile photo has been updated." });
     });
 
     document.addEventListener("sidequest:profile-avatar-select", (e) => {
         const raw = e.detail?.avatar ? String(e.detail.avatar) : "avatar";
         const label = raw.charAt(0).toUpperCase() + raw.slice(1);
-        showToast({ type: "info", title: "Avatar preview updated", message: `${label} is not saved yet.` });
+        showToast({ type: "success", title: "Avatar saved", message: `${label} is now your avatar.` });
     });
 
     document.addEventListener("sidequest:profile-photo-remove", () => {
-        showToast({ type: "info", title: "Photo preview cleared", message: "This change is not saved yet." });
+        showToast({ type: "success", title: "Picture removed", message: "Your initials are shown instead." });
     });
 
     document.addEventListener("sidequest:garden-goal-update", () => {

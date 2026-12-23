@@ -6,7 +6,7 @@ SideQuest is a collaborative student project for organizing academic and persona
 
 ## Current status
 
-Commit 01 for Issue #1 established the project structure and documented ownership. Commit 02 adds the Flask foundation, local configuration, and smoke tests. Issue #14 adds the Supabase schema, row-level security, private photo storage, and the shared database client. Issue #15 adds registration, sign-in, sign-out, server-side sessions, and protected workspace pages. The application exposes a plain-text root page and a JSON health endpoint. The planned features below are pending.
+Commit 01 for Issue #1 established the project structure and documented ownership. Commit 02 adds the Flask foundation, local configuration, and smoke tests. Issue #14 adds the Supabase schema, row-level security, private photo storage, and the shared database client. Issue #15 adds registration, sign-in, sign-out, server-side sessions, and protected workspace pages. Issue #16 adds saved profiles, appearance, private profile photos, and activity reminders. The application exposes a plain-text root page and a JSON health endpoint. The planned features below are pending.
 
 ## Planned features
 
@@ -70,11 +70,11 @@ deactivate
 
 | Table | Purpose |
 | --- | --- |
-| `profiles` | Display name, avatar path, appearance, and timezone. Created automatically by a trigger when a Supabase Auth user signs up. Passwords stay in Supabase Auth. |
+| `profiles` | Display name, bio, avatar path or preset, avatar color, appearance, reminder and motion preferences, and timezone. Created automatically by a trigger when a Supabase Auth user signs up. Passwords stay in Supabase Auth. |
 | `activities` | Title, category, description, scheduled date and optional time, difficulty, notes, status, previous status for Undo, and completion timestamp. |
 | `monthly_goals` | One target per user per month. `month` is the first day of the month. Months without a row use the default target of 20. |
 | `plant_collection` | One earned plant per user per month. Not linked to activities, so rewards survive later edits and deletes. |
-| `notifications` | Activity notifications and their `read_at` state. Deleting an activity deletes its notifications. |
+| `notifications` | Activity reminders and their `read_at` state, stored once per activity, kind, and due date. Deleting an activity deletes its notifications. |
 
 Profile photos go in the private `avatars` storage bucket at `<user id>/<file name>`, limited to 2 MiB of JPEG, PNG, or WebP.
 
@@ -85,7 +85,7 @@ Stored values are lowercase slugs. Templates map them to labels:
 | `activities.category` | `academics`, `extracurriculars`, `sidequests` |
 | `activities.status` | `scheduled`, `in_progress`, `completed` |
 | `activities.difficulty` | `easy`, `medium`, `hard` |
-| `profiles.appearance` | `light`, `dark`, `system` |
+| `profiles.appearance` | `light`, `dark`, `cozy`, `system` |
 
 A completed activity must have `completed_at` and `previous_status` set. An active activity must have both empty. Complete and Undo should update all three columns together.
 
@@ -111,6 +111,7 @@ A completed activity must have `completed_at` and `previous_status` set. An acti
 │   ├── db.py
 │   ├── notifications.py
 │   ├── photos.py
+│   ├── profiles.py
 │   ├── sessions.py
 │   ├── styles.css
 │   ├── workspace.py
@@ -130,7 +131,9 @@ A completed activity must have `completed_at` and `previous_status` set. An acti
 │       ├── fonts/.gitkeep
 │       ├── images/.gitkeep
 │       └── js/
+│           ├── account-sync.js
 │           ├── activities.js
+│           ├── avatars.js
 │           ├── preferences.js
 │           └── workspace.js
 ├── supabase/
@@ -140,15 +143,19 @@ A completed activity must have `completed_at` and `previous_status` set. An acti
 │   │   ├── 20261204000100_initial_schema.sql
 │   │   ├── 20261204000200_row_level_security.sql
 │   │   ├── 20261204000300_profile_photo_storage.sql
-│   │   └── 20261208000100_auth_sessions.sql
+│   │   ├── 20261208000100_auth_sessions.sql
+│   │   └── 20261222000100_profile_and_notification_persistence.sql
 │   └── tests/
 │       ├── README.md
 │       └── database/owner_isolation.test.sql
 └── tests/
     ├── README.md
+    ├── account-sync.test.js
+    ├── fake_supabase.py
     ├── test_app.py
     ├── test_auth.py
-    └── test_db.py
+    ├── test_db.py
+    └── test_profiles_notifications.py
 ```
 
 ## Team roles

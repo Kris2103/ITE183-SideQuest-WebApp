@@ -12,5 +12,6 @@ Files are named `<timestamp>_<description>.sql` and applied in order with `npx s
 - `20261204000200_row_level_security.sql`: table privileges and owner-scoped policies.
 - `20261204000300_profile_photo_storage.sql`: private `avatars` bucket and storage policies.
 - `20261208000100_auth_sessions.sql`: server-side session table in the private schema.
+- `20261222000100_profile_and_notification_persistence.sql`: saved profile details, preferences, and reminder identity.
 
 **Implementation status** · Initial schema, RLS, and storage ready (#14)
