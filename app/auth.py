@@ -53,6 +53,7 @@ RATE_LIMITED = "Too many attempts. Wait a few minutes and try again."
 SERVICE_UNAVAILABLE = "We couldn't reach the sign-in service. Please try again."
 RECOVERY_SENT = "If an account exists for that email, a password reset link is on its way."
 RECOVERY_INVALID = "That password reset link is invalid or has expired. Request a new one to continue."
+SAME_PASSWORD = "Choose a password that is different from your current one."
 LANDING_ENDPOINT = "workspace.overview"
 
 
@@ -284,12 +285,14 @@ def reset_password():
         return _form("auth/reset_password.html", {}, errors)
 
     try:
-        db.get_db().auth.update_user({"password": password})
+        sessions.get_auth_client().auth.update_user({"password": password})
     except AuthWeakPasswordError:
         return _form(
             "auth/reset_password.html", {}, {"password": "Choose a stronger password."}
         )
     except (AuthError, httpx.HTTPError, OSError) as error:
+        if getattr(error, "code", None) == "same_password":
+            return _form("auth/reset_password.html", {}, {"password": SAME_PASSWORD})
         _log_failure("password update", error)
         return _form(
             "auth/reset_password.html",
