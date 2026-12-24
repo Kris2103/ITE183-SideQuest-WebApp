@@ -304,6 +304,21 @@ def end_session():
     return record.access_token if record else None
 
 
+def get_auth_client():
+    """Return a Supabase client signed in as the current user, for account changes.
+
+    ``db.get_db()`` only adds the access token to data requests. Supabase Auth
+    calls such as ``auth.update_user()`` need the full session instead.
+    """
+    session_id = session.get("sid")
+    record = _store().get(_hash(session_id)) if session_id else None
+    if record is None:
+        raise db.NotAuthenticatedError("A signed-in user is required for this operation.")
+    client = db.get_anon_client()
+    client.auth.set_session(record.access_token, record.refresh_token)
+    return client
+
+
 def load_current_user():
     """Load g.user from the session cookie, refreshing the access token if needed."""
     g.user = None

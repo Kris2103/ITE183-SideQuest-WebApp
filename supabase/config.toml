@@ -7,7 +7,10 @@ major_version = 17
 
 [auth]
 site_url = "http://127.0.0.1:5000"
-additional_redirect_urls = ["http://127.0.0.1:5000"]
+additional_redirect_urls = [
+  "http://127.0.0.1:5000",
+  "http://127.0.0.1:5000/auth/recovery",
+]
 minimum_password_length = 8
 
 [auth.email]
