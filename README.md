@@ -9,122 +9,272 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Auth_%26_Postgres-3ecf8e)](https://supabase.com/)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-black)](https://vercel.com/)
 
-SideQuest is a student activity planner for academic work, extracurricular commitments, and personal goals. It brings activities, a calendar, progress insights, and a monthly garden into one workspace.
+SideQuest is a gamified student activity tracker designed to help students organize their academic responsibilities, extracurricular commitments, and personal goals in one place.
 
-**Live app:** [sidequest-ite183.vercel.app](https://sidequest-ite183.vercel.app/) <br>
-**Figma:** [SideQuest design](https://www.figma.com/design/1tI28EpvAvyMhwEHOgrAge/SideQuest?node-id=0-1) <br>
-**Video demo:** _Add the recording link here when available._
+By combining activity management, calendar planning, progress insights, and plant-growth rewards, SideQuest makes everyday productivity more organized, engaging, and rewarding.
+
+**Live Application:** [sidequest-ite183.vercel.app](https://sidequest-ite183.vercel.app/)  
+**Figma Design:** [View SideQuest in Figma](https://www.figma.com/design/1tI28EpvAvyMhwEHOgrAge/SideQuest?node-id=0-1)
+
+---
 
 ## Screenshots
 
-Workspace screenshots use synthetic demo data. Authentication screenshots are captured locally; password recovery screenshots use a preview state and contain no real reset token.
+The following screenshots showcase the application's interface. Workspace screenshots use synthetic demonstration data.
 
-| Sign in | Create account |
-| --- | --- |
-| <img src="docs/screenshots/sign-in.png" alt="SideQuest sign-in" width="420"> | <img src="docs/screenshots/register.png" alt="SideQuest registration" width="420"> |
+### Authentication
 
-| Forgot password | Continue password reset |
-| --- | --- |
-| <img src="docs/screenshots/forgot-password.png" alt="Request a SideQuest password reset email" width="420"> | <img src="docs/screenshots/recovery-confirmation.png" alt="Confirm a SideQuest password reset link" width="420"> |
+| Sign In | Create Account |
+|---|---|
+| <img src="docs/screenshots/sign-in.png" alt="SideQuest sign-in page" width="420"> | <img src="docs/screenshots/register.png" alt="SideQuest registration page" width="420"> |
 
-| Choose a new password |
-| --- |
-| <img src="docs/screenshots/new-password.png" alt="Choose a new SideQuest password" width="420"> |
+| Forgot Password |
+|---|
+| <img src="docs/screenshots/forgot-password.png" alt="Request a password reset email" width="420"> |
+
+| Choose a New Password |
+|---|
+| <img src="docs/screenshots/new-password.png" alt="Choose a new password" width="420"> |
+
+### Main Workspace
 
 | Overview | Calendar |
-| --- | --- |
-| <img src="docs/screenshots/overview.png" alt="SideQuest Overview" width="420"> | <img src="docs/screenshots/calendar.png" alt="SideQuest Calendar" width="420"> |
+|---|---|
+| <img src="docs/screenshots/overview.png" alt="SideQuest overview dashboard" width="420"> | <img src="docs/screenshots/calendar.png" alt="SideQuest calendar" width="420"> |
 
-| My Activities | My Garden |
-| --- | --- |
-| <img src="docs/screenshots/activities.png" alt="SideQuest activities" width="420"> | <img src="docs/screenshots/adventure.png" alt="SideQuest garden and insights" width="420"> |
+| My Activities | Your Adventure |
+|---|---|
+| <img src="docs/screenshots/activities.png" alt="SideQuest activity management" width="420"> | <img src="docs/screenshots/adventure.png" alt="SideQuest garden and activity insights" width="420"> |
 
-| Profile &amp; Settings |
-| --- |
-| <img src="docs/screenshots/settings.png" alt="SideQuest profile and settings" width="420"> |
+### Profile and Settings
 
-## What the app does
+<img src="docs/screenshots/settings.png" alt="SideQuest profile and settings" width="600">
 
-- Create, edit, complete, undo, delete, search, and filter activities.
-- Sort work into Academics, Extracurriculars, and Sidequests, with Easy, Medium, or Hard difficulty.
-- Review schedules in the calendar and daily agenda.
-- Track completion, set monthly goals, and grow a garden with a saved plant collection.
-- Manage profile details, appearance, reminders, and notifications.
+---
 
-### Password recovery
+## Project Objectives
 
-The sign-in page includes **Forgot password?**. SideQuest sends a reset email through Supabase Auth, verifies the one-time recovery token on the server, and lets the user choose a new password. The request response does not reveal whether an email belongs to an account.
+SideQuest aims to:
 
-## Clone and run locally
+- Help students organize academic and extracurricular responsibilities.
+- Provide a centralized space for scheduling and managing activities.
+- Encourage consistent progress through monthly goals and activity tracking.
+- Make productivity more engaging through a gamified plant-growth and achievement system.
+- Give students a clearer overview of their schedules and accomplishments.
 
-Requirements: Git, PowerShell, and Python 3.13.
+## Features
+
+### 1. Overview Dashboard
+- View a summary of activities and upcoming responsibilities.
+- Monitor monthly progress and accomplishments.
+- Access important sections of the application from one workspace.
+
+### 2. Calendar
+- View scheduled activities through a monthly calendar.
+- Navigate between months and review daily agendas.
+- Keep track of deadlines and upcoming responsibilities.
+
+### 3. My Activities
+- Create, view, edit, and delete activities.
+- Organize activities into Academics, Extracurriculars, and Sidequests.
+- Set due dates, difficulty levels, and descriptions.
+- Manage activity statuses: Scheduled, In Progress, and Completed.
+- Search and filter activities by category and status.
+
+### 4. Your Adventure
+- Monitor activity completion and monthly progress.
+- Set and track monthly activity goals.
+- View progress insights and personal accomplishments.
+
+### 5. My Garden
+- Grow plants through completed activities and monthly goals.
+- Monitor plant growth stages and monthly achievements.
+- View previously collected plant rewards.
+- Automatically receive eligible plant achievements.
+
+### 6. Profile and Settings
+- Manage profile information and preferences.
+- Customize the application's appearance.
+- Choose between Light, Dark, Cozy, and System themes.
+- Manage account settings and sessions.
+
+### 7. Authentication
+- Create an account and sign in securely.
+- Manage authenticated sessions.
+- Request password recovery and set a new password through Supabase Authentication.
+
+---
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python 3.13 | Backend programming |
+| Flask 3.1 | Web application framework |
+| Jinja | Server-rendered templates |
+| HTML5 | Application structure |
+| CSS3 | Styling and responsive layouts |
+| Vanilla JavaScript | Frontend interactions |
+| Supabase Auth | User authentication |
+| PostgreSQL | Relational database and persistent storage |
+| Gunicorn | Python application server |
+| Vercel | Application hosting |
+| Git and GitHub | Version control and collaboration |
+
+## Getting Started
+
+Follow these instructions to run SideQuest locally.
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Git
+- Python 3.13
+- PowerShell (Windows)
+- Node.js (for JavaScript tests)
+
+### 1. Clone the Repository
 
 ```powershell
 git clone https://github.com/Kris2103/ITE183-SideQuest-WebApp.git
 cd ITE183-SideQuest-WebApp
+```
+
+### 2. Create a Virtual Environment
+
+```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```powershell
 python -m pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create a local environment file from the provided template:
+
+```powershell
 Copy-Item .env.example .env
 ```
 
-Add the local Supabase and session database settings to `.env`. Keep the file private; Git ignores it. Public sign-in pages can run without Supabase credentials, while authenticated features need a configured Supabase project.
+Configure the required values in `.env`:
 
-Start Flask:
+| Variable | Description |
+|---|---|
+| `APP_ENV` | Application environment |
+| `APP_ORIGIN` | Application's local or production URL |
+| `FLASK_SECRET_KEY` | Secret key used for session security |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_KEY` | Supabase publishable or anon key, as configured |
+| `SESSION_DATABASE_URL` | PostgreSQL connection string for session storage |
+
+Use the credentials and connection details provided for the group project.
+
+**Important:** Keep `.env` private. Never commit credentials, secret keys, or database connection strings to GitHub.
+
+### 5. Run the Application
+
+Start the Flask development server:
 
 ```powershell
 $env:FLASK_SKIP_DOTENV = "1"
 python -m flask --app wsgi:app run
 ```
 
-Open `http://127.0.0.1:5000/`. The health endpoint is `/health`.
+Open your browser and visit:
 
-## Configuration and deployment
+**http://127.0.0.1:5000/**
 
-Vercel hosts the app using the Flask preset in [`vercel.json`](vercel.json), with [`wsgi.py`](wsgi.py) as its entry point. Set these environment variables in the Vercel project’s Production environment:
+The application health endpoint is available at `/health`.
 
-| Variable | Purpose |
-| --- | --- |
-| `APP_ENV` | `production` |
-| `APP_ORIGIN` | Production HTTPS URL, without a trailing slash |
-| `FLASK_SECRET_KEY` | Private key for signing session cookies |
+---
+
+## Configuration and Deployment
+
+SideQuest is hosted on Vercel using the Flask application configuration in `vercel.json` and `wsgi.py` as its entry point.
+
+Configure the following environment variables in the Vercel project's Production environment:
+
+| Variable | Description |
+|---|---|
+| `APP_ENV` | Set to `production` |
+| `APP_ORIGIN` | Production HTTPS application URL, without a trailing slash |
+| `FLASK_SECRET_KEY` | Private session-signing key |
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_KEY` | Supabase publishable key |
 | `SESSION_DATABASE_URL` | PostgreSQL transaction pooler connection string |
 
-After changing environment variables, redeploy. Configure Supabase Auth’s Site URL and redirect URLs for production and local development. Allow the recovery callback URL `https://your-domain/auth/recovery` (and `http://127.0.0.1:5000/auth/recovery` for local development).
+After updating environment variables, redeploy the application.
 
-For server-side recovery, update Supabase Auth’s **Reset password** email template so its link sends the token hash to SideQuest:
+### Supabase Authentication Configuration
 
-```html
-<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Reset password</a>
+Configure the Supabase Authentication Site URL and redirect URLs for both production and local development.
+
+Include the appropriate password recovery callback URLs:
+
+- Production: `https://your-domain/auth/recovery`
+- Local: `http://127.0.0.1:5000/auth/recovery`
+
+For password recovery emails, configure the Supabase Reset Password email template to use the application's recovery callback. Follow the authentication configuration used by the project.
+
+---
+
+## Testing
+
+SideQuest includes automated tests for backend functionality, application routes, database interactions, and frontend behavior.
+
+### Python Tests
+
+Run the Python test suite:
+
+```powershell
+python -m unittest discover -s tests -v
 ```
 
-Keep the `token_hash` and `type=recovery` parameters in the link. The SideQuest callback first shows a confirmation page, then verifies the token after the user submits that page. This avoids consuming the one-time token when an email security scanner prefetches the link. SideQuest stores the temporary recovery session on the server before accepting a new password.
+### JavaScript Tests
 
-## Project tree
+Run the JavaScript test suite:
+
+```powershell
+node --test
+```
+
+---
+
+## Project Structure
 
 ```text
-.
-├── app/                  Flask app, routes, services, and Jinja templates
+ITE183-SideQuest-WebApp/
+│
+├── app/
+│   ├── templates/          Jinja HTML templates
+│   ├── static/             Application-specific resources
+│   ├── routes and services Backend application modules
+│   └── ...
+│
+├── public/
+│   └── static/
+│       ├── css/            Stylesheets
+│       ├── images/         Icons and illustrations
+│       └── js/             Frontend scripts
+│
 ├── docs/
-│   └── screenshots/      README page screenshots
-├── public/static/
-│   ├── css/              Stylesheets
-│   ├── images/           Icons and illustrations
-│   └── js/               Browser scripts
+│   └── screenshots/        README screenshots
+│
 ├── supabase/
-│   └── migrations/       Ordered database schema changes
-├── tests/                Python and JavaScript tests
-├── .env.example          Local configuration template
-├── requirements.txt      Python dependencies
-├── vercel.json           Vercel configuration
-└── wsgi.py               Flask deployment entry point
+│   └── migrations/         Database schema migrations
+│
+├── tests/                  Python and JavaScript tests
+│
+├── .env.example            Environment configuration template
+├── requirements.txt        Python dependencies
+├── vercel.json             Vercel configuration
+└── wsgi.py                 Flask application entry point
 ```
 
-## Project documentation
-
-- [Supabase migrations](supabase/migrations/README.md): migration order and application guidance.
-- [Application tests](tests/README.md): Python and JavaScript test commands.
-
-The app uses Supabase Auth and PostgreSQL with row-level security. Migrations define profiles, activities, monthly goals, plant awards, and notifications. Apply schema changes through the Supabase SQL Editor; do not run `supabase db push` against the shared project.
+*Note: The project structure above is a simplified overview of the main directories.*
