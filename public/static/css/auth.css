@@ -47,6 +47,13 @@
     text-decoration: none;
 }
 .auth-alternate a:hover { text-decoration: underline; }
+.auth-forgot {
+    margin: calc(-1 * var(--space-3)) 0 0;
+    text-align: right;
+    font-size: var(--text-label);
+}
+.auth-forgot a { font-weight: var(--weight-semibold); text-decoration: none; }
+.auth-forgot a:hover { text-decoration: underline; }
 
 /* Let the form stand alone on smaller screens. */
 @media (max-width: 820px) {

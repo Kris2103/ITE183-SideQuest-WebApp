@@ -7,11 +7,14 @@ Implement registration, login, logout, and server-side form validation.
 
 Use db.py and sessions.py. Coordinate form fields with Member 1 and validation feedback with Member 2. Keep credentials out of logs and templates.
 
-Implementation status: Registration, login, and logout connected to Supabase Auth (#15).
+Implementation status: Registration, login, logout, and password recovery use Supabase Auth.
 
 Passwords go straight to Supabase Auth and are never stored in application
 tables, logged, or rendered back into a form. The profile row is created by the
 on_auth_user_created trigger from the display name sent as sign-up metadata.
+
+Recovery links must use the TokenHash email template documented in README.md so
+the server can verify the one-time recovery token and create a server-side session.
 """
 
 import re
@@ -22,9 +25,11 @@ from flask import (
     current_app,
     flash,
     g,
+    make_response,
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
 from supabase_auth.errors import AuthApiError, AuthError, AuthWeakPasswordError
@@ -46,6 +51,9 @@ INVALID_CREDENTIALS = "Incorrect email or password."
 UNCONFIRMED_EMAIL = "Confirm your email address before signing in. Check your inbox for the link."
 RATE_LIMITED = "Too many attempts. Wait a few minutes and try again."
 SERVICE_UNAVAILABLE = "We couldn't reach the sign-in service. Please try again."
+RECOVERY_SENT = "If an account exists for that email, a password reset link is on its way."
+RECOVERY_INVALID = "That password reset link is invalid or has expired. Request a new one to continue."
+SAME_PASSWORD = "Choose a password that is different from your current one."
 LANDING_ENDPOINT = "workspace.overview"
 
 
@@ -189,6 +197,116 @@ def login():
     return redirect(next_url or url_for(LANDING_ENDPOINT))
 
 
+@bp.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if g.get("user"):
+        return redirect(url_for(LANDING_ENDPOINT))
+    if request.method == "GET":
+        return render_template("auth/forgot_password.html", values={}, errors={})
+
+    email = normalize_email(request.form.get("email"))
+    error = validate_email(email)
+    if error:
+        return _form("auth/forgot_password.html", {"email": email}, {"email": error})
+
+    try:
+        db.get_anon_client().auth.reset_password_for_email(
+            email,
+            {"redirect_to": _recovery_url()},
+        )
+    except (AuthError, httpx.HTTPError, OSError) as error:
+        # Keep the response the same for existing and unknown addresses.
+        _log_failure("password recovery request", error)
+
+    flash(RECOVERY_SENT, "success")
+    return redirect(url_for("auth.forgot_password"))
+
+
+@bp.route("/auth/recovery", methods=["GET", "POST"])
+def recovery_callback():
+    """Verify a recovery token only after the user confirms the email link."""
+    if request.method == "GET":
+        token_hash = request.args.get("token_hash", "")
+        if request.args.get("type") != "recovery" or not token_hash:
+            flash(RECOVERY_INVALID, "error")
+            return redirect(url_for("auth.forgot_password"))
+        response = make_response(
+            render_template("auth/recovery_callback.html", token_hash=token_hash)
+        )
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    token_hash = request.form.get("token_hash", "")
+    if not token_hash:
+        flash(RECOVERY_INVALID, "error")
+        return redirect(url_for("auth.forgot_password"))
+
+    try:
+        response = db.get_anon_client().auth.verify_otp(
+            {"token_hash": token_hash, "type": "recovery"}
+        )
+    except (AuthError, httpx.HTTPError, OSError) as error:
+        _log_failure("password recovery verification", error)
+        flash(RECOVERY_INVALID, "error")
+        return redirect(url_for("auth.forgot_password"))
+
+    if response.session is None:
+        flash(RECOVERY_INVALID, "error")
+        return redirect(url_for("auth.forgot_password"))
+
+    sessions.start_session(response.session)
+    session["password_recovery"] = True
+    return redirect(url_for("auth.reset_password"))
+
+
+@bp.route("/reset-password", methods=["GET", "POST"])
+def reset_password():
+    if not g.get("user") or not session.get("password_recovery"):
+        flash(RECOVERY_INVALID, "error")
+        return redirect(url_for("auth.forgot_password"))
+    if request.method == "GET":
+        return render_template("auth/reset_password.html", errors={})
+
+    password = request.form.get("password") or ""
+    confirm = request.form.get("confirm_password") or ""
+    errors = {}
+    if len(password) < PASSWORD_MIN_LENGTH:
+        errors["password"] = f"Use at least {PASSWORD_MIN_LENGTH} characters."
+    elif len(password.encode("utf-8")) > PASSWORD_MAX_BYTES:
+        errors["password"] = "Use a shorter password (72 characters or fewer)."
+    elif not password.strip():
+        errors["password"] = "The password can't be only spaces."
+    if not confirm:
+        errors["confirm_password"] = "Re-enter your password."
+    elif confirm != password:
+        errors["confirm_password"] = "The passwords don't match."
+    if errors:
+        return _form("auth/reset_password.html", {}, errors)
+
+    try:
+        sessions.get_auth_client().auth.update_user({"password": password})
+    except AuthWeakPasswordError:
+        return _form(
+            "auth/reset_password.html", {}, {"password": "Choose a stronger password."}
+        )
+    except (AuthError, httpx.HTTPError, OSError) as error:
+        if getattr(error, "code", None) == "same_password":
+            return _form("auth/reset_password.html", {}, {"password": SAME_PASSWORD})
+        _log_failure("password update", error)
+        return _form(
+            "auth/reset_password.html",
+            {},
+            {},
+            "We couldn't update your password. Request a new reset link and try again.",
+            503,
+        )
+
+    sessions.end_session()
+    flash("Your password has been updated. Sign in with your new password.", "success")
+    return redirect(url_for("auth.login"))
+
+
 @bp.post("/logout")
 def logout():
     access_token = sessions.end_session()
@@ -259,6 +377,10 @@ def _is_rate_limit(error):
 
 def _login_url():
     return current_app.config["APP_ORIGIN"].rstrip("/") + url_for("auth.login")
+
+
+def _recovery_url():
+    return current_app.config["APP_ORIGIN"].rstrip("/") + url_for("auth.recovery_callback")
 
 
 def _log_failure(action, error):

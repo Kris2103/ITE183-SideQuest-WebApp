@@ -14,6 +14,7 @@
     {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
     {{ field("email", "Email address", "email", "student@example.com", "email", 254, values.get("email"), errors.get("email")) }}
     {{ field("password", "Password", "password", "Enter your password", "current-password", 72, error=errors.get("password")) }}
+    <p class="auth-forgot"><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
     {# Member 2 adds password visibility and client-side field feedback. #}
     <button class="button" type="submit">Sign in</button>
 </form>

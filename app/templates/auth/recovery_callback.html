@@ -1,0 +1,13 @@
+{% extends "auth/layout.html" %}
+{% set heading = "Continue password reset" %}
+{% set description = "Confirm to verify your one-time reset link and choose a new password." %}
+
+{% block title %}Continue password reset · SideQuest{% endblock %}
+
+{% block form_fields %}
+<form class="auth-form" method="post" aria-labelledby="auth-heading">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="token_hash" value="{{ token_hash }}">
+    <button class="button" type="submit">Continue</button>
+</form>
+{% endblock %}

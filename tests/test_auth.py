@@ -1,5 +1,8 @@
+import base64
 from dataclasses import replace
 from datetime import timedelta
+import html
+import json
 import os
 from types import SimpleNamespace
 import time
@@ -10,7 +13,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from supabase_auth.errors import AuthApiError, AuthWeakPasswordError
 
-from app import create_app, profiles, sessions
+from app import create_app, db, profiles, sessions
 from app.auth import validate_login, validate_registration
 from app.sessions import AuthSession, utcnow
 
@@ -304,6 +307,140 @@ class LogoutTests(AuthTestCase):
 
     def test_logout_requires_post(self):
         self.assertEqual(self.client.get("/logout").status_code, 405)
+
+
+class PasswordRecoveryTests(AuthTestCase):
+    new_password = {"password": "new-horse-43", "confirm_password": "new-horse-43"}
+
+    def start_recovery(self, access="access-1"):
+        """Follow a valid reset link and confirm it."""
+        self.supabase.auth.verify_otp.return_value = auth_response(supabase_session(access))
+        return self.post("/auth/recovery", {"token_hash": "one-time-token"})
+
+    def page(self, response):
+        return html.unescape(response.get_data(as_text=True))
+
+    def test_request_sends_link_and_hides_whether_account_exists(self):
+        self.assertIn('href="/forgot-password"', self.page(self.client.get("/login")))
+        pages = []
+        for failure in (None, AuthApiError("User not found", 404, "user_not_found")):
+            self.supabase.auth.reset_password_for_email.side_effect = failure
+            response = self.post("/forgot-password", {"email": " Ada@Example.test "})
+            self.assertEqual(response.headers["Location"], "/forgot-password")
+            pages.append(self.page(self.client.get("/forgot-password")))
+        self.assertIn("If an account exists", pages[0])
+        self.assertEqual(pages[0], pages[1])
+        self.supabase.auth.reset_password_for_email.assert_called_with(
+            "ada@example.test", {"redirect_to": "http://127.0.0.1:5000/auth/recovery"}
+        )
+
+    def test_request_rejects_invalid_email(self):
+        response = self.post("/forgot-password", {"email": "not-an-email"})
+        self.assertEqual(response.status_code, 400)
+        self.supabase.auth.reset_password_for_email.assert_not_called()
+
+    def test_opening_the_link_does_not_use_the_token(self):
+        response = self.client.get("/auth/recovery?type=recovery&token_hash=one-time-token")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('value="one-time-token"', self.page(response))
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        self.assertEqual(response.headers["Referrer-Policy"], "no-referrer")
+        self.supabase.auth.verify_otp.assert_not_called()
+
+    def test_confirming_the_link_opens_the_new_password_page(self):
+        self.assertEqual(self.start_recovery().headers["Location"], "/reset-password")
+        self.supabase.auth.verify_otp.assert_called_once_with(
+            {"token_hash": "one-time-token", "type": "recovery"}
+        )
+        self.assertEqual(self.client.get("/reset-password").status_code, 200)
+
+    def test_invalid_or_expired_links_are_rejected(self):
+        for query in ("", "?type=recovery", "?type=signup&token_hash=token"):
+            with self.subTest(query=query):
+                response = self.client.get("/auth/recovery" + query)
+                self.assertEqual(response.headers["Location"], "/forgot-password")
+        self.supabase.auth.verify_otp.side_effect = AuthApiError("Expired", 403, "otp_expired")
+        response = self.post("/auth/recovery", {"token_hash": "expired"})
+        self.assertEqual(response.headers["Location"], "/forgot-password")
+        self.assertIsNone(self.stored())
+
+    def test_new_password_page_needs_a_recovery_link(self):
+        self.assertEqual(
+            self.client.get("/reset-password").headers["Location"], "/forgot-password"
+        )
+        # An ordinary sign-in is not enough to change the password here.
+        self.sign_in()
+        response = self.post("/reset-password", self.new_password)
+        self.assertEqual(response.headers["Location"], "/forgot-password")
+        self.supabase.auth.update_user.assert_not_called()
+
+    def test_new_password_is_validated(self):
+        self.start_recovery()
+        for password, confirm, message in (
+            ("short", "short", "Use at least 8 characters."),
+            (" " * 8, " " * 8, "can't be only spaces"),
+            ("new-horse-43", "other-horse", "The passwords don't match."),
+        ):
+            with self.subTest(password=password):
+                response = self.post(
+                    "/reset-password", {"password": password, "confirm_password": confirm}
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(message, self.page(response))
+        self.supabase.auth.update_user.assert_not_called()
+
+    def test_new_password_reaches_supabase_and_ends_the_session(self):
+        # Uses the real Supabase client. A mocked one would accept the update
+        # even when the client has no signed-in session.
+        def encode(value):
+            return base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+
+        claims = {"sub": USER_ID, "exp": int(time.time()) + 3600}
+        token = f"{encode({'alg': 'HS256', 'typ': 'JWT'})}.{encode(claims)}.c2lnbmF0dXJl"
+        self.start_recovery(token)
+        requests = []
+
+        def send(_client, request, **_kwargs):
+            requests.append(request)
+            user = {
+                "id": USER_ID,
+                "aud": "authenticated",
+                "email": "ada@example.test",
+                "app_metadata": {},
+                "user_metadata": {},
+                "created_at": "2026-12-01T00:00:00Z",
+            }
+            return httpx.Response(200, json=user, request=request)
+
+        with self.app.app_context():
+            real_client = db._create()
+        with patch("app.db.get_anon_client", return_value=real_client), patch(
+            "httpx.Client.send", send
+        ):
+            response = self.post("/reset-password", self.new_password)
+
+        self.assertEqual(response.headers["Location"], "/login")
+        update = requests[-1]
+        self.assertEqual((update.method, update.url.path), ("PUT", "/auth/v1/user"))
+        self.assertEqual(json.loads(update.content), {"password": "new-horse-43"})
+        self.assertEqual(update.headers["Authorization"], f"Bearer {token}")
+        self.assertIsNone(self.stored())
+        self.assertIn("Your password has been updated", self.page(self.client.get("/login")))
+
+    def test_rejected_passwords_show_a_reason_and_can_be_retried(self):
+        self.start_recovery()
+        for error, status, message in (
+            (AuthWeakPasswordError("Weak", 422, ["length"]), 400, "Choose a stronger password."),
+            (AuthApiError("Same", 422, "same_password"), 400, "different from your current one"),
+            (httpx.ConnectError("down"), 503, "We couldn't update your password."),
+        ):
+            with self.subTest(error=type(error).__name__, status=status):
+                self.supabase.auth.update_user.side_effect = error
+                response = self.post("/reset-password", self.new_password)
+                self.assertEqual(response.status_code, status)
+                self.assertIn(message, self.page(response))
+                self.assertNotIn("new-horse-43", self.page(response))
+                self.assertIsNotNone(self.stored())
 
 
 class CsrfTests(AuthTestCase):
