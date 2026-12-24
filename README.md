@@ -125,6 +125,6 @@ Keep the `token_hash` and `type=recovery` parameters in the link. The SideQuest 
 ## Project documentation
 
 - [Supabase migrations](supabase/migrations/README.md): migration order and application guidance.
-- [Application tests](tests/README.md): Python and JavaScript test commands.
+- [Testing guide](tests/README.md): what the local Python and JavaScript checks cover and how to run them without connecting to production data.
 
 The app uses Supabase Auth and PostgreSQL with row-level security. Migrations define profiles, activities, monthly goals, plant awards, and notifications. Apply schema changes through the Supabase SQL Editor; do not run `supabase db push` against the shared project.

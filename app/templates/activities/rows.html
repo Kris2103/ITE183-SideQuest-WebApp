@@ -13,7 +13,7 @@
             <div><h3 id="activity-title-{{ loop.index }}">{{ title }}</h3><p>{{ description }}</p></div>
         </div>
         <div><span class="category-chip category-{{ category_key }}">{{ sample.categories[category_key] }}</span></div>
-        <div><time datetime="{{ date }}">{{ date_label }}</time><small>{{ difficulty }} difficulty</small></div>
+        <div><time datetime="{{ date }}">{{ date_label }}</time><small>{{ difficulty }}</small></div>
         <div><span class="status status-{{ status }}">{{ sample.statuses[status] }}</span></div>
         <div class="activities-actions">
             <button type="button" class="button button--secondary" data-activity-menu-trigger

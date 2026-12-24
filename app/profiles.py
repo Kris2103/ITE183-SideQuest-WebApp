@@ -26,7 +26,7 @@ BIO_MAX_LENGTH = 140
 # Values for columns that may be missing from an older database schema.
 DEFAULTS = {
     "avatar_path": None,
-    "appearance": "system",
+    "appearance": "light",
     "bio": "",
     "avatar_preset": None,
     "avatar_color": "forest",
@@ -63,7 +63,10 @@ def _one_row(build_query, operation):
         raise ProfileDatabaseError(f"Unable to {operation} the profile.") from error
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], Mapping):
         raise ProfileDatabaseError(f"Unable to {operation} the profile.")
-    return {**DEFAULTS, **rows[0]}
+    profile = {**DEFAULTS, **rows[0]}
+    if profile.get("appearance") not in db.APPEARANCES:
+        profile["appearance"] = DEFAULTS["appearance"]
+    return profile
 
 
 def get_profile(user_id):

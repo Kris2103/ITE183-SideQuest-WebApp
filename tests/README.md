@@ -1,9 +1,23 @@
-# Application regression tests
+# Testing
 
-Members 1, 2, 3, 4, and 5 own the work for GitHub issues #1–#17.
+The automated checks run locally and use fake Supabase responses or synthetic browser data. They do not connect to the shared Supabase project or need real user accounts.
 
-Expect Python test modules for the factory and rendering (Member 1), UI integration (Member 2), activities and dates (Member 3), analytics and goals (Member 4), and authentication, sessions, and persistence (Member 5).
+## Python
 
-Coordinate shared fixtures before editing them. Use synthetic data and isolate external services.
+Python tests cover Flask configuration and routes, sign-up and sign-in validation, sessions and CSRF, activity storage and routes, date and timezone handling, analytics, garden progress, profiles, and notifications. Supabase and database behavior is replaced with fakes where needed.
 
-**Implementation status** · Pending
+From the repository root, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+## Browser JavaScript
+
+JavaScript tests use Node's built-in test runner. Small DOM and API harnesses exercise activity requests and menus, completion and undo, garden and insight updates, plant collection, and notification synchronization. No browser or npm package installation is required.
+
+From the repository root, run:
+
+```powershell
+node --test
+```
