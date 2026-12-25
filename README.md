@@ -9,12 +9,14 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Auth_%26_Postgres-3ecf8e)](https://supabase.com/)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-black)](https://vercel.com/)
 
-SideQuest is a gamified student activity tracker designed to help students organize their academic responsibilities, extracurricular commitments, and personal goals in one place.
+SideQuest is a gamified student activity tracker that helps students organize their academic responsibilities, extracurricular commitments, and personal goals in one place. It provides a centralized workspace for managing activities, planning schedules, and monitoring personal progress.
 
-By combining activity management, calendar planning, progress insights, and plant-growth rewards, SideQuest makes everyday productivity more organized, engaging, and rewarding.
+The application is primarily organized around a desktop workspace, with responsive layouts that adapt to smaller screens.
+
+By combining activity management, calendar planning, progress insights, and plant-growth rewards, SideQuest makes everyday productivity more organized and engaging.
 
 **Live Application:** [sidequest-ite183.vercel.app](https://sidequest-ite183.vercel.app/)  
-**Figma Design:** [View SideQuest in Figma](https://www.figma.com/design/1tI28EpvAvyMhwEHOgrAge/SideQuest?node-id=0-1)
+**Figma Design:** [View Figma design](https://www.figma.com/community/file/1718308847769527315)
 
 ---
 
@@ -28,7 +30,7 @@ The following screenshots showcase the application's interface. Workspace screen
 |---|---|
 | <img src="docs/screenshots/sign-in.png" alt="SideQuest sign-in page" width="420"> | <img src="docs/screenshots/register.png" alt="SideQuest registration page" width="420"> |
 
- Forgot password | Continue password reset |
+| Forgot password | Continue password reset |
 | --- | --- |
 | <img src="docs/screenshots/forgot-password.png" alt="Request a SideQuest password reset email" width="420"> | <img src="docs/screenshots/recovery-confirmation.png" alt="Confirm a SideQuest password reset link" width="420"> |
 
@@ -63,6 +65,8 @@ SideQuest aims to:
 - Give students a clearer overview of their schedules and accomplishments.
 
 ## Features
+
+SideQuest is designed primarily as a desktop workspace, with responsive layouts that also support tablets and mobile devices. This allows students to review their calendars, manage activities, and adjust settings while on the go.
 
 ### 1. Overview Dashboard
 - View a summary of activities and upcoming responsibilities.
