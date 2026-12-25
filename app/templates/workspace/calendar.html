@@ -64,7 +64,7 @@
             <div class="field">
                 <label for="create-category">Category <span class="sq-req">*</span></label>
                 <select class="field-control" id="create-category" name="category" required>
-                    <option value="" disabled>Select category</option>
+                    <option value="" disabled selected>Select category</option>
                     <option value="academics">Academics</option>
                     <option value="extracurriculars">Extracurriculars</option>
                     <option value="sidequests">Sidequests</option>
@@ -81,7 +81,7 @@
             <div class="field">
                 <label for="create-difficulty">Difficulty <span class="sq-req">*</span></label>
                 <select class="field-control" id="create-difficulty" name="difficulty" required>
-                    <option value="" disabled>Select difficulty</option>
+                    <option value="" disabled selected>Select difficulty</option>
                     {% for difficulty in difficulties %}
                     <option value="{{ difficulty }}">{{ difficulty | capitalize }}</option>
                     {% endfor %}
@@ -170,7 +170,7 @@
             <div class="field">
                 <label for="edit-category">Category <span class="sq-req">*</span></label>
                 <select class="field-control" id="edit-category" name="category" required>
-                    <option value="" disabled>Select category</option>
+                    <option value="" disabled selected>Select category</option>
                     <option value="academics">Academics</option>
                     <option value="extracurriculars">Extracurriculars</option>
                     <option value="sidequests">Sidequests</option>
@@ -187,7 +187,7 @@
             <div class="field">
                 <label for="edit-difficulty">Difficulty <span class="sq-req">*</span></label>
                 <select class="field-control" id="edit-difficulty" name="difficulty" required>
-                    <option value="" disabled>Select difficulty</option>
+                    <option value="" disabled selected>Select difficulty</option>
                     {% for difficulty in difficulties %}
                     <option value="{{ difficulty }}">{{ difficulty | capitalize }}</option>
                     {% endfor %}

@@ -363,7 +363,9 @@
         const opts = typeof options === "string" ? { message: options } : options;
         const type = ["success", "error", "warning", "info"].includes(opts.type) ? opts.type : "info";
         const defaultDuration = type === "error" ? 6000 : 4000;
-        const duration = typeof opts.duration === "number" ? opts.duration : defaultDuration;
+        const requestedDuration = typeof opts.duration === "number" ? opts.duration : defaultDuration;
+        const reduceMotion = document.documentElement.getAttribute("data-reduce-motion") === "true";
+        const duration = reduceMotion ? Math.min(requestedDuration, 2000) : requestedDuration;
 
         const region = getToastRegion();
         const titleText = opts.title ? String(opts.title) : "";
