@@ -11,6 +11,7 @@
     // Keep the sidebar width and its toggle label in sync.
     function setCollapsed(collapsed) {
         workspace.classList.toggle("is-collapsed", collapsed);
+        document.documentElement.toggleAttribute("data-sidebar-collapsed", collapsed);
         desktopToggle.setAttribute("aria-expanded", String(!collapsed));
         const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
         desktopToggle.setAttribute("aria-label", label);

@@ -301,21 +301,6 @@
     color: #7d563c;
 }
 
-/* System Preview */
-.theme-preview--system {
-    background: #e5e8e6;
-}
-.theme-preview--system .tp-sidebar,
-.theme-preview--system .tp-surface {
-    background: #ffffff;
-}
-.theme-preview--system .tp-dot {
-    background: #5b6963;
-}
-.theme-preview--system .tp-brand {
-    color: #53615b;
-}
-
 .theme-card-label {
     font-size: 0.96rem;
     font-weight: 700;

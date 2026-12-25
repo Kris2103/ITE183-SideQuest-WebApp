@@ -127,23 +127,6 @@
                 </span>
             </button>
 
-            <button type="button"
-                    class="theme-card{% if current_theme == 'system' %} is-selected{% endif %}"
-                    role="radio"
-                    aria-checked="{{ 'true' if current_theme == 'system' else 'false' }}"
-                    data-theme-card="system">
-                <span class="theme-preview theme-preview--system" aria-hidden="true">
-                    <span class="tp-sidebar"><span class="tp-dot"></span></span>
-                    <span class="tp-main">
-                        <span class="tp-brand">SideQuest</span>
-                        <span class="tp-surface"></span>
-                    </span>
-                </span>
-                <span class="theme-card-label">System mode</span>
-                <span class="theme-card-status" data-theme-status>
-                    {{ 'Selected' if current_theme == 'system' else 'Choose appearance' }}
-                </span>
-            </button>
         </div>
     </section>
 
