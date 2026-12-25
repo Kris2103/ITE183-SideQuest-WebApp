@@ -28,13 +28,13 @@ The following screenshots showcase the application's interface. Workspace screen
 |---|---|
 | <img src="docs/screenshots/sign-in.png" alt="SideQuest sign-in page" width="420"> | <img src="docs/screenshots/register.png" alt="SideQuest registration page" width="420"> |
 
-| Forgot Password |
-|---|
-| <img src="docs/screenshots/forgot-password.png" alt="Request a password reset email" width="420"> |
+ Forgot password | Continue password reset |
+| --- | --- |
+| <img src="docs/screenshots/forgot-password.png" alt="Request a SideQuest password reset email" width="420"> | <img src="docs/screenshots/recovery-confirmation.png" alt="Confirm a SideQuest password reset link" width="420"> |
 
-| Choose a New Password |
-|---|
-| <img src="docs/screenshots/new-password.png" alt="Choose a new password" width="420"> |
+| Choose a new password |
+| --- |
+| <img src="docs/screenshots/new-password.png" alt="Choose a new SideQuest password" width="420"> |
 
 ### Main Workspace
 
