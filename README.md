@@ -15,7 +15,7 @@ The application is primarily organized around a desktop workspace, with responsi
 
 By combining activity management, calendar planning, progress insights, and plant-growth rewards, SideQuest makes everyday productivity more organized and engaging.
 
-**Live Application:** [sidequest-ite183.vercel.app](https://sidequest-ite183.vercel.app/)  
+**Live Application:** [ite183-sidequest.vercel.app](https://ite183-sidequest.vercel.app/)  
 **Figma Design:** [View Figma design](https://www.figma.com/community/file/1718308847769527315)
 
 ---
